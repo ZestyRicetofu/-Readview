@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="书问 Readview Favicon">
+  <rect width="64" height="64" rx="15" fill="#1F5246"/>
+  <path d="M40 13H19C16.8 13 15 14.8 15 17V47C15 49.2 16.8 51 19 51H45C47.2 51 49 49.2 49 47V24" stroke="#FAF8F3" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M44.5 13H45C47.2 13 49 14.8 49 17V20" stroke="#FAF8F3" stroke-width="3.6" stroke-linejoin="round"/>
+  <line x1="22.5" y1="13" x2="22.5" y2="51" stroke="#FAF8F3" stroke-width="3.6"/>
+  <line x1="28.5" y1="25.5" x2="42.5" y2="25.5" stroke="#FAF8F3" stroke-width="3.4"/>
+  <line x1="28.5" y1="32" x2="42.5" y2="32" stroke="#D4862F" stroke-width="3.4"/>
+  <line x1="28.5" y1="38.5" x2="38" y2="38.5" stroke="#FAF8F3" stroke-width="3.4"/>
+</svg>

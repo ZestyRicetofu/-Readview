@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="wereview-token" content="__WEREVIEW_AUTH_TOKEN__" />
+  <title>书问 Readview — 微信读书笔记 AI 温习助手</title>
+  <link rel="icon" type="image/svg+xml" href="/static/brand/readview-favicon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">跳到主要内容</a>
+  <div id="a11yAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <!-- 顶部栏：左侧品牌与返回主页，右侧其他栏（状态、配置API、设置） -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button type="button" id="brandHomeBtn" class="brand-btn" title="返回主界面">
+          <svg class="brand-svg-mark" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+            <path d="M332 80H136C118.327 80 104 94.327 104 112V400C104 417.673 118.327 432 136 432H376C393.673 432 408 417.673 408 400V176" stroke="currentColor" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round" />
+            <path d="M368 80H376C393.673 80 408 94.327 408 112V144" stroke="currentColor" stroke-width="30" stroke-linecap="butt" stroke-linejoin="round" />
+            <line x1="166" y1="80" x2="166" y2="432" stroke="currentColor" stroke-width="30" />
+            <line x1="220" y1="192" x2="352" y2="192" stroke="currentColor" stroke-width="28" />
+            <line x1="220" y1="244" x2="352" y2="244" stroke="var(--rv-brand-accent)" stroke-width="28" />
+            <line x1="220" y1="296" x2="312" y2="296" stroke="currentColor" stroke-width="28" />
+          </svg>
+          <span class="brand-wordmark">书问 <span class="brand-wordmark-en">Readview</span></span>
+        </button>
+
+        <nav id="topbarNavGroup" class="topbar-nav-group hidden" aria-label="页面导航">
+          <span class="topbar-nav-divider" aria-hidden="true"></span>
+          <button type="button" id="navBackBtn" class="btn-ghost btn-small topbar-nav-btn">
+            <span aria-hidden="true">←</span>
+            <span>返回</span>
+          </button>
+          <button type="button" id="backHomeBtn" class="btn-ghost btn-small topbar-nav-btn hidden">
+            <span>返回主页</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-tools" aria-label="顶部工具栏">
+        <button type="button" id="syncReadingBtn" class="btn-ghost btn-small sync-btn" title="同步微信读书最新阅读与笔记到本地数据库">
+          ↻ 同步
+        </button>
+        <button type="button" id="apiStatusPill" class="status-pill" title="点击配置 API 与连接">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="apiStatusText">检测配置中…</span>
+        </button>
+        <button type="button" id="openSettingsModalBtn" class="btn-ghost btn-small">
+          设置
+        </button>
+        <button type="button" id="openShortcutsBtn" class="btn-ghost btn-small" title="键盘快捷键 (?)" aria-label="键盘快捷键说明">
+          ?
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mainContent" class="container">
+    <!-- 后台同步/组卷进度条 -->
+    <div id="globalJobBanner" class="job-banner card hidden" role="status" aria-live="polite"></div>
+    <!-- 全局提示栏 -->
+    <div id="globalAlert" class="alert hidden" role="alert"></div>
+
+    <!-- 主界面：冬季按钮积雪 + 单行日期 + Bento 一级/二级原地切换入口 -->
+    <section id="homeView" class="home-view">
+      <div class="home-center">
+        <div id="homeDateCaption" class="home-date-caption"></div>
+
+        <div id="homeSubNav" class="home-subnav hidden">
+          <span id="homeSubTitle" class="home-sub-title">选择温习方式</span>
+        </div>
+
+        <!-- 一级入口：温习（左整列） | 阅读统计（右上） | 更多（右下） -->
+        <div id="homeLevel1" class="home-stage home-bento-grid">
+          <button type="button" id="homeL1ReviewBtn" class="mode-card mode-card-hero mode-card-review">
+            <span class="mode-snow-cap mode-snow-cap--a" aria-hidden="true"></span>
+            <div class="mode-icon mode-icon-lg" aria-hidden="true">✦</div>
+            <div class="mode-content">
+              <span class="mode-eyebrow">主动回忆</span>
+              <span class="mode-title mode-title-lg">温习</span>
+              <span class="mode-desc">按日期、按书目或按主题汇聚微信读书划线与个人想法，智能命制测试并沉淀错题与好题。</span>
+            </div>
+            <div class="mode-footer-row">
+              <span class="mode-sub-tags">按日期 · 按书目 · 按主题</span>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </div>
+          </button>
+
+          <button type="button" id="homeL1StatsBtn" class="mode-card mode-card-compact mode-card-stats">
+            <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
+            <div class="mode-compact-top">
+              <div class="mode-icon" aria-hidden="true">📊</div>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </div>
+            <div class="mode-content">
+              <span class="mode-title">数据统计</span>
+              <span class="mode-desc">阅读统计、答题表现与软件使用足迹总览</span>
+            </div>
+          </button>
+
+          <button type="button" id="homeL1MoreBtn" class="mode-card mode-card-compact mode-card-more">
+            <span class="mode-snow-cap mode-snow-cap--c" aria-hidden="true"></span>
+            <div class="mode-compact-top">
+              <div class="mode-icon" aria-hidden="true">⋯</div>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </div>
+            <div class="mode-content">
+              <span class="mode-title">更多</span>
+              <span class="mode-desc">荐书探索、偏好设置与关于 书问 Readview</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- 二级入口 A：温习 -->
+        <div id="homeLevel2Review" class="home-stage home-sub-grid hidden">
+          <button type="button" id="enterDateReviewBtn" class="mode-card mode-card-date">
+            <span class="mode-snow-cap mode-snow-cap--a" aria-hidden="true"></span>
+            <div class="mode-icon" aria-hidden="true">📅</div>
+            <div class="mode-content">
+              <span class="mode-title">按日期温习</span>
+              <span class="mode-desc">按时间区间汇聚跨书划线与想法，配合阅读日历快速回顾近期阅读</span>
+            </div>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" id="enterBookReviewBtn" class="mode-card mode-card-book">
+            <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
+            <div class="mode-icon" aria-hidden="true">📚</div>
+            <div class="mode-content">
+              <span class="mode-title">按书目温习</span>
+              <span class="mode-desc">从书架挑选指定书籍，按章节勾选精华笔记生成针对性测验</span>
+            </div>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" id="enterTopicReviewBtn" class="mode-card mode-card-topic">
+            <span class="mode-snow-cap mode-snow-cap--c" aria-hidden="true"></span>
+            <div class="mode-icon" aria-hidden="true">🏷️</div>
+            <div class="mode-content">
+              <span class="mode-title">按主题温习</span>
+              <span class="mode-desc">按关键词或书籍分类跨书聚合同类思考，串联知识脉络温习</span>
+            </div>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <!-- 二级入口 B：更多 -->
+        <div id="homeLevel2More" class="home-stage home-sub-grid hidden">
+          <button type="button" id="enterRecommendBtn" class="mode-card mode-card-more">
+            <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
+            <div class="mode-compact-top">
+              <div class="mode-icon" aria-hidden="true">🧭</div>
+              <span class="badge badge-neutral">待后续开发</span>
+            </div>
+            <div class="mode-content">
+              <span class="mode-title">荐书</span>
+              <span class="mode-desc">结合笔记兴趣与高分同好，发现下一本值得精读的好书</span>
+            </div>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" id="enterSettingsFromMoreBtn" class="mode-card mode-card-book">
+            <span class="mode-snow-cap mode-snow-cap--c" aria-hidden="true"></span>
+            <div class="mode-icon" aria-hidden="true">⚙️</div>
+            <div class="mode-content">
+              <span class="mode-title">设置</span>
+              <span class="mode-desc">统一管理 API 连接、默认题量偏好、高级选择题模式与本地缓存</span>
+            </div>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <button type="button" id="enterAboutBtn" class="mode-card mode-card-date">
+            <span class="mode-snow-cap mode-snow-cap--a" aria-hidden="true"></span>
+            <div class="mode-icon" aria-hidden="true">ℹ️</div>
+            <div class="mode-content">
+              <span class="mode-title">关于 书问 Readview</span>
+              <span class="mode-desc">查看版本信息、本地题库数据安全说明与开源组件致谢</span>
+            </div>
+            <span class="mode-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子视图 1：按日期复习 -->
+    <section id="dateView" class="view-section hidden">
+      <div id="dateQuizBar" class="card quiz-builder-card is-collapsed" data-builder-mode="date">
+        <div class="builder-compact-bar">
+          <div class="builder-compact-info">
+            <div class="builder-compact-title-row">
+              <span class="builder-scheme-tag" id="dateSchemeTag">默认方案</span>
+              <strong class="builder-scheme-name" id="dateSchemeName">全选择题 · 5题</strong>
+              <span id="datePoolStatusBanner" class="pool-check-banner is-ok">题量就绪</span>
+            </div>
+            <div class="builder-compact-meta" id="dateSchemeMeta">选择 5 · 新题 · 理解应用</div>
+            <div class="builder-scheme-note hidden" id="dateSchemeNote"></div>
+          </div>
+          <div class="builder-compact-actions">
+            <button type="button" class="btn-ghost btn-small builder-toggle-btn" id="dateBuilderToggleBtn" data-mode="date" aria-expanded="false">调整配置 ▾</button>
+            <button type="button" id="dateGenerateQuizBtn" class="btn-primary builder-start-btn">开始答题</button>
+          </div>
+        </div>
+
+        <div class="builder-drawer hidden" id="dateBuilderDrawer">
+          <div class="builder-section">
+            <div class="builder-section-head">
+              <span class="builder-section-label">选择或切换命题方案</span>
+              <span class="small-text muted">点击方案即可套用</span>
+            </div>
+            <div class="builder-schemes-grid" id="dateSchemesGrid" data-builder-mode="date"></div>
+          </div>
+
+          <div class="builder-section">
+            <div class="builder-section-head">
+              <span class="builder-section-label">题量与题型微调</span>
+              <div class="builder-inline-controls">
+                <label class="builder-total-control" aria-label="本轮总题量">
+                  <span>总题量</span>
+                  <input type="number" class="builder-total-input" id="dateTotalCountInput" data-mode="date" min="1" max="20" value="5" />
+                  <span>题</span>
+                </label>
+                <label class="inline-field">
+                  <span>难度</span>
+                  <select id="dateQuestionDifficulty" class="builder-diff-select" data-mode="date">
+                    <option value="basic">基础回顾</option>
+                    <option value="medium" selected>理解应用</option>
+                    <option value="deep">深度思辨</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="slider-grid">
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>选择题</span>
+                  <strong id="dateCountChoice">5 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="dateSliderChoice" data-mode="date" data-cat="choice" min="0" max="20" value="5" />
+                <div class="slider-subhint choice-single-hint-row">
+                  <span>默认使用单选题，</span>
+                  <button type="button" class="btn-link open-advanced-settings-btn">点击修改</button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>判断题</span>
+                  <strong id="dateCountTf">0 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="dateSliderTf" data-mode="date" data-cat="true_false" min="0" max="20" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>填空题</span>
+                  <strong id="dateCountFill">0 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="dateSliderFill" data-mode="date" data-cat="fill_blank" min="0" max="20" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>问答题</span>
+                  <strong id="dateCountQa">0 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="dateSliderQa" data-mode="date" data-cat="qa" min="0" max="20" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="builder-section">
+            <div class="builder-section-label">问题种类</div>
+            <div class="source-check-grid" data-mode="date">
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="date" value="new" checked />
+                <span class="source-pill-body"><strong>新题</strong></span>
+              </label>
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="date" value="wrong" />
+                <span class="source-pill-body"><strong>错题 <em class="pool-count" id="datePoolWrong">0</em></strong></span>
+              </label>
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="date" value="favorite" />
+                <span class="source-pill-body"><strong>收藏 <em class="pool-count" id="datePoolFavorite">0</em></strong></span>
+              </label>
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="date" value="existing" />
+                <span class="source-pill-body"><strong>原题 <em class="pool-count" id="datePoolExisting">0</em></strong></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="builder-save-bar">
+            <button type="button" class="btn-ghost btn-small builder-apply-once-btn" data-mode="date">仅本次答题使用</button>
+            <div class="builder-save-right">
+              <button type="button" class="btn-ghost btn-small builder-save-scheme-btn" data-mode="date">配置为方案</button>
+              <button type="button" class="btn-primary btn-small builder-save-default-btn" data-mode="date">配置为默认方案</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="date-split-grid">
+        <!-- 左半边：时间范围选择 + 读书记录 -->
+        <div class="date-left-col">
+          <div class="card date-filter-card">
+            <div class="date-filter-top">
+              <div>
+                <h2>按日期复习</h2>
+                <p class="muted small-text" id="dateQuerySummary">选择时间范围，查看读书记录与笔记。</p>
+              </div>
+            </div>
+
+            <div class="quick-ranges" role="group" aria-label="快捷时间范围">
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="1">最近 1 天</button>
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="3">最近 3 天</button>
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="7">最近 7 天</button>
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="14">最近 14 天</button>
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="30">最近 30 天</button>
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="all">全部笔记</button>
+              <button type="button" class="btn-ghost btn-small range-chip" data-range="custom">自定义日期</button>
+            </div>
+
+            <div id="customDateRow" class="date-custom-row hidden">
+              <label class="inline-field">
+                <span>开始</span>
+                <input type="date" id="dateStartInput" />
+              </label>
+              <label class="inline-field">
+                <span>结束</span>
+                <input type="date" id="dateEndInput" />
+              </label>
+              <button type="button" id="queryDateNotesBtn" class="btn-primary btn-small">查询</button>
+            </div>
+          </div>
+
+          <!-- 读书记录 -->
+          <div class="card date-books-card" id="dateBooksCard">
+            <div class="date-books-header">
+              <div>
+                <h3>读书记录</h3>
+                <p class="muted small-text" id="dateBooksCountText">等待加载…</p>
+              </div>
+            </div>
+
+            <div id="dateBookFilterBar" class="date-book-filter-bar hidden">
+              <span class="small-text">当前仅看：<strong id="dateBookFilterName"></strong></span>
+              <button type="button" id="clearDateBookFilterBtn" class="btn-link">显示全部书目</button>
+            </div>
+
+            <div id="dateBooksList" class="date-books-list"></div>
+          </div>
+        </div>
+
+        <!-- 右半边：阅读活跃日历小组件 -->
+        <aside class="card reading-calendar-card" id="readingCalendarCard">
+          <div class="cal-header">
+            <div>
+              <h3>阅读日历</h3>
+              <p class="muted small-text" id="calendarMonthSummary">本月阅读统计加载中…</p>
+            </div>
+            <div class="cal-nav">
+              <button type="button" id="calPrevMonthBtn" class="btn-ghost btn-small" title="上一月">‹</button>
+              <span id="calMonthLabel" class="cal-month-label">2026 年 12 月</span>
+              <button type="button" id="calNextMonthBtn" class="btn-ghost btn-small" title="下一月">›</button>
+              <button type="button" id="calTodayBtn" class="btn-ghost btn-small">本月</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+          </div>
+          <div id="calDaysGrid" class="cal-days-grid"></div>
+
+          <div class="cal-legend">
+            <span class="small-text muted">阅读时长：</span>
+            <span class="cal-legend-item"><i class="cal-dot level-0"></i>无</span>
+            <span class="cal-legend-item"><i class="cal-dot level-1"></i>&lt;10分</span>
+            <span class="cal-legend-item"><i class="cal-dot level-2"></i>10-30分</span>
+            <span class="cal-legend-item"><i class="cal-dot level-3"></i>30-60分</span>
+            <span class="cal-legend-item"><i class="cal-dot level-4"></i>≥1小时</span>
+          </div>
+        </aside>
+      </div>
+
+      <div id="dateToolbarWrap" class="card date-toolbar-card hidden">
+        <div class="notes-toolbar">
+          <div class="toolbar-buttons">
+            <button type="button" id="dateSelectAllBtn" class="btn-ghost btn-small">全选</button>
+            <button type="button" id="dateClearBtn" class="btn-ghost btn-small">清空</button>
+            <button type="button" id="dateRandomBtn" class="btn-ghost btn-small">随机抽 10 条</button>
+          </div>
+          <div id="dateSelectionSummary" class="selection-summary">已选 0 条</div>
+        </div>
+      </div>
+
+      <div id="dateNotesContainer" class="chapters-container"></div>
+    </section>
+
+    <!-- 子视图 2：按书目复习 -->
+    <section id="bookView" class="view-section hidden">
+      <div class="workspace-grid">
+        <aside class="card books-panel">
+          <div class="panel-header">
+            <div>
+              <h3>我的笔记本</h3>
+              <p id="notebooksSummary" class="muted small-text">正在等待读取…</p>
+            </div>
+            <button type="button" id="refreshBooksBtn" class="btn-ghost btn-small">刷新</button>
+          </div>
+
+          <div class="search-box">
+            <input type="search" id="bookSearchInput" placeholder="搜索书名或作者…" />
+          </div>
+
+          <div id="booksList" class="books-list"></div>
+        </aside>
+
+        <div class="notes-column">
+          <div id="notesEmptyState" class="card empty-panel">
+            <div class="empty-icon" aria-hidden="true">📖</div>
+            <h3>从左侧选择一本书开始温习</h3>
+            <p class="muted">
+              选中书籍后，这里会按章节展示你在微信读书中的所有划线和个人想法，你可以自由勾选要复习的片段。
+            </p>
+          </div>
+
+          <div id="notesWorkspace" class="hidden">
+            <div class="card book-header-card">
+              <div class="book-header-top">
+                <div>
+                  <h2 id="selectedBookTitle">书名</h2>
+                  <p id="selectedBookMeta" class="muted"></p>
+                </div>
+                <a id="selectedBookLink" class="btn-ghost btn-small hidden" target="_blank" rel="noopener noreferrer">
+                  打开阅读
+                </a>
+              </div>
+              <p class="note-scope-tip">
+                说明：当前可导出内容包含<strong>划线原文</strong>与<strong>个人想法/点评</strong>；书签仅计入笔记总数，微信读书接口暂不支持导出书签内容。
+              </p>
+
+              <div class="notes-toolbar">
+                <div class="toolbar-buttons">
+                  <button type="button" id="selectAllNotesBtn" class="btn-ghost btn-small">全选</button>
+                  <button type="button" id="clearNotesBtn" class="btn-ghost btn-small">清空</button>
+                  <button type="button" id="randomNotesBtn" class="btn-ghost btn-small">随机抽 10 条</button>
+                  <button type="button" id="bookChapterPickerBtn" class="btn-ghost btn-small picker-toggle-btn is-open" aria-expanded="true">按章节选取 ▴</button>
+                </div>
+                <div id="selectionSummary" class="selection-summary">已选 0 条</div>
+              </div>
+              <div id="bookChapterPickerPanel" class="note-group-picker">
+                <div class="note-group-picker-head">
+                  <span class="small-text muted">按章节选取笔记（点击章节全选或取消整章笔记）</span>
+                  <span id="bookChapterPickerMeta" class="small-text muted"></span>
+                </div>
+                <div id="bookChapterPickerChips" class="note-group-picker-chips is-chapter-grid"></div>
+              </div>
+            </div>
+
+            <div class="card quiz-builder-card is-collapsed" id="bookQuizBar" data-builder-mode="book">
+              <div class="builder-compact-bar">
+                <div class="builder-compact-info">
+                  <div class="builder-compact-title-row">
+                    <span class="builder-scheme-tag" id="bookSchemeTag">默认方案</span>
+                    <strong class="builder-scheme-name" id="bookSchemeName">全选择题 · 5题</strong>
+                    <span id="bookPoolStatusBanner" class="pool-check-banner is-ok">题量就绪</span>
+                  </div>
+                  <div class="builder-compact-meta" id="bookSchemeMeta">选择 5 · 新题 · 理解应用</div>
+                  <div class="builder-scheme-note hidden" id="bookSchemeNote"></div>
+                </div>
+                <div class="builder-compact-actions">
+                  <button type="button" class="btn-ghost btn-small builder-toggle-btn" id="bookBuilderToggleBtn" data-mode="book" aria-expanded="false">调整配置 ▾</button>
+                  <button type="button" id="generateQuizBtn" class="btn-primary builder-start-btn">开始答题</button>
+                </div>
+              </div>
+
+              <div class="builder-drawer hidden" id="bookBuilderDrawer">
+                <div class="builder-section">
+                  <div class="builder-section-head">
+                    <span class="builder-section-label">选择或切换命题方案</span>
+                    <span class="small-text muted">点击方案即可套用</span>
+                  </div>
+                  <div class="builder-schemes-grid" id="bookSchemesGrid" data-builder-mode="book"></div>
+                </div>
+
+                <div class="builder-section">
+                  <div class="builder-section-head">
+                    <span class="builder-section-label">题量与题型微调</span>
+                    <div class="builder-inline-controls">
+                      <label class="builder-total-control" aria-label="本轮总题量">
+                        <span>总题量</span>
+                        <input type="number" class="builder-total-input" id="bookTotalCountInput" data-mode="book" min="1" max="20" value="5" />
+                        <span>题</span>
+                      </label>
+                      <label class="inline-field">
+                        <span>难度</span>
+                        <select id="questionDifficulty" class="builder-diff-select" data-mode="book">
+                          <option value="basic">基础回顾</option>
+                          <option value="medium" selected>理解应用</option>
+                          <option value="deep">深度思辨</option>
+                        </select>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="slider-grid">
+                    <div class="slider-row">
+                      <div class="slider-label-wrap">
+                        <span>选择题</span>
+                        <strong id="bookCountChoice">5 题</strong>
+                      </div>
+                      <input type="range" class="apple-range builder-slider" id="bookSliderChoice" data-mode="book" data-cat="choice" min="0" max="20" value="5" />
+                      <div class="slider-subhint choice-single-hint-row">
+                        <span>默认使用单选题，</span>
+                        <button type="button" class="btn-link open-advanced-settings-btn">点击修改</button>
+                      </div>
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-label-wrap">
+                        <span>判断题</span>
+                        <strong id="bookCountTf">0 题</strong>
+                      </div>
+                      <input type="range" class="apple-range builder-slider" id="bookSliderTf" data-mode="book" data-cat="true_false" min="0" max="20" value="0" />
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-label-wrap">
+                        <span>填空题</span>
+                        <strong id="bookCountFill">0 题</strong>
+                      </div>
+                      <input type="range" class="apple-range builder-slider" id="bookSliderFill" data-mode="book" data-cat="fill_blank" min="0" max="20" value="0" />
+                    </div>
+                    <div class="slider-row">
+                      <div class="slider-label-wrap">
+                        <span>问答题</span>
+                        <strong id="bookCountQa">0 题</strong>
+                      </div>
+                      <input type="range" class="apple-range builder-slider" id="bookSliderQa" data-mode="book" data-cat="qa" min="0" max="20" value="0" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="builder-section">
+                  <div class="builder-section-label">问题种类</div>
+                  <div class="source-check-grid" data-mode="book">
+                    <label class="source-check-pill">
+                      <input type="checkbox" class="source-checkbox" data-mode="book" value="new" checked />
+                      <span class="source-pill-body"><strong>新题</strong></span>
+                    </label>
+                    <label class="source-check-pill">
+                      <input type="checkbox" class="source-checkbox" data-mode="book" value="wrong" />
+                      <span class="source-pill-body"><strong>错题 <em class="pool-count" id="bookPoolWrong">0</em></strong></span>
+                    </label>
+                    <label class="source-check-pill">
+                      <input type="checkbox" class="source-checkbox" data-mode="book" value="favorite" />
+                      <span class="source-pill-body"><strong>收藏 <em class="pool-count" id="bookPoolFavorite">0</em></strong></span>
+                    </label>
+                    <label class="source-check-pill">
+                      <input type="checkbox" class="source-checkbox" data-mode="book" value="existing" />
+                      <span class="source-pill-body"><strong>原题 <em class="pool-count" id="bookPoolExisting">0</em></strong></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="builder-save-bar">
+                  <button type="button" class="btn-ghost btn-small builder-apply-once-btn" data-mode="book">仅本次答题使用</button>
+                  <div class="builder-save-right">
+                    <button type="button" class="btn-ghost btn-small builder-save-scheme-btn" data-mode="book">配置为方案</button>
+                    <button type="button" class="btn-primary btn-small builder-save-default-btn" data-mode="book">配置为默认方案</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="chaptersContainer" class="chapters-container"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子视图 2.5：按主题温习 -->
+    <section id="topicView" class="view-section hidden">
+      <div class="card topic-search-card">
+        <div class="date-filter-top">
+          <div>
+            <h2>按主题温习</h2>
+            <p class="muted small-text" id="topicQuerySummary">输入主题关键词或点击书籍分类，跨书汇聚相关划线与想法。</p>
+          </div>
+        </div>
+
+        <div class="topic-search-row">
+          <input type="search" id="topicKeywordInput" placeholder="输入主题关键词（如：复利 决策 激励、支持空格多词组合）…" />
+          <button type="button" id="topicSearchBtn" class="btn-primary btn-small">检索主题笔记</button>
+        </div>
+
+        <div class="topic-cats-header">
+          <span class="small-text muted">按一级大类筛选：</span>
+        </div>
+        <div id="topicCategoriesWrap" class="topic-cat-chips"></div>
+      </div>
+
+      <div id="topicQuizBar" class="card quiz-builder-card is-collapsed" data-builder-mode="topic">
+        <div class="builder-compact-bar">
+          <div class="builder-compact-info">
+            <div class="builder-compact-title-row">
+              <span class="builder-scheme-tag" id="topicSchemeTag">默认方案</span>
+              <strong class="builder-scheme-name" id="topicSchemeName">全选择题 · 5题</strong>
+              <span id="topicPoolStatusBanner" class="pool-check-banner is-ok">题量就绪</span>
+            </div>
+            <div class="builder-compact-meta" id="topicSchemeMeta">选择 5 · 新题 · 理解应用</div>
+            <div class="builder-scheme-note hidden" id="topicSchemeNote"></div>
+          </div>
+          <div class="builder-compact-actions">
+            <button type="button" class="btn-ghost btn-small builder-toggle-btn" id="topicBuilderToggleBtn" data-mode="topic" aria-expanded="false">调整配置 ▾</button>
+            <button type="button" id="topicGenerateQuizBtn" class="btn-primary builder-start-btn">开始答题</button>
+          </div>
+        </div>
+
+        <div class="builder-drawer hidden" id="topicBuilderDrawer">
+          <div class="builder-section">
+            <div class="builder-section-head">
+              <span class="builder-section-label">选择或切换命题方案</span>
+              <span class="small-text muted">点击方案即可套用</span>
+            </div>
+            <div class="builder-schemes-grid" id="topicSchemesGrid" data-builder-mode="topic"></div>
+          </div>
+
+          <div class="builder-section">
+            <div class="builder-section-head">
+              <span class="builder-section-label">题量与题型微调</span>
+              <div class="builder-inline-controls">
+                <label class="builder-total-control" aria-label="本轮总题量">
+                  <span>总题量</span>
+                  <input type="number" class="builder-total-input" id="topicTotalCountInput" data-mode="topic" min="1" max="20" value="5" />
+                  <span>题</span>
+                </label>
+                <label class="inline-field">
+                  <span>难度</span>
+                  <select id="topicQuestionDifficulty" class="builder-diff-select" data-mode="topic">
+                    <option value="basic">基础回顾</option>
+                    <option value="medium" selected>理解应用</option>
+                    <option value="deep">深度思辨</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="slider-grid">
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>选择题</span>
+                  <strong id="topicCountChoice">5 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="topicSliderChoice" data-mode="topic" data-cat="choice" min="0" max="20" value="5" />
+                <div class="slider-subhint choice-single-hint-row">
+                  <span>默认使用单选题，</span>
+                  <button type="button" class="btn-link open-advanced-settings-btn">点击修改</button>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>判断题</span>
+                  <strong id="topicCountTf">0 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="topicSliderTf" data-mode="topic" data-cat="true_false" min="0" max="20" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>填空题</span>
+                  <strong id="topicCountFill">0 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="topicSliderFill" data-mode="topic" data-cat="fill_blank" min="0" max="20" value="0" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-label-wrap">
+                  <span>问答题</span>
+                  <strong id="topicCountQa">0 题</strong>
+                </div>
+                <input type="range" class="apple-range builder-slider" id="topicSliderQa" data-mode="topic" data-cat="qa" min="0" max="20" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="builder-section">
+            <div class="builder-section-label">问题种类</div>
+            <div class="source-check-grid" data-mode="topic">
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="topic" value="new" checked />
+                <span class="source-pill-body"><strong>新题</strong></span>
+              </label>
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="topic" value="wrong" />
+                <span class="source-pill-body"><strong>错题 <em class="pool-count" id="topicPoolWrong">0</em></strong></span>
+              </label>
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="topic" value="favorite" />
+                <span class="source-pill-body"><strong>收藏 <em class="pool-count" id="topicPoolFavorite">0</em></strong></span>
+              </label>
+              <label class="source-check-pill">
+                <input type="checkbox" class="source-checkbox" data-mode="topic" value="existing" />
+                <span class="source-pill-body"><strong>原题 <em class="pool-count" id="topicPoolExisting">0</em></strong></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="builder-save-bar">
+            <button type="button" class="btn-ghost btn-small builder-apply-once-btn" data-mode="topic">仅本次答题使用</button>
+            <div class="builder-save-right">
+              <button type="button" class="btn-ghost btn-small builder-save-scheme-btn" data-mode="topic">配置为方案</button>
+              <button type="button" class="btn-primary btn-small builder-save-default-btn" data-mode="topic">配置为默认方案</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="topicToolbarWrap" class="card date-toolbar-card hidden">
+        <div class="notes-toolbar">
+          <div class="toolbar-buttons">
+            <button type="button" id="topicSelectAllBtn" class="btn-ghost btn-small">全选</button>
+            <button type="button" id="topicClearBtn" class="btn-ghost btn-small">清空</button>
+            <button type="button" id="topicRandomBtn" class="btn-ghost btn-small">随机抽 10 条</button>
+          </div>
+          <div id="topicSelectionSummary" class="selection-summary">已选 0 条</div>
+        </div>
+      </div>
+
+      <div id="topicNotesContainer" class="chapters-container"></div>
+    </section>
+
+    <!-- 子视图 2.8：数据统计（阅读统计 / 答题统计双 Tab） -->
+    <section id="statsView" class="view-section hidden">
+      <div class="card stats-header-card">
+        <div class="stats-header-title-wrap">
+          <div class="stats-header-top-row">
+            <h2>数据统计</h2>
+            <div class="segmented-control stats-tab-control" role="tablist" aria-label="统计维度">
+              <button type="button" class="seg-btn stats-tab-btn is-active" id="statsTabReadingBtn" data-stats-tab="reading" role="tab" aria-selected="true">阅读统计</button>
+              <button type="button" class="seg-btn stats-tab-btn" id="statsTabQuizBtn" data-stats-tab="quiz" role="tab" aria-selected="false">答题统计</button>
+            </div>
+          </div>
+          <p class="muted small-text" id="statsHeaderSummary">系统化汇聚微信读书阅读时长、答题表现与 书问 Readview 软件使用足迹。</p>
+        </div>
+        <div class="stats-header-controls">
+          <div class="segmented-control" id="statsPeriodGroup" role="group" aria-label="统计周期">
+            <button type="button" class="seg-btn stats-period-btn" data-stats-mode="weekly">本周</button>
+            <button type="button" class="seg-btn stats-period-btn is-active" data-stats-mode="monthly">本月</button>
+            <button type="button" class="seg-btn stats-period-btn" data-stats-mode="annually">今年</button>
+            <button type="button" class="seg-btn stats-period-btn" data-stats-mode="overall">总计</button>
+          </div>
+          <button type="button" id="refreshStatsBtn" class="btn-ghost btn-small">刷新</button>
+        </div>
+      </div>
+
+      <!-- Tab 1：阅读统计 -->
+      <div id="statsReadingPanel">
+        <div id="statsWeReadBanner" class="card stats-connect-banner hidden">
+          <div>
+            <strong>尚未连接微信读书 API</strong>
+            <p class="muted small-text" style="margin: 4px 0 0">可切换至「答题统计」查看本地答题与软件使用数据；配置微信读书 API Key 后可同步阅读日历、时长趋势与偏好分布。</p>
+          </div>
+          <button type="button" id="statsConfigApiBtn" class="btn-primary btn-small">去配置 API</button>
+        </div>
+
+        <div id="statsKpiGrid" class="stats-kpi-grid"></div>
+
+        <div class="stats-mid-grid">
+          <div class="card reading-calendar-card" id="statsCalendarCard">
+            <div class="cal-header">
+              <div>
+                <h3>阅读日历</h3>
+                <p class="muted small-text" id="statsCalMonthSummary">等待加载阅读日历…</p>
+              </div>
+              <div class="cal-nav">
+                <button type="button" id="statsCalPrevBtn" class="btn-ghost btn-small" title="上一月">‹</button>
+                <span id="statsCalMonthLabel" class="cal-month-label">2026 年 12 月</span>
+                <button type="button" id="statsCalNextBtn" class="btn-ghost btn-small" title="下一月">›</button>
+                <button type="button" id="statsCalTodayBtn" class="btn-ghost btn-small">本月</button>
+              </div>
+            </div>
+
+            <div class="cal-weekdays" aria-hidden="true">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div id="statsCalDaysGrid" class="cal-days-grid"></div>
+
+            <div id="statsCalSelectedBar" class="stats-cal-selected hidden">
+              <span id="statsCalSelectedText" class="small-text"></span>
+              <button type="button" id="statsCalReviewDayBtn" class="btn-link">温习当日笔记 →</button>
+            </div>
+
+            <div class="cal-legend">
+              <span class="small-text muted">阅读时长：</span>
+              <span class="cal-legend-item"><i class="cal-dot level-0"></i>无</span>
+              <span class="cal-legend-item"><i class="cal-dot level-1"></i>&lt;10分</span>
+              <span class="cal-legend-item"><i class="cal-dot level-2"></i>10-30分</span>
+              <span class="cal-legend-item"><i class="cal-dot level-3"></i>30-60分</span>
+              <span class="cal-legend-item"><i class="cal-dot level-4"></i>≥1小时</span>
+            </div>
+          </div>
+
+          <div class="card stats-trend-card" id="statsTrendCard">
+            <div class="stats-card-top">
+              <div>
+                <h3 id="statsTrendTitle">阅读时长趋势</h3>
+                <p class="muted small-text" id="statsTrendSub">按天/月/年展示当前周期阅读时间分布</p>
+              </div>
+            </div>
+            <div id="statsTrendChart" class="stats-trend-chart"></div>
+          </div>
+        </div>
+
+        <div class="stats-bottom-grid">
+          <div class="card stats-longest-card" id="statsLongestCard">
+            <div class="stats-card-top">
+              <div>
+                <h3>阅读时长排行</h3>
+                <p class="muted small-text">当前周期内读得最久的书目与专辑</p>
+              </div>
+            </div>
+            <div id="statsLongestList" class="stats-longest-list"></div>
+          </div>
+
+          <div class="card stats-insights-card" id="statsInsightsCard">
+            <div class="stats-card-top">
+              <div>
+                <h3>阅读偏好与习惯</h3>
+                <p class="muted small-text">分类倾向、24 小时阅读习惯与偏好作者</p>
+              </div>
+            </div>
+            <div id="statsInsightsContent" class="stats-insights-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2：答题与软件使用统计 -->
+      <div id="statsQuizPanel" class="hidden">
+        <div class="card stats-app-usage-card">
+          <div class="stats-card-top stats-app-usage-head">
+            <div>
+              <h3>书问 Readview 使用足迹</h3>
+              <p class="muted small-text" id="statsAppUsageSub">记录你的每一次打开、同步与温习沉淀</p>
+            </div>
+            <span class="badge badge-neutral" id="statsAppFirstDateBadge">首次使用：—</span>
+          </div>
+          <div id="statsAppUsageGrid" class="stats-app-usage-grid"></div>
+        </div>
+
+        <div id="statsQuizKpiGrid" class="stats-kpi-grid"></div>
+
+        <div class="stats-mid-grid">
+          <div class="card stats-trend-card">
+            <div class="stats-card-top">
+              <div>
+                <h3>近 14 天答题趋势</h3>
+                <p class="muted small-text" id="statsQuizTrendSub">按日展示作答题量与当日正确率（悬停柱条查看详情）</p>
+              </div>
+            </div>
+            <div id="statsQuizTrendChart" class="stats-trend-chart"></div>
+          </div>
+
+          <div class="card stats-insights-card">
+            <div class="stats-card-top">
+              <div>
+                <h3>题型与难度表现</h3>
+                <p class="muted small-text">各题型与难度档位的正确率、均分及 AI 用量概览</p>
+              </div>
+            </div>
+            <div id="statsQuizBreakdownContent" class="stats-insights-content"></div>
+          </div>
+        </div>
+
+        <div class="stats-bottom-grid">
+          <div class="card stats-longest-card">
+            <div class="stats-card-top">
+              <div>
+                <h3>各书目答题排行</h3>
+                <p class="muted small-text">按累计作答次数排序，展示掌握正确率与待复习错题数</p>
+              </div>
+            </div>
+            <div id="statsQuizBooksList" class="stats-longest-list"></div>
+          </div>
+
+          <div class="card stats-insights-card">
+            <div class="stats-card-top">
+              <div>
+                <h3>最近测验记录</h3>
+                <p class="muted small-text">最近 10 轮测验的方案、来源、完成度与得分表现</p>
+              </div>
+            </div>
+            <div id="statsQuizSessionsList" class="stats-sessions-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子视图 3：答题温习 -->
+    <section id="quizView" class="view-section hidden">
+      <div class="card quiz-header-card">
+        <div class="quiz-header-top">
+          <div>
+            <div class="quiz-badges">
+              <span id="quizBookBadge" class="badge badge-green">温习范围</span>
+              <span id="quizModeBadge" class="badge badge-amber hidden">演示模式</span>
+            </div>
+            <h2 id="quizSummaryTitle">本次温习测验</h2>
+          </div>
+          <div class="quiz-header-actions">
+            <button type="button" id="viewSummaryBtn" class="btn-primary btn-small hidden">查看结算</button>
+            <button type="button" id="regenerateQuizBtn" class="btn-primary btn-small">换一批新题</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-text">
+            <span>答题进度</span>
+            <span id="quizProgressLabel">0 / 0</span>
+          </div>
+          <div class="progress-track">
+            <div id="quizProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="questionsContainer" class="questions-container"></div>
+
+      <div id="quizCompletionCard" class="card completion-card hidden">
+        <h3>本轮温习完成</h3>
+        <p id="quizCompletionSummary" class="muted"></p>
+        <div class="completion-actions">
+          <button type="button" id="completionAgainBtn" class="btn-ghost">基于当前笔记再练一组</button>
+          <button type="button" id="completionViewSummaryBtn" class="btn-primary">查看本轮结算 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 子视图 4：答题结算页 (v1) -->
+    <section id="summaryView" class="view-section hidden" aria-labelledby="summaryTitle">
+      <div class="card summary-hero-card">
+        <div class="summary-ring-wrap" aria-hidden="true">
+          <svg class="summary-ring-svg" viewBox="0 0 112 112">
+            <circle class="summary-ring-bg" cx="56" cy="56" r="46"></circle>
+            <circle id="summaryRingProgress" class="summary-ring-fill" cx="56" cy="56" r="46"></circle>
+          </svg>
+          <div class="summary-ring-center">
+            <strong id="summaryAvgScore">0</strong>
+            <span>/ 100</span>
+          </div>
+        </div>
+
+        <div class="summary-hero-body">
+          <div class="quiz-badges">
+            <span id="summaryScopeBadge" class="badge badge-green">温习范围</span>
+            <span id="summaryLevelBadge" class="badge badge-neutral">已完成</span>
+          </div>
+          <h2 id="summaryTitle">本轮温习结算</h2>
+          <p id="summarySubtitle" class="muted small-text">正在汇总本次答题结果…</p>
+          <div id="summaryKpiRow" class="summary-kpi-row"></div>
+        </div>
+      </div>
+
+      <div class="summary-analysis-grid">
+        <div class="card">
+          <div class="summary-card-head">
+            <h3>题型表现</h3>
+            <p class="muted small-text">按本轮实际作答的题型汇总均分与满分情况</p>
+          </div>
+          <div id="summaryTypeBreakdown" class="summary-type-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="summary-card-head">
+            <h3>薄弱点与复习建议</h3>
+            <p class="muted small-text">点击待巩固题目可直达原题与笔记原文</p>
+          </div>
+          <div id="summaryInsightsBody" class="summary-insights-body"></div>
+        </div>
+      </div>
+
+      <div class="card summary-actions-card">
+        <div class="summary-actions-left">
+          <button type="button" id="summaryReviewDetailBtn" class="btn-ghost">回看答题明细与原文</button>
+        </div>
+        <div class="summary-actions-right">
+          <button type="button" id="summaryAgainBtn" class="btn-primary">基于当前笔记再练一组</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 统一设置中心：左侧导航栏 + 右侧分行/多行设置区（含 API 与连接） -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-dialog modal-dialog-settings">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsModalTitle">设置中心</h3>
+          <p class="muted small-text">统一配置微信读书与 AI 模型接口、默认温习偏好及本地题库选项。</p>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" id="openGuideModalBtn" class="btn-ghost btn-small">查看配置教程</button>
+          <button type="button" class="btn-ghost btn-small modal-close-btn" data-close-modal="settingsModal">关闭</button>
+        </div>
+      </div>
+
+      <div class="settings-shell">
+        <aside class="settings-sidebar" role="tablist" aria-label="设置分类导航">
+          <button type="button" class="settings-nav-item is-active" data-settings-tab="api" role="tab" aria-selected="true">
+            <span class="settings-nav-icon" aria-hidden="true">🔌</span>
+            <span>API 与连接</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-tab="general" role="tab" aria-selected="false">
+            <span class="settings-nav-icon" aria-hidden="true">🎛️</span>
+            <span>温习默认偏好</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-tab="advanced" role="tab" aria-selected="false">
+            <span class="settings-nav-icon" aria-hidden="true">🧠</span>
+            <span>命题与高级</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-tab="storage" role="tab" aria-selected="false">
+            <span class="settings-nav-icon" aria-hidden="true">💾</span>
+            <span>数据与缓存</span>
+          </button>
+          <button type="button" class="settings-nav-item" data-settings-tab="about" role="tab" aria-selected="false">
+            <span class="settings-nav-icon" aria-hidden="true">ℹ️</span>
+            <span>关于 书问 Readview</span>
+          </button>
+        </aside>
+
+        <div class="settings-main">
+          <!-- Tab 1: API 与连接 -->
+          <div id="settingsPanel-api" class="settings-panel">
+            <div id="apiModalAlert" class="alert hidden" role="alert"></div>
+
+            <div class="settings-row-group">
+              <div class="settings-group-header">
+                <div class="card-header" style="margin:0">
+                  <span class="badge badge-green">数据源</span>
+                  <h4>微信读书接口授权</h4>
+                  <div class="connectivity-inline">
+                    <button type="button" id="checkWeReadBtn" class="btn-ghost btn-small">检查连通性</button>
+                    <span id="wereadCheckStatus" class="conn-status is-idle">未检查</span>
+                  </div>
+                </div>
+                <div class="section-actions">
+                  <a
+                    id="getWeReadKeyLink"
+                    class="btn-ghost btn-small external-link-btn"
+                    href="https://weread.qq.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >去获取 ↗</a>
+                  <button type="button" class="btn-link" data-open-guide="weread">如何获取？</button>
+                </div>
+              </div>
+
+              <div id="envWeReadNotice" class="settings-row hidden">
+                <div class="settings-row-label">
+                  <strong>使用环境变量 <code>WEREAD_API_KEY</code></strong>
+                  <small>已检测到本机环境变量，关闭后可手动输入</small>
+                </div>
+                <div class="settings-row-control">
+                  <label class="checkbox-row" style="margin:0">
+                    <input type="checkbox" id="useEnvWeReadKey" checked />
+                    <span>优先使用</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="wereadApiKeyRow" class="settings-row">
+                <div class="settings-row-label">
+                  <label for="wereadApiKey" style="margin:0">API Key</label>
+                  <small>格式如 <code>wrk-xxxxxxxx</code></small>
+                </div>
+                <div class="settings-row-control">
+                  <div class="input-with-action">
+                    <div class="input-clear-wrap">
+                      <input
+                        type="password"
+                        id="wereadApiKey"
+                        placeholder="输入 WEREAD_API_KEY"
+                        autocomplete="off"
+                      />
+                      <button
+                        type="button"
+                        class="input-clear-btn"
+                        data-clear-target="wereadApiKey"
+                        aria-label="清空微信读书 API Key"
+                        title="清空"
+                      >×</button>
+                    </div>
+                    <button type="button" class="btn-ghost btn-small toggle-visibility" data-target="wereadApiKey">显示</button>
+                  </div>
+                  <div style="margin-top:6px"><span id="wereadKeychainBadge" class="badge badge-neutral">未存入钥匙串</span></div>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>微信读书 Skills</strong>
+                  <small id="wereadSkillsStatus">当前版本 v1.0.6</small>
+                </div>
+                <div class="settings-row-control">
+                  <button type="button" id="updateWeReadSkillsBtn" class="btn-ghost btn-small">更新微信读书 Skills</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-row-group">
+              <div class="settings-group-header">
+                <div class="card-header" style="margin:0">
+                  <span class="badge badge-amber">命题与批改</span>
+                  <h4>AI 模型 API</h4>
+                  <div class="connectivity-inline">
+                    <button type="button" id="checkAiBtn" class="btn-ghost btn-small">检查连通性</button>
+                    <span id="aiCheckStatus" class="conn-status is-idle">未检查</span>
+                  </div>
+                </div>
+                <div class="section-actions">
+                  <a
+                    id="getAiKeyLink"
+                    class="btn-ghost btn-small external-link-btn"
+                    href="https://platform.deepseek.com/api_keys"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >去获取 ↗</a>
+                  <button type="button" class="btn-link" data-open-guide="ai">配置指引</button>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>演示模式</strong>
+                </div>
+                <div class="settings-row-control">
+                  <label class="checkbox-row" style="margin:0">
+                    <input type="checkbox" id="mockModeToggle" />
+                    <span>开启免 Key 演示模式</span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="aiConfigFields" class="settings-ai-fields">
+                <div class="settings-row">
+                  <div class="settings-row-label">
+                    <label for="aiPreset" style="margin:0">模型预设</label>
+                  </div>
+                  <div class="settings-row-control">
+                    <select id="aiPreset">
+                      <option value="deepseek">DeepSeek（api.deepseek.com/v1）</option>
+                      <option value="openai">OpenAI（api.openai.com/v1）</option>
+                      <option value="qwen">通义千问 Qwen（dashscope.aliyuncs.com）</option>
+                      <option value="moonshot">Moonshot Kimi（api.moonshot.cn/v1）</option>
+                      <option value="gemini">Google Gemini（OpenAI 兼容端点）</option>
+                      <option value="openrouter">OpenRouter（openrouter.ai/api/v1）</option>
+                      <option value="custom">自定义兼容接口</option>
+                    </select>
+                    <div class="ai-endpoint-toggle-row">
+                      <button
+                        type="button"
+                        id="toggleAiEndpointBtn"
+                        class="btn-link ai-endpoint-toggle-btn"
+                        aria-expanded="false"
+                        aria-controls="aiEndpointFields"
+                      >自定义 Base URL / 模型 ▾</button>
+                      <span id="aiEndpointPreview" class="muted small-text ai-endpoint-preview"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="aiEndpointFields" class="ai-endpoint-fields hidden">
+                  <div class="settings-row">
+                    <div class="settings-row-label">
+                      <label for="aiBaseUrl" style="margin:0">Base URL</label>
+                      <small>无需拼接 <code>/chat/completions</code></small>
+                    </div>
+                    <div class="settings-row-control">
+                      <div class="input-clear-wrap">
+                        <input type="url" id="aiBaseUrl" placeholder="https://api.deepseek.com/v1" />
+                        <button
+                          type="button"
+                          class="input-clear-btn"
+                          data-clear-target="aiBaseUrl"
+                          aria-label="清空 Base URL"
+                          title="清空"
+                        >×</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="settings-row">
+                    <div class="settings-row-label">
+                      <label for="aiModel" style="margin:0">Model 名称</label>
+                    </div>
+                    <div class="settings-row-control">
+                      <div class="input-clear-wrap">
+                        <input type="text" id="aiModel" placeholder="deepseek-chat" />
+                        <button
+                          type="button"
+                          class="input-clear-btn"
+                          data-clear-target="aiModel"
+                          aria-label="清空 Model 名称"
+                          title="清空"
+                        >×</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-row">
+                  <div class="settings-row-label">
+                    <label for="aiApiKey" style="margin:0">API Key</label>
+                    <small id="envAiNotice" class="hidden">检测到环境变量，留空自动使用</small>
+                  </div>
+                  <div class="settings-row-control">
+                    <div class="input-with-action">
+                      <div class="input-clear-wrap">
+                        <input
+                          type="password"
+                          id="aiApiKey"
+                          placeholder="输入模型 API Key（如 sk-...）"
+                          autocomplete="off"
+                        />
+                        <button
+                          type="button"
+                          class="input-clear-btn"
+                          data-clear-target="aiApiKey"
+                          aria-label="清空 AI API Key"
+                          title="清空"
+                        >×</button>
+                      </div>
+                      <button type="button" class="btn-ghost btn-small toggle-visibility" data-target="aiApiKey">显示</button>
+                    </div>
+                    <div style="margin-top:6px"><span id="aiKeychainBadge" class="badge badge-neutral">未存入钥匙串</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-keychain-bar">
+              <label class="checkbox-row" style="margin:0">
+                <input type="checkbox" id="saveKeysToKeychain" checked />
+                <span>保存密钥至系统钥匙串（不写入 localStorage）</span>
+              </label>
+              <button type="button" id="clearKeychainBtn" class="btn-ghost btn-small">清除已存密钥</button>
+            </div>
+          </div>
+
+          <!-- Tab 2: 温习默认偏好 -->
+          <div id="settingsPanel-general" class="settings-panel hidden">
+            <div class="settings-row-group">
+              <div class="settings-group-header">
+                <h4 style="margin:0">默认命题方案与偏好</h4>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <label for="defaultSchemeSelect" style="margin:0">默认命题方案</label>
+                  <small>进入按日期、按书目或按主题温习时，将按该方案直接配置并折叠就绪</small>
+                </div>
+                <div class="settings-row-control">
+                  <select id="defaultSchemeSelect"></select>
+                </div>
+              </div>
+
+              <div class="settings-row settings-row-vertical">
+                <div class="settings-schemes-head">
+                  <div class="settings-row-label">
+                    <strong>答题方案库</strong>
+                    <small>可新增、更名、修改小字备注、调整题型配置或删除（至少保留一个方案）</small>
+                  </div>
+                  <button type="button" id="settingsAddSchemeBtn" class="btn-primary btn-small">+ 新增方案</button>
+                </div>
+                <div id="settingsSchemesList" class="settings-schemes-list"></div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <label for="defaultDateDaysSelect" style="margin:0">按日期默认时间范围</label>
+                  <small>进入「按日期温习」时自动加载的时间跨度</small>
+                </div>
+                <div class="settings-row-control">
+                  <select id="defaultDateDaysSelect">
+                    <option value="1">最近 1 天</option>
+                    <option value="3">最近 3 天</option>
+                    <option value="7" selected>最近 7 天</option>
+                    <option value="14">最近 14 天</option>
+                    <option value="30">最近 30 天</option>
+                    <option value="all">全部笔记</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <label for="themeModeSelect" style="margin:0">外观主题</label>
+                  <small>支持跟随 macOS 系统外观、浅色或深色毛玻璃主题</small>
+                </div>
+                <div class="settings-row-control">
+                  <select id="themeModeSelect">
+                    <option value="system">跟随系统</option>
+                    <option value="light">浅色模式</option>
+                    <option value="dark">深色模式</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: 命题与高级 -->
+          <div id="settingsPanel-advanced" class="settings-panel hidden">
+            <div class="settings-row-group" id="advancedSettingsSection">
+              <div class="settings-group-header">
+                <h4 style="margin:0">选择题题型范围</h4>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>开启多选题（4选2–4）</strong>
+                  <small>开启后选择题将混合命制单选与多选，选不全得一半分、错选不得分</small>
+                </div>
+                <div class="settings-row-control">
+                  <label class="checkbox-row" style="margin:0">
+                    <input type="checkbox" id="enableMultipleChoice" />
+                    <span>允许命制多选题</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>开启不定项选择题（4选1–4）</strong>
+                  <small>可能包含 1 至 4 个正确选项，更贴近深度辨析检验</small>
+                </div>
+                <div class="settings-row-control">
+                  <label class="checkbox-row" style="margin:0">
+                    <input type="checkbox" id="enableIndefiniteChoice" />
+                    <span>允许命制不定项选择题</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>本地 SQLite 题库位置</strong>
+                  <small>所有题目、作答记录、错题、收藏与申诉均以 <code>书目 × 笔记</code> 粒度留存在本机</small>
+                </div>
+                <div class="settings-row-control">
+                  <p class="hint" id="dbPathDisplay" style="margin:0">本地题库路径：检测中…</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-row-group">
+              <div class="settings-group-header">
+                <h4 style="margin:0">AI 用量统计与每日预算上限</h4>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>Token 与费用概览</strong>
+                  <small id="aiUsageSummaryText">正在读取用量记录…</small>
+                </div>
+              </div>
+
+              <div class="settings-row settings-row-vertical">
+                <div class="budget-inputs-grid">
+                  <label class="inline-field">
+                    <span>每日 Token 上限 (0=不限)</span>
+                    <input type="number" id="aiDailyTokenLimit" min="0" step="1000" value="0" />
+                  </label>
+                  <label class="inline-field">
+                    <span>每日费用上限 USD (0=不限)</span>
+                    <input type="number" id="aiDailyCostLimit" min="0" step="0.1" value="0" />
+                  </label>
+                  <label class="inline-field">
+                    <span>每日调用次数 (0=不限)</span>
+                    <input type="number" id="aiDailyCallLimit" min="0" step="1" value="0" />
+                  </label>
+                </div>
+                <div>
+                  <button type="button" id="saveAiBudgetBtn" class="btn-primary btn-small">保存预算上限</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4: 数据与缓存 -->
+          <div id="settingsPanel-storage" class="settings-panel hidden">
+            <div class="settings-row-group">
+              <div class="settings-group-header">
+                <h4 style="margin:0">本地阅读数据库（增量同步镜像）</h4>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>本地阅读镜像状态</strong>
+                  <small id="readingSyncStatusText">尚未同步阅读数据到本地</small>
+                </div>
+                <div class="settings-row-control">
+                  <div class="sync-actions-row">
+                    <button type="button" id="settingsSyncIncBtn" class="btn-primary btn-small">增量同步</button>
+                    <button type="button" id="settingsSyncFullBtn" class="btn-ghost btn-small">全量重建</button>
+                    <button type="button" id="settingsClearReadingCacheBtn" class="btn-ghost btn-small settings-del-scheme-btn">清空阅读缓存</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>数据库维护与备份</strong>
+                  <small id="dbHealthSummary">支持 WAL 并发校验、全文索引校准与热备份导出</small>
+                </div>
+                <div class="settings-row-control">
+                  <div class="sync-actions-row">
+                    <button type="button" id="dbHealthCheckBtn" class="btn-ghost btn-small">健康检查与校准</button>
+                    <a id="dbExportBackupBtn" class="btn-ghost btn-small" href="/api/db/backup" download="wereview-backup.db">导出数据库备份</a>
+                    <button type="button" id="restoreDbBtn" class="btn-ghost btn-small">从 .db 恢复</button>
+                    <input type="file" id="restoreDbInput" accept=".db" class="hidden" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>题库导出与导入</strong>
+                  <small>支持导出为 Anki、CSV、Markdown、JSON，或导入 JSON 题库</small>
+                </div>
+                <div class="settings-row-control">
+                  <div class="sync-actions-row">
+                    <a id="exportAnkiBtn" class="btn-ghost btn-small" href="/api/export/questions?format=anki">Anki (.tsv)</a>
+                    <a id="exportCsvBtn" class="btn-ghost btn-small" href="/api/export/questions?format=csv">CSV</a>
+                    <a id="exportMdBtn" class="btn-ghost btn-small" href="/api/export/questions?format=markdown">Markdown</a>
+                    <a id="exportJsonBtn" class="btn-ghost btn-small" href="/api/export/questions?format=json">JSON</a>
+                    <button type="button" id="importQuestionsBtn" class="btn-ghost btn-small">导入 JSON</button>
+                    <input type="file" id="importQuestionsInput" accept=".json" class="hidden" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-row settings-row-vertical">
+                <div class="settings-schemes-head">
+                  <div class="settings-row-label">
+                    <strong>运行诊断日志</strong>
+                    <small>查看近期结构化服务日志或导出完整日志文件排障</small>
+                  </div>
+                  <div class="sync-actions-row">
+                    <button type="button" id="refreshLogsBtn" class="btn-ghost btn-small">查看近期日志</button>
+                    <a id="exportLogsBtn" class="btn-ghost btn-small" href="/api/logs/export">导出日志 (.log)</a>
+                  </div>
+                </div>
+                <pre id="logsPreviewBox" class="logs-preview-box hidden"></pre>
+              </div>
+            </div>
+
+            <div class="settings-row-group">
+              <div class="settings-group-header">
+                <h4 style="margin:0">浏览器本地偏好缓存</h4>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>记住模型设置与复习偏好</strong>
+                  <small>仅保存 Base URL、Model、主题与默认题量偏好（密钥存钥匙串）</small>
+                </div>
+                <div class="settings-row-control">
+                  <label class="checkbox-row" style="margin:0">
+                    <input type="checkbox" id="rememberConfig" checked />
+                    <span>自动保存偏好</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>重置浏览器缓存</strong>
+                  <small>清除保存在本机浏览器 localStorage 中的界面偏好（不影响 SQLite 题库与钥匙串）</small>
+                </div>
+                <div class="settings-row-control">
+                  <button type="button" id="clearLocalPrefsBtn" class="btn-ghost btn-small">清除浏览器本地缓存</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 5: 关于 书问 Readview -->
+          <div id="settingsPanel-about" class="settings-panel hidden">
+            <div class="settings-row-group">
+              <div class="about-hero">
+                <svg class="brand-svg-mark about-logo-svg" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+                  <path d="M332 80H136C118.327 80 104 94.327 104 112V400C104 417.673 118.327 432 136 432H376C393.673 432 408 417.673 408 400V176" stroke="currentColor" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round" />
+                  <path d="M368 80H376C393.673 80 408 94.327 408 112V144" stroke="currentColor" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round" />
+                  <line x1="166" y1="80" x2="166" y2="432" stroke="currentColor" stroke-width="26" />
+                  <line x1="220" y1="192" x2="352" y2="192" stroke="currentColor" stroke-width="24" />
+                  <line x1="220" y1="244" x2="352" y2="244" stroke="var(--rv-brand-accent)" stroke-width="24" />
+                  <line x1="220" y1="296" x2="312" y2="296" stroke="currentColor" stroke-width="24" />
+                </svg>
+                <div>
+                  <h3 style="margin:0 0 4px">书问 Readview</h3>
+                  <p id="aboutVersionText" class="muted small-text" style="margin:0">来自书中的问题，书写新的问题 · v0.2.0</p>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>新手引导</strong>
+                  <small>重新体验功能导览与内置交互样例答题</small>
+                </div>
+                <div class="settings-row-control">
+                  <button type="button" id="openOnboardingBtn" class="btn-ghost btn-small">查看新手引导</button>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>版本与更新</strong>
+                  <small id="updateStatusText">点击右侧按钮检查 GitHub Releases 最新版本</small>
+                </div>
+                <div class="settings-row-control">
+                  <button type="button" id="checkUpdateBtn" class="btn-ghost btn-small">检查更新</button>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>微信读书接口规范</strong>
+                  <small>基于官方 Agent API Gateway</small>
+                </div>
+                <div class="settings-row-control">
+                  <span class="badge badge-green">weread-skills v1.0.6</span>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>题目存储粒度与隐私</strong>
+                  <small>所有题目按 <code>书目 × 笔记</code> 粒度留存在本机 SQLite，密钥仅在本地服务转发</small>
+                </div>
+                <div class="settings-row-control">
+                  <span class="badge badge-neutral">100% 本地优先</span>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>支持题型与交互</strong>
+                  <small>单选/多选/不定项、判断、填空、问答、AI 答疑、申诉作废、错题本与好题收藏</small>
+                </div>
+                <div class="settings-row-control">
+                  <span class="badge badge-neutral">4 类题型 · 比例组卷</span>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>开源协议</strong>
+                  <small>MIT License · Copyright © 2026 Xiang Hanwen，仅供个人学习与自有读书笔记整理温习使用</small>
+                </div>
+                <div class="settings-row-control">
+                  <a
+                    class="btn-ghost btn-small external-link-btn"
+                    href="https://github.com/nevergonna-github/-Readview"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >GitHub 仓库 ↗</a>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>开源组件与致谢</strong>
+                  <small>基于 Python 标准库、SQLite (WAL &amp; FTS5)、Requests / urllib3 / certifi、Swift / Cocoa / WebKit，并适配微信读书官方 <code>weread-skills</code> 接口规范</small>
+                </div>
+                <div class="settings-row-control">
+                  <span class="badge badge-neutral">开源生态</span>
+                </div>
+              </div>
+
+              <div class="settings-row">
+                <div class="settings-row-label">
+                  <strong>合规与免责声明</strong>
+                  <small>书问 Readview 为纯本地 BYOK（自带密钥）客户端，不托管用户账号、不提供公共 API 代理或代管服务，所有数据仅保存在本机</small>
+                </div>
+                <div class="settings-row-control">
+                  <span class="badge badge-neutral">Local-First</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="saveApiBtn" class="btn-primary">保存 API 配置</button>
+        <button type="button" id="saveSettingsBtn" class="btn-primary hidden">保存设置</button>
+        <button type="button" id="closeAboutBtn" class="btn-ghost modal-close-btn hidden" data-close-modal="settingsModal">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：API 配置教程（覆盖在配置页之上，关闭后无缝返回表单） -->
+  <div id="guideModal" class="modal-backdrop modal-backdrop-nested hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-dialog modal-dialog-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="guideModalTitle">API 配置教程</h3>
+          <p class="muted small-text">分步了解微信读书接口授权、主流 AI 模型配置与常见问题排查。</p>
+        </div>
+        <button type="button" class="btn-ghost btn-small modal-close-btn" data-close-modal="guideModal">关闭</button>
+      </div>
+
+      <div class="guide-tabs" role="tablist" aria-label="配置教程分类">
+        <button type="button" class="guide-tab is-active" data-guide-tab="weread" role="tab" aria-selected="true">
+          1. 微信读书 API
+        </button>
+        <button type="button" class="guide-tab" data-guide-tab="ai" role="tab" aria-selected="false">
+          2. AI 模型 API
+        </button>
+        <button type="button" class="guide-tab" data-guide-tab="faq" role="tab" aria-selected="false">
+          3. 安全与排查
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: 微信读书 -->
+        <div id="guidePanel-weread" class="guide-panel">
+          <div class="guide-callout">
+            <strong>需要准备：</strong>一个微信读书 Agent API Key（格式通常为 <code>wrk-xxxxxxxx</code>），用于从微信读书网关安全读取你的书架笔记本、划线与个人想法。
+          </div>
+
+          <ol class="guide-steps">
+            <li>
+              <strong>获取微信读书 API Key</strong>
+              <p>前往微信读书 Agent / 开放入口，登录你的微信读书账号后生成个人专属的 <code>WEREAD_API_KEY</code>（格式为 <code>wrk-</code> 开头）。</p>
+            </li>
+            <li>
+              <strong>方式 A：直接在配置页填入</strong>
+              <p>在上一页「微信读书接口授权」输入框中粘贴 Key，可点击 <strong>「检查连通性」</strong> 实时验证状态，再点击 <strong>「保存」</strong>。</p>
+            </li>
+            <li>
+              <strong>方式 B：配置为本机环境变量（推荐长期使用）</strong>
+              <p>在终端把 Key 写入 <code>~/.zshrc</code> 后，桌面客户端和命令行服务会自动识别，无需每次手动输入：</p>
+              <div class="code-block-row">
+                <pre><code>echo 'export WEREAD_API_KEY="wrk-你的密钥"' >> ~/.zshrc &amp;&amp; source ~/.zshrc</code></pre>
+                <button
+                  type="button"
+                  class="btn-ghost btn-small copy-code-btn"
+                  data-copy-text='echo '\''export WEREAD_API_KEY="wrk-你的密钥"'\'' >> ~/.zshrc && source ~/.zshrc'
+                >复制命令</button>
+              </div>
+              <p class="hint">注：如果是从 Finder 双击打开 <code>WeReview.app</code>，修改 <code>~/.zshrc</code> 后请完全退出（⌘Q）并重开客户端即可生效。</p>
+            </li>
+          </ol>
+
+          <div class="note-scope-tip" style="margin:0">
+            <strong>接口数据口径提示：</strong>笔记本总数包含「划线 + 想法/点评 + 书签」；导出复习内容时支持<strong>划线原文</strong>与<strong>个人想法/点评</strong>，纯书签暂不支持导出正文内容。
+          </div>
+        </div>
+
+        <!-- Tab 2: AI 模型 -->
+        <div id="guidePanel-ai" class="guide-panel hidden">
+          <div class="guide-callout">
+            <strong>兼容性说明：</strong>支持所有遵循 OpenAI <code>/chat/completions</code> 协议的模型服务。你只需要填写 <strong>Base URL</strong>（无需手动拼 <code>/chat/completions</code>）、<strong>Model 名称</strong> 和 <strong>API Key</strong>；只想先试用流程也可直接勾选 <strong>「免 Key 演示模式」</strong>。
+          </div>
+
+          <div class="provider-table-wrap">
+            <table class="provider-table">
+              <thead>
+                <tr>
+                  <th>平台</th>
+                  <th>Base URL</th>
+                  <th>推荐 Model</th>
+                  <th>控制台 / 快捷填入</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>DeepSeek</strong></td>
+                  <td><code>https://api.deepseek.com/v1</code></td>
+                  <td><code>deepseek-chat</code></td>
+                  <td class="provider-actions-cell">
+                    <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer" class="btn-link">获取 Key</a>
+                    <button type="button" class="btn-ghost btn-small apply-provider-btn" data-preset="deepseek">套用此预设</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>OpenAI</strong></td>
+                  <td><code>https://api.openai.com/v1</code></td>
+                  <td><code>gpt-4o-mini</code></td>
+                  <td class="provider-actions-cell">
+                    <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer" class="btn-link">获取 Key</a>
+                    <button type="button" class="btn-ghost btn-small apply-provider-btn" data-preset="openai">套用此预设</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>通义千问 Qwen</strong></td>
+                  <td><code>https://dashscope.aliyuncs.com/compatible-mode/v1</code></td>
+                  <td><code>qwen-plus</code></td>
+                  <td class="provider-actions-cell">
+                    <a href="https://bailian.console.aliyun.com/" target="_blank" rel="noopener noreferrer" class="btn-link">获取 Key</a>
+                    <button type="button" class="btn-ghost btn-small apply-provider-btn" data-preset="qwen">套用此预设</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Moonshot Kimi</strong></td>
+                  <td><code>https://api.moonshot.cn/v1</code></td>
+                  <td><code>moonshot-v1-8k</code></td>
+                  <td class="provider-actions-cell">
+                    <a href="https://platform.moonshot.cn/console/api-keys" target="_blank" rel="noopener noreferrer" class="btn-link">获取 Key</a>
+                    <button type="button" class="btn-ghost btn-small apply-provider-btn" data-preset="moonshot">套用此预设</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Google Gemini</strong></td>
+                  <td><code>https://generativelanguage.googleapis.com/v1beta/openai</code></td>
+                  <td><code>gemini-2.5-flash</code></td>
+                  <td class="provider-actions-cell">
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn-link">获取 Key</a>
+                    <button type="button" class="btn-ghost btn-small apply-provider-btn" data-preset="gemini">套用此预设</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>OpenRouter</strong></td>
+                  <td><code>https://openrouter.ai/api/v1</code></td>
+                  <td><code>openai/gpt-4o-mini</code></td>
+                  <td class="provider-actions-cell">
+                    <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" class="btn-link">获取 Key</a>
+                    <button type="button" class="btn-ghost btn-small apply-provider-btn" data-preset="openrouter">套用此预设</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="hint">
+            也支持本地模型（如 Ollama：Base URL 填 <code>http://127.0.0.1:11434/v1</code>，API Key 可填任意占位符如 <code>ollama</code>）。也可将默认 AI Key 写入环境变量 <code>OPENAI_API_KEY</code> 或 <code>AI_API_KEY</code>。
+          </p>
+        </div>
+
+        <!-- Tab 3: 安全与排查 -->
+        <div id="guidePanel-faq" class="guide-panel hidden">
+          <ol class="guide-steps">
+            <li>
+              <strong>我的 API Key 会上传到其他服务器吗？</strong>
+              <p>不会。书问 Readview 运行在你本机的 <code>127.0.0.1</code> 上，仅在请求微信读书网关和你的 AI 模型接口时由本地后端直接携带凭证转发；密钥加密存储于系统钥匙串/DPAPI，浏览器不保存明文密钥。</p>
+            </li>
+            <li>
+              <strong>提示「微信读书鉴权失败 (-2012)」怎么办？</strong>
+              <p>请检查粘贴的 <code>WEREAD_API_KEY</code> 是否包含多余空格、是否已过期或被重置；若同时设置了环境变量和输入框，输入框优先于环境变量。</p>
+            </li>
+            <li>
+              <strong>AI 命题报错 HTTP 401 / 404 / 模型不存在怎么办？</strong>
+              <p><code>401</code> 表示 AI API Key 无效或额度不足；<code>404</code> 通常是 Base URL 多填/少填了路径（如无需手动加 <code>/chat/completions</code>，但通常需要保留 <code>/v1</code>）；模型名请严格匹配对应平台控制台名称。</p>
+            </li>
+            <li>
+              <strong>按日期复习时找不到某天的笔记？</strong>
+              <p>系统会先按各本书最近笔记时间筛选候选书籍再精确匹配日期区间。如果你选的时间比较早，可以试试点「最近 90 天」或上方显示的「最近活跃日期」标签。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary modal-close-btn" data-close-modal="guideModal">返回 API 配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：未检查连通性保存确认（Apple 风格紧凑 Alert） -->
+  <div id="checkConfirmModal" class="modal-backdrop modal-backdrop-nested hidden" role="dialog" aria-modal="true" aria-labelledby="checkConfirmTitle">
+    <div class="modal-dialog modal-dialog-alert">
+      <div class="modal-body alert-modal-body">
+        <div class="alert-modal-icon" aria-hidden="true">⚡</div>
+        <h3 id="checkConfirmTitle">尚未完成全部接口连通性检查</h3>
+        <p class="muted small-text">是否在保存前先检查微信读书和 AI 模型的接口连通性？</p>
+        <div id="confirmCheckSummary" class="confirm-status-list"></div>
+      </div>
+      <div class="modal-footer alert-modal-footer">
+        <button type="button" class="btn-ghost modal-close-btn" data-close-modal="checkConfirmModal">取消</button>
+        <button type="button" id="confirmSaveDirectBtn" class="btn-ghost">不检查，直接保存</button>
+        <button type="button" id="confirmRunCheckBtn" class="btn-primary">立即检查并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 5：方案命名保存 -->
+  <div id="schemeNameModal" class="modal-backdrop modal-backdrop-nested hidden" role="dialog" aria-modal="true" aria-labelledby="schemeNameModalTitle">
+    <div class="modal-dialog modal-dialog-alert">
+      <div class="modal-body alert-modal-body" style="text-align:left">
+        <h3 id="schemeNameModalTitle" style="margin:0 0 6px">保存为命题方案</h3>
+        <p id="schemeNameModalSummary" class="muted small-text" style="margin:0 0 12px"></p>
+        <label for="schemeNameInput">方案名称</label>
+        <input type="text" id="schemeNameInput" maxlength="40" placeholder="例如：考前冲刺 · 10题" />
+        <label for="schemeNoteInput" style="margin-top:10px">小字备注 <span class="muted small-text" style="font-weight:400">（选填）</span></label>
+        <input type="text" id="schemeNoteInput" maxlength="120" placeholder="选填，例如：睡前快速复盘、重点检验核心概念" />
+        <p id="schemeNameError" class="small-text hidden" style="color:var(--danger); margin:6px 0 0"></p>
+      </div>
+      <div class="modal-footer alert-modal-footer">
+        <button type="button" class="btn-ghost modal-close-btn" data-close-modal="schemeNameModal">取消</button>
+        <button type="button" id="confirmSaveSchemeBtn" class="btn-primary">保存方案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：设置内新增 / 编辑答题方案 -->
+  <div id="schemeEditorModal" class="modal-backdrop modal-backdrop-nested hidden" role="dialog" aria-modal="true" aria-labelledby="schemeEditorTitle">
+    <div class="modal-dialog modal-dialog-scheme-editor">
+      <div class="modal-header">
+        <div>
+          <h2 id="schemeEditorTitle" style="margin:0">编辑答题方案</h2>
+        </div>
+        <button type="button" class="icon-close modal-close-btn" data-close-modal="schemeEditorModal" aria-label="关闭">×</button>
+      </div>
+
+      <div class="modal-body scheme-editor-body">
+        <div class="scheme-editor-fields">
+          <div>
+            <label for="editorSchemeNameInput">方案名称</label>
+            <input type="text" id="editorSchemeNameInput" maxlength="40" placeholder="请输入方案名称" />
+          </div>
+          <div>
+            <label for="editorSchemeNoteInput">小字备注 <span class="muted small-text" style="font-weight:400">（选填）</span></label>
+            <input type="text" id="editorSchemeNoteInput" maxlength="120" placeholder="选填，简短说明该方案适用场景" />
+          </div>
+        </div>
+
+        <div class="builder-section">
+          <div class="builder-section-head">
+            <span class="builder-section-label">题量与题型</span>
+            <div class="builder-inline-controls">
+              <label class="builder-total-control" aria-label="总题量">
+                <span>总题量</span>
+                <input type="number" class="builder-total-input" id="editorTotalCountInput" min="1" max="20" value="5" />
+                <span>题</span>
+              </label>
+              <label class="inline-field">
+                <span>难度</span>
+                <select id="editorSchemeDifficulty">
+                  <option value="basic">基础回顾</option>
+                  <option value="medium" selected>理解应用</option>
+                  <option value="deep">深度思辨</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="slider-grid">
+            <div class="slider-row">
+              <div class="slider-label-wrap">
+                <span>选择题</span>
+                <strong id="editorCountChoice">5 题</strong>
+              </div>
+              <input type="range" class="apple-range editor-slider" id="editorSliderChoice" data-cat="choice" min="0" max="20" value="5" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-wrap">
+                <span>判断题</span>
+                <strong id="editorCountTf">0 题</strong>
+              </div>
+              <input type="range" class="apple-range editor-slider" id="editorSliderTf" data-cat="true_false" min="0" max="20" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-wrap">
+                <span>填空题</span>
+                <strong id="editorCountFill">0 题</strong>
+              </div>
+              <input type="range" class="apple-range editor-slider" id="editorSliderFill" data-cat="fill_blank" min="0" max="20" value="0" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label-wrap">
+                <span>问答题</span>
+                <strong id="editorCountQa">0 题</strong>
+              </div>
+              <input type="range" class="apple-range editor-slider" id="editorSliderQa" data-cat="qa" min="0" max="20" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="builder-section">
+          <div class="builder-section-label">问题种类</div>
+          <div class="source-check-grid">
+            <label class="source-check-pill">
+              <input type="checkbox" class="editor-source-checkbox" value="new" checked />
+              <span class="source-pill-body"><strong>新题</strong></span>
+            </label>
+            <label class="source-check-pill">
+              <input type="checkbox" class="editor-source-checkbox" value="wrong" />
+              <span class="source-pill-body"><strong>错题</strong></span>
+            </label>
+            <label class="source-check-pill">
+              <input type="checkbox" class="editor-source-checkbox" value="favorite" />
+              <span class="source-pill-body"><strong>收藏</strong></span>
+            </label>
+            <label class="source-check-pill">
+              <input type="checkbox" class="editor-source-checkbox" value="existing" />
+              <span class="source-pill-body"><strong>原题</strong></span>
+            </label>
+          </div>
+        </div>
+
+        <label class="checkbox-row" style="margin:0">
+          <input type="checkbox" id="editorSchemeIsDefault" />
+          <span>设为默认方案</span>
+        </label>
+
+        <p id="editorSchemeError" class="small-text hidden" style="color:var(--danger); margin:0"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost modal-close-btn" data-close-modal="schemeEditorModal">取消</button>
+        <button type="button" id="confirmEditorSchemeBtn" class="btn-primary">保存方案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：键盘快捷键与无障碍指引 -->
+  <div id="shortcutsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal-dialog modal-dialog-compact">
+      <div class="modal-header">
+        <div>
+          <h3 id="shortcutsModalTitle">键盘快捷键</h3>
+          <p class="muted small-text">非文本输入焦点下可直接使用以下快捷键提升温习效率</p>
+        </div>
+        <button type="button" class="btn-ghost btn-small modal-close-btn" data-close-modal="shortcutsModal">关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-list">
+          <div class="shortcut-row"><span>打开设置中心</span><kbd>⌘ / Ctrl + ,</kbd></div>
+          <div class="shortcut-row"><span>关闭当前弹窗</span><kbd>Esc</kbd></div>
+          <div class="shortcut-row"><span>打开快捷键说明</span><kbd>?</kbd></div>
+          <div class="shortcut-row"><span>答题：选择第 1–4 个选项</span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></div>
+          <div class="shortcut-row"><span>答题：提交多选/不定项</span><kbd>Enter</kbd></div>
+          <div class="shortcut-row"><span>答题：收藏 / 取消收藏当前题</span><kbd>F</kbd></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-primary modal-close-btn" data-close-modal="shortcutsModal">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：首次使用新手引导 -->
+  <div id="onboardingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle">
+    <div class="modal-dialog onboarding-dialog">
+      <div class="modal-header onboarding-header">
+        <div id="onboardingStepDots" class="onboarding-steps" role="tablist" aria-label="引导步骤"></div>
+        <button type="button" class="icon-close-btn" id="onboardingCloseBtn" aria-label="关闭引导">×</button>
+      </div>
+      <div id="onboardingModalTitle" class="sr-only">书问 Readview 新手引导</div>
+      <div id="onboardingBody" class="modal-body onboarding-body"></div>
+      <div class="modal-footer onboarding-footer">
+        <button type="button" id="onboardingSkipBtn" class="btn-link">跳过引导</button>
+        <div class="onboarding-footer-right">
+          <button type="button" id="onboardingPrevBtn" class="btn-ghost hidden">上一步</button>
+          <button type="button" id="onboardingNextBtn" class="btn-primary">体验一下样例 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 命制新题毛玻璃加载遮罩 -->
+  <div id="quizGeneratingOverlay" class="loading-overlay hidden" role="status" aria-live="polite" aria-busy="true">
+    <div class="loading-overlay-card">
+      <div class="loading-ring" aria-hidden="true"></div>
+      <h3 id="quizGeneratingTitle">正在命制本轮温习题</h3>
+      <p id="quizGeneratingStage" class="muted small-text">正在梳理所选笔记语境…</p>
+    </div>
+  </div>
+
+  <!-- 全局悬浮全名提示（用于截断的章节名、书名、分类名、作者名） -->
+  <div id="hoverTooltip" class="app-hover-tooltip hidden" role="tooltip" aria-hidden="true"></div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

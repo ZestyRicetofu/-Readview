@@ -1,0 +1,24 @@
+name: 功能与体验建议
+description: 提出新功能想法、答题交互优化或命题质量改进建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点
+      description: 你在温习笔记或查看统计时遇到了什么不方便的地方？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的方案
+      description: 你希望 WeReview 如何支持这个功能或优化这段体验？
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
+      description: 截图、参考产品或其他上下文。

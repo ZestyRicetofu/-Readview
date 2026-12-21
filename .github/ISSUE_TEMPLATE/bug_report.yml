@@ -1,0 +1,40 @@
+name: Bug 反馈
+description: 报告程序异常、界面错位或同步/出题故障
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请务必确认粘贴的日志或截图中**不包含任何 API Key**。
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 清晰描述你遇到了什么问题，以及预期应该发生什么。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开「...」
+        2. 点击「...」
+        3. 出现报错 / 异常现象
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      description: 操作系统、运行方式（macOS 客户端 / 源码启动）与 WeReview 版本
+      placeholder: "macOS 15.x / WeReview.app v0.2.0 / Python 3.13"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志（可选）
+      description: 可在「设置 → 本地数据与日志 → 导出日志 (.log)」获取最近日志并删除敏感信息后粘贴。
+      render: text

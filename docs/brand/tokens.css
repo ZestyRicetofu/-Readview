@@ -1,0 +1,67 @@
+/* ==========================================================================
+ * 书问 Readview — Brand Design Tokens (v1.0)
+ * 供后续开发者直接合入 static/styles.css 使用
+ * 字体栈均采用免费可商用开源字体（SIL OFL 1.1）与系统原生回退
+ * ========================================================================== */
+
+:root {
+  /* 品牌核心色 */
+  --rv-brand-primary: #1f5246;        /* 松烟青 Pine Ink */
+  --rv-brand-primary-hover: #276657;
+  --rv-brand-primary-deep: #153930;   /* 墨松深绿 Deep Pine */
+  --rv-brand-accent: #d4862f;         /* 问光琥珀 Warm Amber */
+  --rv-brand-accent-soft: #f6e7d3;
+
+  /* 纸面与中性色（浅色模式） */
+  --rv-bg-canvas: #faf8f3;            /* 宣纸暖白 Warm Paper */
+  --rv-bg-surface: #ffffff;
+  --rv-bg-subtle: #f2eee6;
+  --rv-border-default: #e6dfd3;
+  --rv-border-strong: #d4cab9;
+
+  /* 墨色文字 */
+  --rv-text-primary: #1c2220;         /* 徽墨黑 Dark Ink */
+  --rv-text-secondary: #5a635e;
+  --rv-text-muted: #848d88;
+
+  /* 语义色（红绿色弱友好，需配合图标与边框线型） */
+  --rv-semantic-success: #226b55;
+  --rv-semantic-warning: #d4862f;
+  --rv-semantic-danger: #c44536;
+  --rv-semantic-info: #3a6b8c;        /* 靛青蓝 Scholar Blue */
+
+  /* 免费可商用字体栈（SIL OFL 1.1：思源黑体 + Inter） */
+  --rv-font-sans: "Inter", "Source Han Sans SC", "Noto Sans SC",
+    -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --rv-font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --rv-font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* 圆角与动效 */
+  --rv-radius-sm: 8px;
+  --rv-radius-md: 12px;
+  --rv-radius-lg: 18px;
+  --rv-radius-icon: 22.5%;            /* macOS Squircle 比例近似 */
+}
+
+[data-theme="dark"] {
+  --rv-brand-primary: #3d8b78;
+  --rv-brand-primary-hover: #4ca38d;
+  --rv-brand-primary-deep: #122e27;
+  --rv-brand-accent: #e5a04c;
+  --rv-brand-accent-soft: rgba(229, 160, 76, 0.16);
+
+  --rv-bg-canvas: #121715;            /* 夜读墨绿黑 */
+  --rv-bg-surface: #1a211e;
+  --rv-bg-subtle: #222b27;
+  --rv-border-default: #2d3833;
+  --rv-border-strong: #3d4b45;
+
+  --rv-text-primary: #ece9e2;
+  --rv-text-secondary: #a4ada8;
+  --rv-text-muted: #76807b;
+
+  --rv-semantic-success: #45a385;
+  --rv-semantic-warning: #e5a04c;
+  --rv-semantic-danger: #e06a5c;
+  --rv-semantic-info: #649bc0;
+}

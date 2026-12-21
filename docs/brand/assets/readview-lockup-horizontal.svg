@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" fill="none" role="img" aria-label="书问 Readview 横排标准标志">
+  <!-- 极简抽象书框图形标 -->
+  <g transform="translate(26, 16) scale(0.328)">
+    <path d="M332 80H136C118.327 80 104 94.327 104 112V400C104 417.673 118.327 432 136 432H376C393.673 432 408 417.673 408 400V176" stroke="#1F5246" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M368 80H376C393.673 80 408 94.327 408 112V144" stroke="#1F5246" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round"/>
+    <line x1="166" y1="80" x2="166" y2="432" stroke="#1F5246" stroke-width="26"/>
+    <line x1="220" y1="192" x2="352" y2="192" stroke="#1F5246" stroke-width="24"/>
+    <line x1="220" y1="244" x2="352" y2="244" stroke="#D4862F" stroke-width="24"/>
+    <line x1="220" y1="296" x2="312" y2="296" stroke="#1F5246" stroke-width="24"/>
+  </g>
+  <!-- 中英标准字（SIL OFL 1.1 免费可商用开源字体回退栈：思源黑体 + Inter） -->
+  <text x="206" y="96" fill="#1C2220" font-family="'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', sans-serif" font-size="60" font-weight="700" letter-spacing="4">书问</text>
+  <text x="208" y="148" fill="#1F5246" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="600" letter-spacing="-0.5">Readview</text>
+</svg>

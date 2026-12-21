@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none" role="img" aria-label="书问 Readview 应用图标">
+  <defs>
+    <linearGradient id="bgGrad" x1="512" y1="64" x2="512" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22594C"/>
+      <stop offset="100%" stop-color="#13352D"/>
+    </linearGradient>
+  </defs>
+  <!-- macOS Squircle 背景 -->
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bgGrad)"/>
+  <rect x="66" y="66" width="892" height="892" rx="206" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4"/>
+
+  <!-- 极简抽象书框线条 -->
+  <g transform="translate(128, 128) scale(1.5)">
+    <path d="M332 80H136C118.327 80 104 94.327 104 112V400C104 417.673 118.327 432 136 432H376C393.673 432 408 417.673 408 400V176" stroke="#FAF8F3" stroke-width="24" stroke-linecap="butt" stroke-linejoin="round"/>
+    <path d="M368 80H376C393.673 80 408 94.327 408 112V144" stroke="#FAF8F3" stroke-width="24" stroke-linecap="butt" stroke-linejoin="round"/>
+    <line x1="166" y1="80" x2="166" y2="432" stroke="#FAF8F3" stroke-width="24"/>
+    <line x1="220" y1="192" x2="352" y2="192" stroke="#FAF8F3" stroke-width="22"/>
+    <line x1="220" y1="244" x2="352" y2="244" stroke="#D4862F" stroke-width="22"/>
+    <line x1="220" y1="296" x2="312" y2="296" stroke="#FAF8F3" stroke-width="22"/>
+  </g>
+</svg>

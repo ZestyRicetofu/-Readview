@@ -1,0 +1,76 @@
+name: WeReview CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install dependencies
+        run: pip install -r requirements.txt pillow
+      - name: Compile check
+        run: python3 -B -m py_compile bootstrap.py src/*.py src/domain/*.py src/application/*.py src/application/ai/*.py src/services/*.py src/infrastructure/*.py src/infrastructure/sqlite/*.py src/infrastructure/weread/*.py src/interface/*.py src/interface/http/*.py desktop/make_icon.py desktop/windows_launcher.py tests/*.py
+      - name: Run unit, integration & frontend smoke tests
+        env:
+          WEREVIEW_KEYCHAIN_BACKEND: memory
+        run: python3 -B -m unittest discover -s tests -v
+
+  macos-build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt pillow
+      - name: Run full test suite (including JavaScriptCore ES Module syntax checks)
+        env:
+          WEREVIEW_KEYCHAIN_BACKEND: memory
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Build & verify macOS WeReview.app bundle
+        run: |
+          bash desktop/build_app.sh
+          test -f dist/WeReview.app/Contents/Resources/backend/vendor/requests/__init__.py
+          test -f dist/WeReview.app/Contents/Resources/backend/static/js/main.js
+          plutil -lint dist/WeReview.app/Contents/Info.plist
+          codesign --verify --deep --strict dist/WeReview.app
+
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies & build tools
+        run: pip install -r requirements.txt pyinstaller pywebview pillow
+      - name: Run full test suite on Windows
+        env:
+          WEREVIEW_KEYCHAIN_BACKEND: memory
+        run: python -B -m unittest discover -s tests -v
+      - name: Build Windows WeReview.exe
+        shell: pwsh
+        run: ./desktop/build_windows.ps1
+      - name: Verify WeReview.exe artifact
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/WeReview.exe")) { throw "Missing dist/WeReview.exe" }
+          Get-Item "dist/WeReview.exe" | Select-Object Name, Length
+      - name: Upload WeReview.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WeReview-Windows-exe
+          path: dist/WeReview.exe
+          if-no-files-found: error

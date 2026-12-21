@@ -1,0 +1,351 @@
+/** First-time onboarding walkthrough with an interactive built-in sample question and API setup guide. */
+
+import { hasAiConfigured, hasWeReadAuthConfigured } from "../api.js";
+import { state } from "../state.js";
+import { $, closeModal, escapeHtml, openModal, showAlert } from "../utils.js";
+import { openSettingsModal } from "./home.js";
+import { savePreferences, syncMockModeUi } from "./settings.js";
+
+export const ONBOARDING_STORAGE_KEY = "readview_onboarding_v1";
+
+const TOTAL_STEPS = 4;
+
+const SAMPLE_QUESTION = {
+  bookTitle: "思考，快与慢",
+  chapterTitle: "第 1 章 · 一张人物表",
+  quote:
+    "系统 1 的运行是无意识且快速的，不怎么费脑力，没有感觉，完全处于自主控制状态；系统 2 将注意力转移到需要费脑力的大脑活动上来，例如复杂的运算。",
+  stem: "根据上述划线内容，当你走在熟悉的小区路上边走边听播客，几乎不需要思考下一步迈哪只脚时，主要是由哪个系统在主导？",
+  options: [
+    { key: "A", text: "A. 系统 1：无意识、快速且几乎不消耗注意力" },
+    { key: "B", text: "B. 系统 2：需要主动集中注意力才能维持步行" },
+    { key: "C", text: "C. 两者均未参与，完全属于机械反射" },
+    { key: "D", text: "D. 必须由系统 2 实时计算每一步重心后才能迈出" },
+  ],
+  answer: "A",
+  explanation: "日常熟悉的动作与直觉反应由「系统 1」自动接管，只有遇到陌生或需要精细计算的情境才会唤醒「系统 2」。",
+};
+
+const onboardingState = {
+  step: 0,
+  sampleChoice: null,
+  sampleQuoteExpanded: false,
+};
+
+const BRAND_MARK_SVG = `
+  <svg class="onboarding-brand-svg" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+    <path d="M332 80H136C118.327 80 104 94.327 104 112V400C104 417.673 118.327 432 136 432H376C393.673 432 408 417.673 408 400V176" stroke="#FAF8F3" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round" />
+    <path d="M368 80H376C393.673 80 408 94.327 408 112V144" stroke="#FAF8F3" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round" />
+    <line x1="166" y1="80" x2="166" y2="432" stroke="#FAF8F3" stroke-width="26" />
+    <line x1="220" y1="192" x2="352" y2="192" stroke="#FAF8F3" stroke-width="24" />
+    <line x1="220" y1="244" x2="352" y2="244" stroke="#D4862F" stroke-width="24" />
+    <line x1="220" y1="296" x2="312" y2="296" stroke="#FAF8F3" stroke-width="24" />
+  </svg>
+`;
+
+export function shouldShowOnboarding() {
+  try {
+    if (localStorage.getItem(ONBOARDING_STORAGE_KEY)) {
+      return false;
+    }
+    const isExistingUser =
+      hasWeReadAuthConfigured() ||
+      hasAiConfigured() ||
+      Boolean(state.readingSyncStatus?.hasData);
+    if (isExistingUser) {
+      localStorage.setItem(ONBOARDING_STORAGE_KEY, "auto_existing");
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function markOnboardingDone(reason = "completed") {
+  try {
+    localStorage.setItem(ONBOARDING_STORAGE_KEY, reason);
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
+
+export function openOnboardingModal(startStep = 0) {
+  onboardingState.step = Math.max(0, Math.min(TOTAL_STEPS - 1, Number(startStep) || 0));
+  if (startStep === 0) {
+    onboardingState.sampleChoice = null;
+    onboardingState.sampleQuoteExpanded = false;
+  }
+  renderOnboardingStep();
+  openModal("onboardingModal");
+}
+
+export function closeOnboardingModal(markDone = true) {
+  if (markDone) {
+    markOnboardingDone("completed");
+  }
+  closeModal("onboardingModal");
+}
+
+export function stepOnboarding(delta) {
+  const next = onboardingState.step + Number(delta || 0);
+  if (next < 0) return;
+  if (next >= TOTAL_STEPS) {
+    closeOnboardingModal(true);
+    return;
+  }
+  onboardingState.step = next;
+  renderOnboardingStep();
+}
+
+export function jumpOnboardingStep(stepIndex) {
+  const target = Math.max(0, Math.min(TOTAL_STEPS - 1, Number(stepIndex) || 0));
+  onboardingState.step = target;
+  renderOnboardingStep();
+}
+
+export function handleOnboardingSampleClick(letter) {
+  if (!letter) return;
+  onboardingState.sampleChoice = String(letter).toUpperCase();
+  renderOnboardingStep();
+}
+
+export function handleOnboardingResetSample() {
+  onboardingState.sampleChoice = null;
+  onboardingState.sampleQuoteExpanded = false;
+  renderOnboardingStep();
+}
+
+export function handleOnboardingToggleQuote() {
+  onboardingState.sampleQuoteExpanded = !onboardingState.sampleQuoteExpanded;
+  renderOnboardingStep();
+}
+
+export function handleOnboardingGoApi() {
+  closeOnboardingModal(true);
+  openSettingsModal("api");
+}
+
+export function handleOnboardingEnableMock() {
+  const toggle = $("mockModeToggle");
+  if (toggle) {
+    toggle.checked = true;
+    syncMockModeUi();
+    savePreferences();
+  }
+  closeOnboardingModal(true);
+  showAlert("已为你开启「免 Key 演示模式」，可先体验出题与答题流程，随时可在设置中接入真实 API。", "info");
+}
+
+function renderStepWelcome() {
+  return `
+    <div class="onboarding-hero">
+      <div class="onboarding-brand-tile">${BRAND_MARK_SVG}</div>
+      <div class="onboarding-eyebrow">欢迎使用</div>
+      <h3 class="onboarding-title">书问 Readview</h3>
+      <p class="onboarding-lead">来自书中的问题，书写新的问题。将你在微信读书中的划线与想法，转化为温和、有启发的主动回忆练习。</p>
+    </div>
+    <div class="onboarding-mini-grid">
+      <div class="onboarding-mini-card">
+        <span class="onboarding-mini-icon" aria-hidden="true">📚</span>
+        <strong>同步本地书房</strong>
+        <p class="muted small-text">阅读时长、划线与想法增量同步至本机 SQLite 数据库。</p>
+      </div>
+      <div class="onboarding-mini-card">
+        <span class="onboarding-mini-icon" aria-hidden="true">✦</span>
+        <strong>AI 主动回忆命题</strong>
+        <p class="muted small-text">支持单选、多选、判断、填空与问答，并附带答疑与申诉。</p>
+      </div>
+      <div class="onboarding-mini-card">
+        <span class="onboarding-mini-icon" aria-hidden="true">📊</span>
+        <strong>阅读与答题足迹</strong>
+        <p class="muted small-text">汇总阅读日历、各书目正确率与陪伴天数，看见思考沉淀。</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderStepSample() {
+  const picked = onboardingState.sampleChoice;
+  const answered = Boolean(picked);
+  const isCorrect = picked === SAMPLE_QUESTION.answer;
+  const quoteExpanded = onboardingState.sampleQuoteExpanded;
+
+  const optsHtml = SAMPLE_QUESTION.options
+    .map((opt) => {
+      let cls = "option-btn onboarding-sample-opt";
+      let inner = `<span class="option-text">${escapeHtml(opt.text)}</span>`;
+      if (answered) {
+        const isStd = opt.key === SAMPLE_QUESTION.answer;
+        const isUser = opt.key === picked;
+        if (isStd && isUser) {
+          cls += " is-correct is-picked";
+          inner = `
+            <span class="option-state-icon is-correct" aria-hidden="true">✓</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+            <span class="option-state-tag is-correct">答对了</span>
+          `;
+        } else if (isStd) {
+          cls += " is-correct is-missed";
+          inner = `
+            <span class="option-state-icon is-correct" aria-hidden="true">✓</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+            <span class="option-state-tag is-correct">正确答案</span>
+          `;
+        } else if (isUser) {
+          cls += " is-wrong";
+          inner = `
+            <span class="option-state-icon is-wrong" aria-hidden="true">✕</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+            <span class="option-state-tag is-wrong">答错了</span>
+          `;
+        } else {
+          cls += " is-dimmed";
+        }
+      }
+      return `
+        <button
+          type="button"
+          class="${cls}"
+          data-onboarding-choice="${opt.key}"
+          ${answered ? "disabled" : ""}
+        >${inner}</button>
+      `;
+    })
+    .join("");
+
+  const verdictHtml = answered
+    ? `
+      <div class="question-verdict-banner ${isCorrect ? "is-correct" : "is-wrong"}" role="status">
+        <div class="verdict-main">
+          <span class="verdict-icon ${isCorrect ? "is-correct" : "is-wrong"}" aria-hidden="true">${isCorrect ? "✓" : "✕"}</span>
+          <span class="verdict-text">
+            <strong>${isCorrect ? "回答正确" : "回答有误 · 正确答案：A"}</strong>
+            — ${escapeHtml(SAMPLE_QUESTION.explanation)}
+          </span>
+        </div>
+        <button type="button" class="btn-ghost btn-small onboarding-reset-sample-btn">再试一次</button>
+      </div>
+    `
+    : `<p class="muted small-text" style="margin:10px 0 0">试着点击任意选项，体验红绿色弱友好的对错提示与引用原文折叠交互。</p>`;
+
+  return `
+    <div class="onboarding-step-head">
+      <div class="onboarding-eyebrow">内置样例试玩</div>
+      <h3 class="onboarding-title">一道划线，变成一次主动思考</h3>
+    </div>
+    <div class="onboarding-sample-card">
+      <div class="question-meta">
+        <span class="badge badge-green">样例 · 单选题</span>
+        <span class="badge badge-neutral">《${escapeHtml(SAMPLE_QUESTION.bookTitle)}》 · ${escapeHtml(SAMPLE_QUESTION.chapterTitle)}</span>
+      </div>
+      <p class="question-stem" style="margin-bottom:12px">${escapeHtml(SAMPLE_QUESTION.stem)}</p>
+      <div class="options-list">${optsHtml}</div>
+      ${verdictHtml}
+      <div class="question-source-quote ${quoteExpanded ? "is-expanded" : ""}">
+        <button
+          type="button"
+          class="source-quote-toggle-btn onboarding-quote-toggle-btn"
+          aria-expanded="${quoteExpanded ? "true" : "false"}"
+        >
+          <span class="source-quote-toggle-title">引用的笔记原文</span>
+          <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "点击展开 ▾"}</span>
+        </button>
+        ${quoteExpanded ? `<div class="source-quote-box">${escapeHtml(SAMPLE_QUESTION.quote)}</div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderStepFeatures() {
+  return `
+    <div class="onboarding-step-head">
+      <div class="onboarding-eyebrow">核心功能地图</div>
+      <h3 class="onboarding-title">围绕阅读习惯设计的三大板块</h3>
+    </div>
+    <div class="onboarding-feature-grid">
+      <div class="onboarding-feature-card">
+        <div class="onboarding-feature-tag">01 · 温习</div>
+        <h4>三种入口 + 自定义方案库</h4>
+        <p class="muted small-text">支持<strong>按日期</strong>（配合阅读日历）、<strong>按书目</strong>（按章节圈选）与<strong>按主题</strong>（跨书全文检索）。常用题型比例可存为方案，一键开答。</p>
+      </div>
+      <div class="onboarding-feature-card">
+        <div class="onboarding-feature-tag">02 · 数据统计</div>
+        <h4>阅读统计 + 答题统计双 Tab</h4>
+        <p class="muted small-text">阅读侧汇聚时长趋势、日历与偏好；答题侧记录<strong>陪伴天数、连续使用天数、近 14 天趋势、各书目正确率与历史测验</strong>。</p>
+      </div>
+      <div class="onboarding-feature-card">
+        <div class="onboarding-feature-tag">03 · 安全隐私</div>
+        <h4>100% 本地优先，密钥不出本机</h4>
+        <p class="muted small-text">仅监听 <code>127.0.0.1</code>，无中心服务器与账号体系。你的笔记、题库与密钥全部加密或留存在本地，支持备份与 Anki/CSV 导出。</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderStepApi() {
+  return `
+    <div class="onboarding-step-head">
+      <div class="onboarding-eyebrow">最后一步 · 连接 API</div>
+      <h3 class="onboarding-title">准备两把密钥，开启你的私人书房</h3>
+      <p class="muted small-text" style="margin:6px 0 0">书问 Readview 采用 BYOK（自带密钥）模式，请求仅从你本机直连官方接口。</p>
+    </div>
+    <div class="onboarding-api-cards">
+      <div class="onboarding-api-card">
+        <div class="onboarding-api-head">
+          <span class="badge badge-green">数据源</span>
+          <strong>微信读书 API Key</strong>
+        </div>
+        <p class="muted small-text">用于读取你的书架、阅读时长、划线与想法，增量同步到本地数据库。</p>
+      </div>
+      <div class="onboarding-api-card">
+        <div class="onboarding-api-head">
+          <span class="badge badge-amber">命题与判分</span>
+          <strong>AI 模型 API Key</strong>
+        </div>
+        <p class="muted small-text">支持 DeepSeek、OpenAI、通义千问、Kimi、Gemini、OpenRouter 等兼容接口，也可先开免 Key 演示模式。</p>
+      </div>
+    </div>
+    <div class="onboarding-api-actions">
+      <button type="button" id="onboardingGoApiBtn" class="btn-primary onboarding-go-api-btn">前往配置 API →</button>
+      <button type="button" id="onboardingEnableMockBtn" class="btn-ghost onboarding-mock-btn">先开启免 Key 演示模式体验</button>
+    </div>
+  `;
+}
+
+export function renderOnboardingStep() {
+  const body = $("onboardingBody");
+  const dotsWrap = $("onboardingStepDots");
+  const prevBtn = $("onboardingPrevBtn");
+  const nextBtn = $("onboardingNextBtn");
+  const skipBtn = $("onboardingSkipBtn");
+  if (!body || !dotsWrap || !prevBtn || !nextBtn || !skipBtn) return;
+
+  const stepLabels = ["欢迎", "样例试玩", "核心功能", "配置 API"];
+  dotsWrap.innerHTML = stepLabels
+    .map(
+      (label, idx) => `
+      <button
+        type="button"
+        class="onboarding-step-dot ${idx === onboardingState.step ? "is-active" : idx < onboardingState.step ? "is-done" : ""}"
+        data-onboarding-step="${idx}"
+        aria-current="${idx === onboardingState.step ? "step" : "false"}"
+      >
+        <span class="onboarding-dot-num">${idx < onboardingState.step ? "✓" : idx + 1}</span>
+        <span>${label}</span>
+      </button>
+    `
+    )
+    .join("");
+
+  if (onboardingState.step === 0) body.innerHTML = renderStepWelcome();
+  else if (onboardingState.step === 1) body.innerHTML = renderStepSample();
+  else if (onboardingState.step === 2) body.innerHTML = renderStepFeatures();
+  else body.innerHTML = renderStepApi();
+
+  prevBtn.classList.toggle("hidden", onboardingState.step === 0);
+  const isLast = onboardingState.step === TOTAL_STEPS - 1;
+  nextBtn.classList.toggle("hidden", isLast);
+  nextBtn.textContent = onboardingState.step === 0 ? "体验一下样例 →" : "下一步 →";
+  skipBtn.textContent = isLast ? "稍后再说，先看主页" : "跳过引导";
+}
