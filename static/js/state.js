@@ -161,7 +161,7 @@ export const state = {
   settingsTab: "api", // "api" | "general" | "advanced" | "storage" | "about"
   pendingModeAfterApi: null,
   envStatus: {
-    appVersion: "0.2.0",
+    appVersion: "0.3.0",
     hasEnvWeReadKey: false,
     hasEnvAiKey: false,
     dbPath: "",

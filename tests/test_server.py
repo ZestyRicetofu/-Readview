@@ -206,6 +206,17 @@ class TestServerIntegration(unittest.TestCase):
             self.assertIn(label, r_index.text)
         self.assertNotIn("homeBackLevel1Btn", r_index.text)
         self.assertNotIn("openApiModalBtn", r_index.text)
+        self.assertNotIn("demoModeBanner", r_index.text)
+        self.assertNotIn("demoPreviewToggle", r_index.text)
+        self.assertIn("fromVid=522405021", r_index.text)
+        self.assertNotIn('href="https://weread.qq.com/misc-next/student-auth', r_index.text)
+        onboarding_js = (Path(__file__).resolve().parent.parent / "static" / "js" / "views" / "onboarding.js").read_text(encoding="utf-8")
+        self.assertIn(
+            "https://weread.qq.com/misc-next/student-auth?fromVid=522405021&fromExtInfo=Ekd1GAEtN0xf4Da660CTn5AQ3UbBzXGE0CncDtt3Uj6k54Un3117I38Kn99n9IM1OO6dU7Iw",
+            onboarding_js,
+        )
+        self.assertNotIn('href="${STUDENT_AUTH_REFERRAL_URL}"', onboarding_js)
+        self.assertIn("onboarding-copy-support-btn", onboarding_js)
 
         r_stats_local = self.auth_session.post(
             f"{self.base_url}/api/stats/overview",

@@ -2,13 +2,15 @@
 
 import { hasAiConfigured, hasWeReadAuthConfigured } from "../api.js";
 import { state } from "../state.js";
-import { $, closeModal, escapeHtml, openModal, showAlert } from "../utils.js";
+import { $, closeModal, copyTextToClipboard, escapeHtml, openModal, showAlert } from "../utils.js";
 import { openSettingsModal } from "./home.js";
 import { savePreferences, syncMockModeUi } from "./settings.js";
 
 export const ONBOARDING_STORAGE_KEY = "readview_onboarding_v1";
+export const STUDENT_AUTH_REFERRAL_URL =
+  "https://weread.qq.com/misc-next/student-auth?fromVid=522405021&fromExtInfo=Ekd1GAEtN0xf4Da660CTn5AQ3UbBzXGE0CncDtt3Uj6k54Un3117I38Kn99n9IM1OO6dU7Iw";
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 const SAMPLE_QUESTION = {
   bookTitle: "思考，快与慢",
@@ -286,7 +288,7 @@ function renderStepFeatures() {
 function renderStepApi() {
   return `
     <div class="onboarding-step-head">
-      <div class="onboarding-eyebrow">最后一步 · 连接 API</div>
+      <div class="onboarding-eyebrow">第 4 步 · 连接 API</div>
       <h3 class="onboarding-title">准备两把密钥，开启你的私人书房</h3>
       <p class="muted small-text" style="margin:6px 0 0">书问 Readview 采用 BYOK（自带密钥）模式，请求仅从你本机直连官方接口。</p>
     </div>
@@ -313,6 +315,54 @@ function renderStepApi() {
   `;
 }
 
+export function handleOnboardingCopySupportLink(btn) {
+  copyTextToClipboard(STUDENT_AUTH_REFERRAL_URL, btn);
+  const hint = btn?.closest(".onboarding-support-card")?.querySelector(".onboarding-copy-hint");
+  if (hint) {
+    hint.textContent = "链接已复制。请打开微信，粘贴发送至「文件传输助手」或任意聊天窗口后点击打开。";
+    hint.classList.remove("hidden");
+  }
+}
+
+function renderStepSupportMe() {
+  return `
+    <div class="onboarding-step-head">
+      <div class="onboarding-eyebrow">最后一步 · Support Me</div>
+      <h3 class="onboarding-title">如果你是在校大学生，可以零成本支持这个项目</h3>
+      <p class="muted small-text" style="margin:6px 0 0">书问 Readview 是免费开源的本地客户端。微信读书目前提供大学生认证与邀请活动，由于该活动页面仅支持在微信内打开，请按以下步骤操作：</p>
+    </div>
+    <div class="onboarding-support-card">
+      <div class="onboarding-support-benefits">
+        <div class="onboarding-support-benefit">
+          <span class="badge badge-green">你将获得</span>
+          <strong>30 天微信读书付费会员</strong>
+          <p class="muted small-text">在微信中打开链接并完成在校大学生身份核验即可领取。</p>
+        </div>
+        <div class="onboarding-support-benefit">
+          <span class="badge badge-amber">作者将获得</span>
+          <strong>10 天会员权益</strong>
+          <p class="muted small-text">无需额外花费，也能支持项目的持续维护与更新。</p>
+        </div>
+      </div>
+      <ol class="onboarding-support-steps small-text">
+        <li>点击下方按钮复制专属认证链接</li>
+        <li>打开微信，粘贴发送至「文件传输助手」或任意聊天窗口</li>
+        <li>在微信内点击该链接，完成在校大学生身份认证</li>
+      </ol>
+      <div class="onboarding-support-link-box">
+        <code class="onboarding-support-url">${escapeHtml(STUDENT_AUTH_REFERRAL_URL)}</code>
+        <button type="button" class="btn-primary btn-small onboarding-copy-support-btn">复制微信认证链接</button>
+      </div>
+      <p class="onboarding-copy-hint small-text hidden" role="status"></p>
+      <p class="muted small-text onboarding-support-note">完全自愿；若你非在校学生或已完成认证，直接忽略并开始使用即可。</p>
+    </div>
+    <div class="onboarding-api-actions">
+      <button type="button" class="btn-ghost onboarding-go-api-btn">前往配置 API</button>
+      <button type="button" class="btn-ghost onboarding-mock-btn">开启免 Key 演示模式</button>
+    </div>
+  `;
+}
+
 export function renderOnboardingStep() {
   const body = $("onboardingBody");
   const dotsWrap = $("onboardingStepDots");
@@ -321,7 +371,7 @@ export function renderOnboardingStep() {
   const skipBtn = $("onboardingSkipBtn");
   if (!body || !dotsWrap || !prevBtn || !nextBtn || !skipBtn) return;
 
-  const stepLabels = ["欢迎", "样例试玩", "核心功能", "配置 API"];
+  const stepLabels = ["欢迎", "样例试玩", "核心功能", "配置 API", "支持作者"];
   dotsWrap.innerHTML = stepLabels
     .map(
       (label, idx) => `
@@ -341,11 +391,12 @@ export function renderOnboardingStep() {
   if (onboardingState.step === 0) body.innerHTML = renderStepWelcome();
   else if (onboardingState.step === 1) body.innerHTML = renderStepSample();
   else if (onboardingState.step === 2) body.innerHTML = renderStepFeatures();
-  else body.innerHTML = renderStepApi();
+  else if (onboardingState.step === 3) body.innerHTML = renderStepApi();
+  else body.innerHTML = renderStepSupportMe();
 
   prevBtn.classList.toggle("hidden", onboardingState.step === 0);
   const isLast = onboardingState.step === TOTAL_STEPS - 1;
   nextBtn.classList.toggle("hidden", isLast);
   nextBtn.textContent = onboardingState.step === 0 ? "体验一下样例 →" : "下一步 →";
-  skipBtn.textContent = isLast ? "稍后再说，先看主页" : "跳过引导";
+  skipBtn.textContent = isLast ? "进入主页" : "跳过引导";
 }

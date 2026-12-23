@@ -9,6 +9,7 @@ import { AI_PRESETS, LEGACY_SCHEMES_STORAGE_KEY, STORAGE_KEY, allocateCountsByRa
 import { $, closeModal, copyTextToClipboard, escapeHtml, openModal, showAlert } from "./utils.js";
 import {
   closeOnboardingModal,
+  handleOnboardingCopySupportLink,
   handleOnboardingEnableMock,
   handleOnboardingGoApi,
   handleOnboardingResetSample,
@@ -124,6 +125,11 @@ function bindEvents() {
     }
     if (e.target.closest(".onboarding-mock-btn")) {
       handleOnboardingEnableMock();
+      return;
+    }
+    const copySupportBtn = e.target.closest(".onboarding-copy-support-btn");
+    if (copySupportBtn) {
+      handleOnboardingCopySupportLink(copySupportBtn);
     }
   });
   document.querySelectorAll(".open-advanced-settings-btn").forEach((btn) => {

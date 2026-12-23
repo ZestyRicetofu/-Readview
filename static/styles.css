@@ -53,6 +53,16 @@
   --shadow-lg: 0 24px 60px rgba(21, 57, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --blur: blur(24px) saturate(160%);
   --radius: 20px;
+
+  /* M3 Canonical Layout & Tonal Surface Tokens (harmonized with Warm Paper / Pine Ink) */
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: rgba(255, 255, 255, 0.86);
+  --m3-surface-container: rgba(245, 240, 232, 0.9);
+  --m3-surface-container-high: rgba(237, 231, 220, 0.94);
+  --m3-outline-variant: rgba(212, 202, 185, 0.72);
+  --m3-pane-gap: 24px;
+  --m3-pane-radius: 24px;
+  --m3-pane-padding: 20px;
 }
 
 * {
@@ -98,9 +108,9 @@ code {
 }
 
 .topbar-inner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 12px 22px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -209,8 +219,8 @@ code {
 }
 
 .status-pill:hover {
-  background: rgba(255, 255, 255, 0.94);
-  border-color: rgba(0, 113, 227, 0.3);
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(31, 82, 70, 0.34);
 }
 
 .status-dot {
@@ -237,20 +247,19 @@ code {
 
 /* Container & Glass Cards */
 .container {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 26px 22px 68px;
+  padding: 26px 24px 68px;
 }
 
 .card {
-  background: var(--glass-bg);
+  background: var(--m3-surface-container-low);
   backdrop-filter: var(--blur);
   -webkit-backdrop-filter: var(--blur);
-  border: 1px solid var(--glass-border);
-  outline: 1px solid rgba(15, 23, 42, 0.05);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 22px;
+  border: 1px solid var(--m3-outline-variant);
+  border-radius: var(--m3-pane-radius);
+  box-shadow: 0 4px 20px rgba(21, 57, 48, 0.045), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  padding: var(--m3-pane-padding);
 }
 
 .muted {
@@ -1927,9 +1936,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 14px 18px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(238, 246, 255, 0.78));
-  border-color: rgba(0, 113, 227, 0.16);
+  padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(239, 245, 242, 0.88));
+  border-color: rgba(31, 82, 70, 0.2);
 }
 
 .quiz-builder-card.is-collapsed {
@@ -1964,7 +1973,7 @@ button {
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(0, 113, 227, 0.12);
+  background: rgba(31, 82, 70, 0.11);
   color: var(--primary);
   flex-shrink: 0;
 }
@@ -2009,7 +2018,7 @@ button {
   padding: 9px 20px;
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 6px 18px rgba(0, 113, 227, 0.24);
+  box-shadow: 0 6px 18px rgba(31, 82, 70, 0.22);
 }
 
 .builder-drawer {
@@ -2091,14 +2100,14 @@ button {
 }
 
 .scheme-card:hover {
-  border-color: rgba(0, 113, 227, 0.35);
+  border-color: rgba(31, 82, 70, 0.35);
   background: rgba(255, 255, 255, 0.96);
 }
 
 .scheme-card.is-active {
   border-color: var(--primary);
-  background: rgba(232, 243, 255, 0.86);
-  box-shadow: 0 3px 10px rgba(0, 113, 227, 0.1);
+  background: rgba(31, 82, 70, 0.08);
+  box-shadow: 0 3px 10px rgba(31, 82, 70, 0.1);
 }
 
 .scheme-card-top {
@@ -4053,6 +4062,13 @@ button,
   --success-soft: rgba(69, 163, 133, 0.18);
   --shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+  /* M3 Dark Tonal Surfaces */
+  --m3-surface-container-lowest: #121715;
+  --m3-surface-container-low: rgba(26, 33, 30, 0.9);
+  --m3-surface-container: rgba(33, 42, 38, 0.92);
+  --m3-surface-container-high: rgba(41, 51, 47, 0.95);
+  --m3-outline-variant: rgba(236, 233, 226, 0.1);
 }
 
 [data-theme="dark"] body {
@@ -4581,7 +4597,7 @@ button,
 }
 
 .summary-weak-item:hover {
-  border-color: rgba(0, 113, 227, 0.35);
+  border-color: rgba(31, 82, 70, 0.35);
   background: rgba(255, 255, 255, 0.96);
   transform: translateY(-1px);
 }
@@ -5095,4 +5111,333 @@ button,
 
 [data-theme="dark"] .onboarding-feature-tag {
   color: #7bd4bd;
+}
+
+/* =========================================================
+   Onboarding Support Me Card
+   ========================================================= */
+.onboarding-support-card {
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--m3-surface-container);
+  border: 1px solid var(--m3-outline-variant);
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.onboarding-support-benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.onboarding-support-benefit {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--rv-bg-surface);
+  border: 1px solid var(--rv-border-default);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.onboarding-support-benefit strong {
+  font-size: 15px;
+  color: var(--rv-text-primary);
+}
+
+.onboarding-support-benefit p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.onboarding-support-steps {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--rv-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+
+.onboarding-support-link-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--rv-bg-surface);
+  border: 1px solid var(--rv-border-default);
+}
+
+.onboarding-support-url {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--rv-text-secondary);
+  background: transparent;
+  padding: 2px 4px;
+  user-select: all;
+}
+
+.onboarding-copy-support-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.onboarding-copy-hint {
+  margin: 0;
+  color: var(--rv-semantic-success);
+  font-weight: 500;
+}
+
+.onboarding-support-note {
+  margin: 0;
+}
+
+[data-theme="dark"] .onboarding-support-benefit,
+[data-theme="dark"] .onboarding-support-link-box {
+  background: var(--rv-bg-subtle);
+  border-color: var(--rv-border-default);
+}
+
+/* =========================================================
+   Material Design 3 Canonical Layouts Refinement
+   Compact: <600px | Medium: 600–839px | Expanded: 840–1199px | Large: >=1200px
+   ========================================================= */
+
+/* Feed rhythm: Home & Topic */
+.home-bento-grid,
+.home-sub-grid {
+  gap: var(--m3-pane-gap);
+}
+
+#topicView {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+#topicView .topic-search-card,
+#topicView .quiz-builder-card,
+#topicView .date-toolbar-card {
+  margin-bottom: 0;
+}
+
+/* List-Detail canonical layout: Book View */
+.workspace-grid {
+  grid-template-columns: 348px minmax(0, 1fr);
+  gap: var(--m3-pane-gap);
+  align-items: start;
+}
+
+.books-panel {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 104px);
+  display: flex;
+  flex-direction: column;
+  background: var(--m3-surface-container);
+}
+
+.books-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.notes-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* Supporting Pane canonical layout: Date View (preserves fixed-height records & calendar nav row) */
+.date-split-grid {
+  grid-template-columns: minmax(0, 1fr) 368px;
+  gap: var(--m3-pane-gap);
+  align-items: start;
+  margin-bottom: 20px;
+}
+
+.date-split-grid .reading-calendar-card {
+  background: var(--m3-surface-container);
+  position: sticky;
+  top: 80px;
+}
+
+.date-left-col {
+  gap: 18px;
+}
+
+/* Supporting Pane + Feed canonical layout: Stats View */
+.stats-kpi-grid {
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stats-mid-grid,
+.stats-bottom-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--m3-pane-gap);
+  margin-bottom: 20px;
+  align-items: start;
+}
+
+.stats-connect-banner {
+  background: var(--m3-surface-container);
+  border-color: rgba(31, 82, 70, 0.25);
+}
+
+[data-theme="dark"] .quiz-builder-card {
+  background: linear-gradient(135deg, rgba(28, 36, 33, 0.94), rgba(33, 46, 41, 0.9));
+  border-color: rgba(61, 139, 120, 0.34);
+}
+
+[data-theme="dark"] .scheme-card.is-active {
+  background: rgba(61, 139, 120, 0.22);
+  border-color: var(--rv-brand-primary);
+}
+
+/* M3 Expanded: 840px – 1199px */
+@media (max-width: 1199px) and (min-width: 840px) {
+  .home-bento-grid {
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: repeat(2, minmax(175px, 1fr));
+  }
+
+  .mode-card-hero {
+    grid-row: 1 / span 2;
+  }
+
+  .home-sub-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .workspace-grid {
+    grid-template-columns: 316px minmax(0, 1fr);
+  }
+
+  .books-panel {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100vh - 104px);
+  }
+
+  .date-split-grid {
+    grid-template-columns: minmax(0, 1fr) 336px;
+  }
+
+  .date-books-card {
+    height: 286px;
+    min-height: 286px;
+    max-height: 286px;
+  }
+
+  .stats-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stats-mid-grid,
+  .stats-bottom-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+
+  .stats-app-usage-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* M3 Medium: 600px – 839px */
+@media (max-width: 839px) and (min-width: 600px) {
+  :root {
+    --m3-pane-gap: 16px;
+  }
+
+  .home-bento-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+
+  .mode-card-hero {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .home-sub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-grid {
+    grid-template-columns: 268px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .date-split-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .date-split-grid .reading-calendar-card {
+    position: static;
+  }
+
+  .stats-mid-grid,
+  .stats-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stats-kpi-grid,
+  .stats-app-usage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* M3 Compact: < 600px */
+@media (max-width: 599px) {
+  :root {
+    --m3-pane-gap: 14px;
+    --m3-pane-radius: 20px;
+    --m3-pane-padding: 16px;
+  }
+
+  .topbar-inner {
+    padding: 10px 16px;
+  }
+
+  .container {
+    padding: 16px 16px 56px;
+  }
+
+  .home-bento-grid,
+  .home-sub-grid,
+  .workspace-grid,
+  .date-split-grid,
+  .stats-mid-grid,
+  .stats-bottom-grid,
+  .stats-kpi-grid,
+  .stats-app-usage-grid,
+  .onboarding-support-benefits {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .books-panel,
+  .date-split-grid .reading-calendar-card {
+    position: static;
+    max-height: none;
+  }
+
+  .books-panel {
+    max-height: 340px;
+  }
 }
