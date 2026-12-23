@@ -123,7 +123,7 @@ python3 bootstrap.py
 首次使用可在「设置 → API 与连接」中配置以下两项密钥（应用内也提供分步图文教程）：
 
 - **微信读书 API Key（`WEREAD_API_KEY`）**：用于读取书架、阅读时长、划线与想法并增量同步至本地 SQLite。支持保存在系统钥匙串 / DPAPI，也支持通过本机环境变量自动识别。
-- **AI 模型 API Key**：兼容 OpenAI `/chat/completions` 协议，内置 **DeepSeek**、**OpenAI**、**通义千问 Qwen**、**Moonshot Kimi**、**Google Gemini**、**OpenRouter** 预设，也支持本地模型（如 Ollama）与自定义 Base URL。暂不想填 Key 时可先开启「免 Key 演示模式」体验流程。
+- **AI 模型 API Key**：兼容 OpenAI `/chat/completions` 协议，支持一键配置 **DeepSeek**、**OpenAI**、**通义千问 Qwen**、**Moonshot Kimi**、**Google Gemini**、**OpenRouter** 模型API，也支持本地模型（如 Ollama）与自定义 Base URL。
 
 ---
 
