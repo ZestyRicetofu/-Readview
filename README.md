@@ -10,14 +10,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/nevergonna-github/-Readview/releases"><img src="https://img.shields.io/github/v/release/nevergonna-github/-Readview?label=Release&color=1F5246" alt="Release" /></a>
-  <a href="https://github.com/nevergonna-github/-Readview/actions/workflows/ci.yml"><img src="https://github.com/nevergonna-github/-Readview/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/ZestyRicetofu/-Readview/releases"><img src="https://img.shields.io/github/v/release/ZestyRicetofu/-Readview?label=Release&color=1F5246" alt="Release" /></a>
+  <a href="https://github.com/ZestyRicetofu/-Readview/actions/workflows/ci.yml"><img src="https://github.com/ZestyRicetofu/-Readview/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Platform-macOS%20%7C%20Windows-5A635E" alt="Platform" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D4862F" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/nevergonna-github/-Readview/releases">Releases 下载</a> ·
+  <a href="https://github.com/ZestyRicetofu/-Readview/releases">Releases 下载</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#api-配置byok-模式">API 配置</a> ·
   <a href="docs/CHANGELOG.md">更新日志</a> ·
@@ -98,7 +98,7 @@
 
 ### 方式一：直接下载安装包（推荐）
 
-前往 [GitHub Releases](https://github.com/nevergonna-github/-Readview/releases) 下载对应平台安装包：
+前往 [GitHub Releases](https://github.com/ZestyRicetofu/-Readview/releases) 下载对应平台安装包：
 
 - **macOS**：`WeReview.dmg`
   - 首次打开若遇未公证提示，可右键应用 →「打开」，或在终端执行 `xattr -cr /Applications/WeReview.app`。
@@ -108,7 +108,7 @@
 ### 方式二：从源码运行
 
 ```bash
-git clone https://github.com/nevergonna-github/-Readview.git
+git clone https://github.com/ZestyRicetofu/-Readview.git
 cd -Readview
 pip install -r requirements.txt
 python3 bootstrap.py

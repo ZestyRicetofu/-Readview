@@ -10,7 +10,7 @@
 
 ### 启动项目
 ```bash
-git clone https://github.com/nevergonna-github/-Readview.git
+git clone https://github.com/ZestyRicetofu/-Readview.git
 cd -Readview
 pip install -r requirements.txt
 python3 bootstrap.py

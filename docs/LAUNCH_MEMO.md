@@ -19,7 +19,7 @@
 - [x] **仓库敏感信息清查**：已核查 Git 历史、工作区与 `.gitignore`，确认无个人 API Key、无硬编码个人路径、无 `data/`、`.env`、`dist/`、`*.log`、`.workbuddy/` 等敏感文件被追踪。
 - [x] **社区与治理文件**：已补齐 `CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md` 以及 `.github/ISSUE_TEMPLATE/` 与 `.github/PULL_REQUEST_TEMPLATE.md`。
 - [ ] **完善 `README.md` 视觉展示**：补充 3–4 张客户端实际运行截图或演示动图（主页、答题页、数据统计页）。
-- [x] **更新检查地址与远程仓库对接**：已将 `version.py` 中 `DEFAULT_UPDATE_FEED_URL` 配置为 `https://api.github.com/repos/nevergonna-github/-Readview/releases/latest` 并绑定本地 `origin` 远程（待用户执行 `git push` 与发布 `v0.2.0` Release）。
+- [x] **更新检查地址与远程仓库对接**：已将 `version.py` 中 `DEFAULT_UPDATE_FEED_URL` 配置为 `https://api.github.com/repos/ZestyRicetofu/-Readview/releases/latest` 并绑定本地 `origin` 远程（待用户执行 `git push` 与发布 `v0.2.0` Release）。
 
 ---
 
