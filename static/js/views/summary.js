@@ -93,21 +93,18 @@ export function computeQuizSummary() {
 
   const tips = [];
   if (answeredCount > 0 && weakItems.length === 0) {
-    tips.push("本轮有效题目全部满分，建议间隔 3–7 天再次抽检巩固长期记忆。");
+    tips.push("本轮全部满分，建议隔几天再抽检巩固。");
   } else {
     const answeredCats = typeBreakdown.filter((b) => b.answered > 0);
     if (answeredCats.length > 1) {
       const weakest = [...answeredCats].sort((a, b) => a.avgScore - b.avgScore)[0];
       if (weakest && weakest.avgScore < 85) {
-        tips.push(`本轮「${weakest.label}」平均得分 ${weakest.avgScore} 分相对偏低，可优先点击下方薄弱题复盘。`);
+        tips.push(`「${weakest.label}」均分 ${weakest.avgScore} 分偏低，可优先复盘。`);
       }
-    }
-    if (weakItems.length > 0) {
-      tips.push("点击下方任意待巩固题目可直达原题与笔记原文，必要时可调用「AI 答疑」加深理解。");
     }
   }
   if (favoriteCount > 0) {
-    tips.push(`本轮已收藏 ${favoriteCount} 题，下次出题时勾选「收藏」即可定向复测。`);
+    tips.push(`已收藏 ${favoriteCount} 题，下次可从「收藏」池复测。`);
   }
 
   return {
@@ -220,7 +217,7 @@ export function renderQuizSummary() {
     if (!stats.weakItems.length) {
       weakHtml = `
         <div class="summary-perfect-box">
-          <strong>本轮表现出色</strong>：全部题目均拿到满分，记忆提取很稳固！你可以随时回看原文或再练一批新题。
+          <strong>全部满分</strong>，掌握得很稳固。
         </div>
       `;
     } else {

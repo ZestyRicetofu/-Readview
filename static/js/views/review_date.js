@@ -140,7 +140,7 @@ export function renderReadingCalendar() {
       .filter(Boolean)
       .join(" ");
     const todayCls = todayStr === dateStr ? "is-today" : "";
-    const tip = `${dateStr} · ${formatted}（点击查看当天笔记）`;
+    const tip = `${dateStr} · ${formatted}`;
 
     cells.push(`
       <button
@@ -224,7 +224,7 @@ export function renderDateBooks() {
   });
 
   $("dateBooksCountText").textContent = rawBooks.length
-    ? `共 ${rawBooks.length} 本（点击可筛选下方笔记）`
+    ? `共 ${rawBooks.length} 本`
     : "当前区间暂无阅读记录";
 
   const filterBar = $("dateBookFilterBar");
@@ -237,7 +237,7 @@ export function renderDateBooks() {
   }
 
   if (!rawBooks.length) {
-    $("dateBooksList").innerHTML = `<div class="date-books-empty">暂无读书记录，可切换更大时间范围或查看右侧阅读日历。</div>`;
+    $("dateBooksList").innerHTML = `<div class="date-books-empty">当前时间范围内暂无读书记录。</div>`;
     return;
   }
 
@@ -298,7 +298,7 @@ export function renderDateNotes() {
       <div class="card empty-panel">
         <div class="empty-icon" aria-hidden="true">🗓️</div>
         <h3>${escapeHtml(rangeText)} 暂无匹配笔记</h3>
-        <p class="muted">可以扩大时间范围、点击右侧日历中有打点的日期，或直接在上方「调整配置」勾选错题/收藏/原题。</p>
+        <p class="muted">可扩大时间范围，或从历史错题与收藏中出题。</p>
         <div class="completion-actions">
           <button type="button" class="btn-ghost btn-small quick-expand-btn" data-range="30">查看最近 30 天</button>
           <button type="button" class="btn-primary btn-small quick-expand-btn" data-range="all">查看全部笔记</button>

@@ -51,8 +51,8 @@ function updateStatsHeaderSummary() {
   };
   const periodName = periodLabels[state.statsMode] || "本月";
   $("statsHeaderSummary").textContent = connected
-    ? `${periodName}阅读统计已同步 · 含书架藏书、阅读日历、时长趋势与阅读偏好`
-    : "当前尚未连接微信读书 API，可切换「答题统计」查看本地答题与软件使用数据";
+    ? `${periodName}阅读统计`
+    : "尚未连接微信读书 API";
 }
 
 export async function fetchStatsOverview(mode = state.statsMode) {
@@ -131,7 +131,7 @@ export function renderStatsCalendar() {
   if (!cal) {
     $("statsCalMonthSummary").textContent = state.statsData?.wereadConnected
       ? "暂无本月日历数据"
-      : "配置微信读书 API 后显示每日阅读时长打点";
+      : "连接微信读书后显示每日阅读记录";
     $("statsCalDaysGrid").innerHTML = "";
     $("statsCalSelectedBar").classList.add("hidden");
     return;
@@ -253,7 +253,7 @@ export function renderStatsOverview() {
         : "同步笔记本统计",
     },
     {
-      label: "书问 Readview 温习掌握",
+      label: "温习掌握",
       value: (study.totalAttempts || 0) > 0 ? `${study.accuracyRate || 0}%` : "暂无作答",
       sub: `累计 ${study.totalQuestions || 0} 题 · 笔记覆盖率 ${study.noteCoverageRate || 0}% · 错题 ${study.wrongPoolCount || 0} · 收藏 ${study.favoriteQuestions || 0}`,
     },
@@ -416,7 +416,7 @@ export function renderStatsOverview() {
 
   if (!blocks.length) {
     blocks.push(
-      `<p class="muted small-text" style="margin:0">连接微信读书 API 后将展示偏好阅读分类、24 小时阅读时段与偏好作者；本地答题与软件使用足迹可在「答题统计」标签页查看。</p>`
+      `<p class="muted small-text" style="margin:0">连接微信读书 API 后将展示阅读偏好。</p>`
     );
   }
 
@@ -524,8 +524,8 @@ function renderQuizStatsPanel() {
   const active14 = trend.filter((item) => Number(item.attempts || 0) > 0).length;
   $("statsQuizTrendSub").textContent =
     total14 > 0
-      ? `近 14 天共作答 ${total14} 次（活跃 ${active14} 天），悬停柱条查看当日正确率与均分`
-      : "近 14 天暂无答题记录，开始一轮温习后将自动生成趋势曲线";
+      ? `近 14 天共作答 ${total14} 次 · 活跃 ${active14} 天`
+      : "近 14 天暂无答题记录";
 
   if (!trend.length) {
     $("statsQuizTrendChart").innerHTML = `<p class="muted small-text" style="margin:auto">暂无近 14 天答题趋势数据。</p>`;
@@ -604,7 +604,6 @@ function renderQuizStatsPanel() {
     <div>
       <div class="stats-subblock-title">
         <span>按难度表现</span>
-        <span class="muted small-text">基础回顾 / 理解应用 / 深度思辨</span>
       </div>
       <div class="stats-pref-bars">${diffRows}</div>
     </div>

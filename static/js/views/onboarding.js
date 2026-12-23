@@ -150,18 +150,18 @@ function renderStepWelcome() {
     <div class="onboarding-mini-grid">
       <div class="onboarding-mini-card">
         <span class="onboarding-mini-icon" aria-hidden="true">📚</span>
-        <strong>同步本地书房</strong>
-        <p class="muted small-text">阅读时长、划线与想法增量同步至本机 SQLite 数据库。</p>
+        <strong>同步阅读与笔记</strong>
+        <p class="muted small-text">将书架、划线与想法同步至本地。</p>
       </div>
       <div class="onboarding-mini-card">
         <span class="onboarding-mini-icon" aria-hidden="true">✦</span>
-        <strong>AI 主动回忆命题</strong>
-        <p class="muted small-text">支持单选、多选、判断、填空与问答，并附带答疑与申诉。</p>
+        <strong>AI 辅助温习</strong>
+        <p class="muted small-text">围绕笔记生成测验，支持答疑与申诉。</p>
       </div>
       <div class="onboarding-mini-card">
         <span class="onboarding-mini-icon" aria-hidden="true">📊</span>
-        <strong>阅读与答题足迹</strong>
-        <p class="muted small-text">汇总阅读日历、各书目正确率与陪伴天数，看见思考沉淀。</p>
+        <strong>阅读与答题统计</strong>
+        <p class="muted small-text">回顾阅读日历、答题表现与积累。</p>
       </div>
     </div>
   `;
@@ -229,7 +229,7 @@ function renderStepSample() {
         <button type="button" class="btn-ghost btn-small onboarding-reset-sample-btn">再试一次</button>
       </div>
     `
-    : `<p class="muted small-text" style="margin:10px 0 0">试着点击任意选项，体验红绿色弱友好的对错提示与引用原文折叠交互。</p>`;
+    : `<p class="muted small-text" style="margin:10px 0 0">试着选一个答案看看反馈。</p>`;
 
   return `
     <div class="onboarding-step-head">
@@ -251,7 +251,7 @@ function renderStepSample() {
           aria-expanded="${quoteExpanded ? "true" : "false"}"
         >
           <span class="source-quote-toggle-title">引用的笔记原文</span>
-          <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "点击展开 ▾"}</span>
+          <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "展开 ▾"}</span>
         </button>
         ${quoteExpanded ? `<div class="source-quote-box">${escapeHtml(SAMPLE_QUESTION.quote)}</div>` : ""}
       </div>
@@ -269,17 +269,17 @@ function renderStepFeatures() {
       <div class="onboarding-feature-card">
         <div class="onboarding-feature-tag">01 · 温习</div>
         <h4>三种入口 + 自定义方案库</h4>
-        <p class="muted small-text">支持<strong>按日期</strong>（配合阅读日历）、<strong>按书目</strong>（按章节圈选）与<strong>按主题</strong>（跨书全文检索）。常用题型比例可存为方案，一键开答。</p>
+        <p class="muted small-text">按日期、书目或主题挑选笔记，常用题型组合可存为方案。</p>
       </div>
       <div class="onboarding-feature-card">
         <div class="onboarding-feature-tag">02 · 个人中心</div>
-        <h4>使用足迹 + 阅读与答题统计</h4>
-        <p class="muted small-text">汇聚<strong>陪伴天数、连续使用天数、阅读日历时长趋势、各书目正确率与历史测验</strong>，无账号本地留存。</p>
+        <h4>阅读统计与答题记录</h4>
+        <p class="muted small-text">查看阅读日历、时长趋势、各书目掌握度与历史测验。</p>
       </div>
       <div class="onboarding-feature-card">
         <div class="onboarding-feature-tag">03 · 安全隐私</div>
-        <h4>100% 本地优先，密钥不出本机</h4>
-        <p class="muted small-text">仅监听 <code>127.0.0.1</code>，无中心服务器与账号体系。你的笔记、题库与密钥全部加密或留存在本地，支持备份与 Anki/CSV 导出。</p>
+        <h4>数据保存在本地</h4>
+        <p class="muted small-text">笔记、题库与密钥仅存于本机，支持备份与 Anki、CSV 等格式导出。</p>
       </div>
     </div>
   `;
@@ -290,7 +290,7 @@ function renderStepApi() {
     <div class="onboarding-step-head">
       <div class="onboarding-eyebrow">第 4 步 · 连接 API</div>
       <h3 class="onboarding-title">准备两把密钥，开启你的私人书房</h3>
-      <p class="muted small-text" style="margin:6px 0 0">书问 Readview 采用 BYOK（自带密钥）模式，请求仅从你本机直连官方接口。</p>
+      <p class="muted small-text" style="margin:6px 0 0">填入自己的密钥即可使用，请求从本机直连对应接口。</p>
     </div>
     <div class="onboarding-api-cards">
       <div class="onboarding-api-card">
@@ -298,14 +298,14 @@ function renderStepApi() {
           <span class="badge badge-green">数据源</span>
           <strong>微信读书 API Key</strong>
         </div>
-        <p class="muted small-text">用于读取你的书架、阅读时长、划线与想法，增量同步到本地数据库。</p>
+        <p class="muted small-text">读取书架、阅读时长、划线与想法。</p>
       </div>
       <div class="onboarding-api-card">
         <div class="onboarding-api-head">
           <span class="badge badge-amber">命题与判分</span>
           <strong>AI 模型 API Key</strong>
         </div>
-        <p class="muted small-text">支持 DeepSeek、OpenAI、通义千问、Kimi、Gemini、OpenRouter 等兼容接口，也可先开免 Key 演示模式。</p>
+        <p class="muted small-text">兼容 DeepSeek、OpenAI、通义千问、Kimi、Gemini 等主流接口。</p>
       </div>
     </div>
     <div class="onboarding-api-actions">

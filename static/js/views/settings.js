@@ -271,7 +271,7 @@ export async function loadEnvStatus() {
       renderSecretsStatus();
     }
     if (data.appVersion && $("aboutVersionText")) {
-      $("aboutVersionText").textContent = `极简微信读书笔记主动回忆与阅读数据工作台 · v${data.appVersion}`;
+      $("aboutVersionText").textContent = `来自书中的问题，书写新的问题 · v${data.appVersion}`;
     }
     if (data.wereadSkill && $("wereadSkillsStatus")) {
       const sk = data.wereadSkill;
@@ -307,7 +307,7 @@ export function renderReadingSyncStatus() {
   const statusTextEl = $("readingSyncStatusText");
   const summaryText = s.hasData
     ? `已缓存 ${s.bookCount} 本书、${s.noteCount} 条笔记、${s.dailyStatDays} 天阅读记录 · 上次同步：${formatSyncTimeLocal(s.lastSyncedAt)}`
-    : "尚未同步阅读数据到本地（首次进入温习时自动增量同步）";
+    : "尚未同步";
 
   if (statusTextEl) statusTextEl.textContent = summaryText;
   if (topBtn) {
@@ -370,7 +370,7 @@ export async function runReadingSync(forceFull = false) {
     const info = res.sync || {};
     const msg = forceFull
       ? `全量重建完成：同步 ${info.booksSynced || 0} 本书、${info.notesUpserted || 0} 条笔记。`
-      : `增量同步完成：检查 ${info.booksCheckedForNotes || 0} 本变更书目（跳过未变更 ${info.booksSkippedUnchanged || 0} 本），更新 ${info.notesUpserted || 0} 条笔记。`;
+      : `同步完成：检查 ${info.booksCheckedForNotes || 0} 本书，更新 ${info.notesUpserted || 0} 条笔记。`;
     showAlert(msg, "info");
     if (res.upgradeInfo?.message) {
       showAlert(res.upgradeInfo.message, "warning");
@@ -717,7 +717,7 @@ export async function handleConfirmRunCheck() {
   if (weReadOk && aiOk) {
     await finalizeSaveApi();
   } else {
-    showAlert("部分接口未连通成功，请根据上方状态修正后再保存，或再次点击「保存」选择直接保存。", "warning", "apiModalAlert");
+    showAlert("部分接口未连通，请检查配置后重试，或选择直接保存。", "warning", "apiModalAlert");
   }
 }
 

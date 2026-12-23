@@ -16,7 +16,7 @@ export async function enterRecommendView() {
   if (!hasWeReadAuthConfigured()) {
     state.pendingModeAfterApi = "recommend";
     openSettingsModal("api");
-    showAlert("请先配置微信读书 API Key，再获取官方荐书。", "info", "apiModalAlert");
+    showAlert("请先配置微信读书 API Key。", "info", "apiModalAlert");
     return;
   }
   setView("recommend");
@@ -44,7 +44,7 @@ export async function fetchRecommendations(append = false) {
     rec.sourceBookTitle = "";
     rec.nextMaxIdx = 0;
     rec.sessionId = "";
-    $("recommendSummary").textContent = "正在获取微信读书「为你推荐」书目…";
+    $("recommendSummary").textContent = "正在获取推荐书目…";
     $("recommendBooksGrid").innerHTML = renderSkeleton("note-card", 6);
   }
 
@@ -159,7 +159,7 @@ export function renderRecommendBooks() {
   $("recommendSummary").textContent = books.length
     ? (isSimilar
         ? `共找到 ${books.length} 本相似推荐书籍`
-        : `微信读书「为你推荐」· 当前已加载 ${books.length} 本`)
+        : `为你推荐 · ${books.length} 本`)
     : "暂时没有找到合适的推荐，可稍后刷新再试。";
 
   $("recommendMoreWrap")?.classList.toggle("hidden", !rec.hasMore || !books.length);
@@ -169,7 +169,7 @@ export function renderRecommendBooks() {
       <div class="card empty-panel recommend-empty">
         <div class="empty-icon" aria-hidden="true">🧭</div>
         <h3>暂时没有找到合适的推荐</h3>
-        <p class="muted small-text">可以稍后点击右上角「刷新推荐」重新获取。</p>
+        <p class="muted small-text">稍后可刷新重试。</p>
       </div>
     `;
     return;

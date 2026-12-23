@@ -173,9 +173,9 @@ export function renderBookChapterPicker(chapters) {
           type="button"
           class="picker-chip ${stateCls}"
           data-pick-chapter="${escapeHtml(ch.chapterKey)}"
-          aria-label="${escapeHtml(ch.title)}：已选 ${selected} / ${total} 条（点击全选或取消整章）"
+          aria-label="${escapeHtml(ch.title)}：已选 ${selected} / ${total} 条"
           data-tooltip-full="${escapeHtml(ch.title)}"
-          data-tooltip-sub="已选 ${selected} / ${total} 条 · 点击全选或取消整章"
+          data-tooltip-sub="已选 ${selected} / ${total} 条"
           data-tooltip-only-truncated="true"
           data-tooltip-target=".picker-chip-label"
         >

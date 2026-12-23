@@ -78,10 +78,10 @@ export async function startQuizFromSource(source) {
   const stageEl = $("quizGeneratingStage");
   const titleEl = $("quizGeneratingTitle");
   const stages = [
-    "正在梳理所选笔记语境…",
-    "正在核对历史题库与相似度去重…",
-    "AI 正在构思题目与打分依据…",
-    "即将完成组卷，请稍候…",
+    "正在整理笔记…",
+    "正在核对题库…",
+    "正在生成题目…",
+    "即将完成…",
   ];
   let stageIdx = 0;
   if (titleEl) {
@@ -128,7 +128,7 @@ export async function startQuizFromSource(source) {
     renderQuiz();
     setView("quiz");
     if (data.dedupSkippedCount > 0) {
-      showAlert(`已智能去重过滤 ${data.dedupSkippedCount} 道与历史题目高度相似的题。`, "info");
+      showAlert(`已自动跳过 ${data.dedupSkippedCount} 道重复题目。`, "info");
     }
     await refreshPoolStats(source);
   } catch (err) {
@@ -224,10 +224,10 @@ export function renderQuestionCard(q, displayNum) {
             cls += " is-wrong";
             inlineWrongActions = `
               <div class="inline-option-actions">
-                <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}" title="AI 错题答疑">
+                <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}" title="答疑">
                   <span>?</span><span>答疑</span>
                 </button>
-                <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="对本题表述或答案申诉">
+                <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="申诉">
                   <span>⚖</span><span>申诉</span>
                 </button>
               </div>
@@ -311,7 +311,7 @@ export function renderQuestionCard(q, displayNum) {
       const inlineActionsHtml = !hasWrongOptionButtons
         ? `
             <div class="inline-option-actions">
-              <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}" title="AI 答疑">
+              <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}" title="答疑">
                 <span>?</span><span>答疑</span>
               </button>
               <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="申诉">
@@ -396,7 +396,7 @@ export function renderQuestionCard(q, displayNum) {
           class="fill-input"
           data-question-id="${q.id}"
           value="${escapeHtml(qState.userAnswer || "")}"
-          placeholder="填写你的答案（与参考答案一致直接满分，否则由 AI 判定得分）"
+          placeholder="输入你的答案"
           ${qState.answered || q.isVoided ? "disabled" : ""}
         />
         ${
@@ -422,7 +422,7 @@ export function renderQuestionCard(q, displayNum) {
           ${strengthsHtml ? `<div><strong>亮点：</strong><ul class="feedback-list">${strengthsHtml}</ul></div>` : ""}
           ${improveHtml ? `<div><strong>补充建议：</strong><ul class="feedback-list">${improveHtml}</ul></div>` : ""}
           ${g.key_takeaway ? `<p style="margin:6px 0 0"><strong>核心记忆点：</strong>${escapeHtml(g.key_takeaway)}</p>` : ""}
-          <div class="qa-rubric-box"><strong>命题打分依据：</strong>\n${escapeHtml(q.scoringRubric || g.rubricUsed || "")}</div>
+          <div class="qa-rubric-box"><strong>参考评分要点：</strong>\n${escapeHtml(q.scoringRubric || g.rubricUsed || "")}</div>
         </div>
       `;
     }
@@ -433,13 +433,13 @@ export function renderQuestionCard(q, displayNum) {
           rows="3"
           class="open-textarea"
           data-question-id="${q.id}"
-          placeholder="先凭记忆作答，AI 将根据预设的打分依据评分…"
+          placeholder="写下你的回答…"
           ${qState.answered || q.isVoided ? "disabled" : ""}
         >${escapeHtml(qState.userAnswer || "")}</textarea>
       </div>
       ${
         !qState.answered && !q.isVoided
-          ? `<div class="open-actions"><button type="button" class="btn-primary btn-small submit-qa-btn" data-question-id="${q.id}">提交 AI 评分</button></div>`
+          ? `<div class="open-actions"><button type="button" class="btn-primary btn-small submit-qa-btn" data-question-id="${q.id}">提交答案</button></div>`
           : ""
       }
       ${resultHtml}
@@ -447,16 +447,16 @@ export function renderQuestionCard(q, displayNum) {
   }
 
   const clarifyHtml = qState.clarifyLoading
-    ? `<div class="clarify-box">${inlineSpinnerHtml("AI 正在为你生成错题答疑…")}</div>`
+    ? `<div class="clarify-box">${inlineSpinnerHtml("正在生成答疑…")}</div>`
     : qState.clarifyText
-    ? `<div class="clarify-box"><strong>AI 答疑：</strong>\n${escapeHtml(qState.clarifyText)}</div>`
+    ? `<div class="clarify-box"><strong>答疑：</strong>\n${escapeHtml(qState.clarifyText)}</div>`
     : "";
 
   let appealHtml = "";
   if (qState.appeal) {
     const ap = qState.appeal;
     if (ap.loading) {
-      appealHtml = `<div class="appeal-box">${inlineSpinnerHtml("AI 正在结合原笔记语境核查本题…")}</div>`;
+      appealHtml = `<div class="appeal-box">${inlineSpinnerHtml("正在核查本题…")}</div>`;
     } else {
       const resolveControls =
         ap.resolved === null
@@ -474,7 +474,7 @@ export function renderQuestionCard(q, displayNum) {
 
       appealHtml = `
         <div class="appeal-box">
-          <strong>AI 申诉答疑：</strong>
+          <strong>申诉说明：</strong>
           <div class="appeal-response-text">${escapeHtml(ap.text || "")}</div>
           ${resolveControls}
         </div>
@@ -491,7 +491,7 @@ export function renderQuestionCard(q, displayNum) {
           <span>${q.isFavorite ? "★" : "☆"}</span>
           <span>${q.isFavorite ? "已收藏" : "收藏"}</span>
         </button>
-        <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="对题目表述或选项有疑问？点击申诉">
+        <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="申诉">
           <span>⚖</span>
           <span>申诉</span>
         </button>
@@ -510,7 +510,7 @@ export function renderQuestionCard(q, displayNum) {
             aria-expanded="${quoteExpanded ? "true" : "false"}"
           >
             <span class="source-quote-toggle-title">引用的笔记原文</span>
-            <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "点击展开 ▾"}</span>
+            <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "展开 ▾"}</span>
           </button>
           ${quoteExpanded ? `<div class="source-quote-box">${escapeHtml(q.source_quote)}</div>` : ""}
         </div>
@@ -564,7 +564,7 @@ export function updateQuizProgress() {
       state.quizCompletedAt = Date.now();
     }
     const avg = Math.round(totalScore / total);
-    const msg = `已完成全部 ${total} 道有效题目，平均得分 ${avg} / 100 分！可查看本轮结算分析，或对照下方引用的笔记原文。`;
+    const msg = `已完成全部 ${total} 题，平均得分 ${avg} / 100 分。`;
     $("quizCompletionSummary").textContent = msg;
     completeEl.classList.remove("hidden");
     announceA11y(msg);

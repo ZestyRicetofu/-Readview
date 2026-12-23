@@ -105,7 +105,7 @@ export function evaluatePoolSufficiency(mode) {
 
   if (b.sources.size === 0) {
     banner.className = "pool-check-banner is-warn";
-    banner.textContent = "请至少勾选一种问题种类（新题/错题/收藏/原题）";
+    banner.textContent = "请至少选择一种问题种类";
     btn.disabled = true;
     btn.textContent = "开始答题";
     return false;

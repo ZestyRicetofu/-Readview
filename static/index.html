@@ -40,10 +40,10 @@
       </div>
 
       <div class="topbar-tools" aria-label="顶部工具栏">
-        <button type="button" id="syncReadingBtn" class="btn-ghost btn-small sync-btn" title="同步微信读书最新阅读与笔记到本地数据库">
+        <button type="button" id="syncReadingBtn" class="btn-ghost btn-small sync-btn" title="同步阅读与笔记">
           ↻ 同步
         </button>
-        <button type="button" id="apiStatusPill" class="status-pill" title="点击配置 API 与连接">
+        <button type="button" id="apiStatusPill" class="status-pill" title="API 与连接">
           <span class="status-dot" aria-hidden="true"></span>
           <span id="apiStatusText">检测配置中…</span>
         </button>
@@ -80,7 +80,7 @@
             <div class="mode-content">
               <span class="mode-eyebrow">主动回忆</span>
               <span class="mode-title mode-title-lg">温习</span>
-              <span class="mode-desc">按日期、按书目或按主题汇聚微信读书划线与个人想法，智能命制测试并沉淀错题与好题。</span>
+              <span class="mode-desc">从划线与想法出发，通过主动回忆巩固阅读。</span>
             </div>
             <div class="mode-footer-row">
               <span class="mode-sub-tags">按日期 · 按书目 · 按主题</span>
@@ -96,7 +96,7 @@
             </div>
             <div class="mode-content">
               <span class="mode-title">个人中心</span>
-              <span class="mode-desc">本地书房概况、使用足迹、阅读统计与答题表现总览</span>
+              <span class="mode-desc">阅读时长、答题表现与使用记录</span>
             </div>
           </button>
 
@@ -108,7 +108,7 @@
             </div>
             <div class="mode-content">
               <span class="mode-title">更多</span>
-              <span class="mode-desc">荐书探索、偏好设置与关于 书问 Readview</span>
+              <span class="mode-desc">荐书、设置与关于</span>
             </div>
           </button>
         </div>
@@ -120,7 +120,7 @@
             <div class="mode-icon" aria-hidden="true">📅</div>
             <div class="mode-content">
               <span class="mode-title">按日期温习</span>
-              <span class="mode-desc">按时间区间汇聚跨书划线与想法，配合阅读日历快速回顾近期阅读</span>
+              <span class="mode-desc">按时间回顾近期阅读与笔记</span>
             </div>
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
@@ -130,7 +130,7 @@
             <div class="mode-icon" aria-hidden="true">📚</div>
             <div class="mode-content">
               <span class="mode-title">按书目温习</span>
-              <span class="mode-desc">从书架挑选指定书籍，按章节勾选精华笔记生成针对性测验</span>
+              <span class="mode-desc">从书架选书，按章节温习笔记</span>
             </div>
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
@@ -140,7 +140,7 @@
             <div class="mode-icon" aria-hidden="true">🏷️</div>
             <div class="mode-content">
               <span class="mode-title">按主题温习</span>
-              <span class="mode-desc">按关键词或书籍分类跨书聚合同类思考，串联知识脉络温习</span>
+              <span class="mode-desc">按关键词或分类跨书检索笔记</span>
             </div>
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
@@ -156,7 +156,7 @@
             </div>
             <div class="mode-content">
               <span class="mode-title">荐书</span>
-              <span class="mode-desc">基于微信读书官方「为你推荐」与「相似书推荐」发现好书</span>
+              <span class="mode-desc">根据阅读口味发现好书与相似书</span>
             </div>
           </button>
 
@@ -165,7 +165,7 @@
             <div class="mode-icon" aria-hidden="true">⚙️</div>
             <div class="mode-content">
               <span class="mode-title">设置</span>
-              <span class="mode-desc">统一管理 API 连接、默认题量偏好、高级选择题模式与本地缓存</span>
+              <span class="mode-desc">管理接口连接、答题偏好与本地数据</span>
             </div>
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
@@ -175,7 +175,7 @@
             <div class="mode-icon" aria-hidden="true">ℹ️</div>
             <div class="mode-content">
               <span class="mode-title">关于 书问 Readview</span>
-              <span class="mode-desc">查看版本信息、本地题库数据安全说明与开源组件致谢</span>
+              <span class="mode-desc">版本信息与项目说明</span>
             </div>
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
@@ -205,15 +205,14 @@
         <div class="builder-drawer hidden" id="dateBuilderDrawer">
           <div class="builder-section">
             <div class="builder-section-head">
-              <span class="builder-section-label">选择或切换命题方案</span>
-              <span class="small-text muted">点击方案即可套用</span>
+              <span class="builder-section-label">命题方案</span>
             </div>
             <div class="builder-schemes-grid" id="dateSchemesGrid" data-builder-mode="date"></div>
           </div>
 
           <div class="builder-section">
             <div class="builder-section-head">
-              <span class="builder-section-label">题量与题型微调</span>
+              <span class="builder-section-label">题量与题型</span>
               <div class="builder-inline-controls">
                 <label class="builder-total-control" aria-label="本轮总题量">
                   <span>总题量</span>
@@ -239,8 +238,8 @@
                 </div>
                 <input type="range" class="apple-range builder-slider" id="dateSliderChoice" data-mode="date" data-cat="choice" min="0" max="20" value="5" />
                 <div class="slider-subhint choice-single-hint-row">
-                  <span>默认使用单选题，</span>
-                  <button type="button" class="btn-link open-advanced-settings-btn">点击修改</button>
+                  <span>仅单选题 ·</span>
+                  <button type="button" class="btn-link open-advanced-settings-btn">修改</button>
                 </div>
               </div>
               <div class="slider-row">
@@ -306,7 +305,7 @@
             <div class="date-filter-top">
               <div>
                 <h2>按日期复习</h2>
-                <p class="muted small-text" id="dateQuerySummary">选择时间范围，查看读书记录与笔记。</p>
+                <p class="muted small-text" id="dateQuerySummary">按时间范围筛选读书记录与笔记</p>
               </div>
             </div>
 
@@ -356,7 +355,7 @@
           <div class="cal-header">
             <div>
               <h3>阅读日历</h3>
-              <p class="muted small-text" id="calendarMonthSummary">本月阅读统计加载中…</p>
+              <p class="muted small-text" id="calendarMonthSummary">加载中…</p>
             </div>
             <div class="cal-nav">
               <button type="button" id="calPrevMonthBtn" class="btn-ghost btn-small" title="上一月">‹</button>
@@ -420,7 +419,7 @@
             <div class="empty-icon" aria-hidden="true">📖</div>
             <h3>从左侧选择一本书开始温习</h3>
             <p class="muted">
-              选中书籍后，这里会按章节展示你在微信读书中的所有划线和个人想法，你可以自由勾选要复习的片段。
+              选择一本书以查看划线与想法。
             </p>
           </div>
 
@@ -436,7 +435,7 @@
                 </a>
               </div>
               <p class="note-scope-tip">
-                说明：当前可导出内容包含<strong>划线原文</strong>与<strong>个人想法/点评</strong>；书签仅计入笔记总数，微信读书接口暂不支持导出书签内容。
+                不含书签内容（仅支持划线与想法）。
               </p>
 
               <div class="notes-toolbar">
@@ -450,7 +449,7 @@
               </div>
               <div id="bookChapterPickerPanel" class="note-group-picker">
                 <div class="note-group-picker-head">
-                  <span class="small-text muted">按章节选取笔记（点击章节全选或取消整章笔记）</span>
+                  <span class="small-text muted">按章节选取</span>
                   <span id="bookChapterPickerMeta" class="small-text muted"></span>
                 </div>
                 <div id="bookChapterPickerChips" class="note-group-picker-chips is-chapter-grid"></div>
@@ -477,15 +476,14 @@
               <div class="builder-drawer hidden" id="bookBuilderDrawer">
                 <div class="builder-section">
                   <div class="builder-section-head">
-                    <span class="builder-section-label">选择或切换命题方案</span>
-                    <span class="small-text muted">点击方案即可套用</span>
+                    <span class="builder-section-label">命题方案</span>
                   </div>
                   <div class="builder-schemes-grid" id="bookSchemesGrid" data-builder-mode="book"></div>
                 </div>
 
                 <div class="builder-section">
                   <div class="builder-section-head">
-                    <span class="builder-section-label">题量与题型微调</span>
+                    <span class="builder-section-label">题量与题型</span>
                     <div class="builder-inline-controls">
                       <label class="builder-total-control" aria-label="本轮总题量">
                         <span>总题量</span>
@@ -511,8 +509,8 @@
                       </div>
                       <input type="range" class="apple-range builder-slider" id="bookSliderChoice" data-mode="book" data-cat="choice" min="0" max="20" value="5" />
                       <div class="slider-subhint choice-single-hint-row">
-                        <span>默认使用单选题，</span>
-                        <button type="button" class="btn-link open-advanced-settings-btn">点击修改</button>
+                        <span>仅单选题 ·</span>
+                        <button type="button" class="btn-link open-advanced-settings-btn">修改</button>
                       </div>
                     </div>
                     <div class="slider-row">
@@ -583,17 +581,17 @@
         <div class="date-filter-top">
           <div>
             <h2>按主题温习</h2>
-            <p class="muted small-text" id="topicQuerySummary">输入主题关键词或点击书籍分类，跨书汇聚相关划线与想法。</p>
+            <p class="muted small-text" id="topicQuerySummary">按关键词或分类跨书检索笔记</p>
           </div>
         </div>
 
         <div class="topic-search-row">
-          <input type="search" id="topicKeywordInput" placeholder="输入主题关键词（如：复利 决策 激励、支持空格多词组合）…" />
+          <input type="search" id="topicKeywordInput" placeholder="输入关键词，空格分隔多词…" />
           <button type="button" id="topicSearchBtn" class="btn-primary btn-small">检索主题笔记</button>
         </div>
 
         <div class="topic-cats-header">
-          <span class="small-text muted">按一级大类筛选：</span>
+          <span class="small-text muted">按分类筛选：</span>
         </div>
         <div id="topicCategoriesWrap" class="topic-cat-chips"></div>
       </div>
@@ -618,15 +616,14 @@
         <div class="builder-drawer hidden" id="topicBuilderDrawer">
           <div class="builder-section">
             <div class="builder-section-head">
-              <span class="builder-section-label">选择或切换命题方案</span>
-              <span class="small-text muted">点击方案即可套用</span>
+              <span class="builder-section-label">命题方案</span>
             </div>
             <div class="builder-schemes-grid" id="topicSchemesGrid" data-builder-mode="topic"></div>
           </div>
 
           <div class="builder-section">
             <div class="builder-section-head">
-              <span class="builder-section-label">题量与题型微调</span>
+              <span class="builder-section-label">题量与题型</span>
               <div class="builder-inline-controls">
                 <label class="builder-total-control" aria-label="本轮总题量">
                   <span>总题量</span>
@@ -652,8 +649,8 @@
                 </div>
                 <input type="range" class="apple-range builder-slider" id="topicSliderChoice" data-mode="topic" data-cat="choice" min="0" max="20" value="5" />
                 <div class="slider-subhint choice-single-hint-row">
-                  <span>默认使用单选题，</span>
-                  <button type="button" class="btn-link open-advanced-settings-btn">点击修改</button>
+                  <span>仅单选题 ·</span>
+                  <button type="button" class="btn-link open-advanced-settings-btn">修改</button>
                 </div>
               </div>
               <div class="slider-row">
@@ -735,11 +732,11 @@
             <div class="stats-header-title-wrap">
               <div class="stats-header-top-row personal-center-title-row">
                 <h2>个人中心</h2>
-                <span class="badge badge-neutral">本地书房 · 无账号</span>
+                <span class="badge badge-neutral">本地书房</span>
                 <span class="badge badge-neutral" id="statsAppFirstDateBadge">首次使用：—</span>
               </div>
-              <p class="muted small-text" id="statsHeaderSummary">系统化汇聚本地使用足迹、微信读书阅读时长与答题表现。</p>
-              <p class="muted small-text" id="statsAppUsageSub">记录你的每一次打开、同步与温习沉淀</p>
+              <p class="muted small-text" id="statsHeaderSummary">阅读时长、答题表现与使用记录</p>
+              <p class="muted small-text" id="statsAppUsageSub"></p>
             </div>
           </div>
 
@@ -768,7 +765,7 @@
         <div id="statsWeReadBanner" class="card stats-connect-banner hidden">
           <div>
             <strong>尚未连接微信读书 API</strong>
-            <p class="muted small-text" style="margin: 4px 0 0">可切换至「答题统计」查看本地答题与软件使用数据；配置微信读书 API Key 后可同步阅读日历、时长趋势与偏好分布。</p>
+            <p class="muted small-text" style="margin: 4px 0 0">配置微信读书 API Key 后可同步阅读统计，也可先查看「答题统计」。</p>
           </div>
           <button type="button" id="statsConfigApiBtn" class="btn-primary btn-small">去配置 API</button>
         </div>
@@ -814,7 +811,7 @@
             <div class="stats-card-top">
               <div>
                 <h3 id="statsTrendTitle">阅读时长趋势</h3>
-                <p class="muted small-text" id="statsTrendSub">按天/月/年展示当前周期阅读时间分布</p>
+                <p class="muted small-text" id="statsTrendSub">当前周期阅读时间分布</p>
               </div>
             </div>
             <div id="statsTrendChart" class="stats-trend-chart"></div>
@@ -826,7 +823,7 @@
             <div class="stats-card-top">
               <div>
                 <h3>阅读时长排行</h3>
-                <p class="muted small-text">当前周期内读得最久的书目与专辑</p>
+                <p class="muted small-text">当前周期阅读最久</p>
               </div>
             </div>
             <div id="statsLongestList" class="stats-longest-list"></div>
@@ -836,7 +833,7 @@
             <div class="stats-card-top">
               <div>
                 <h3>阅读偏好与习惯</h3>
-                <p class="muted small-text">分类倾向、24 小时阅读习惯与偏好作者</p>
+                <p class="muted small-text">分类、时段与作者分布</p>
               </div>
             </div>
             <div id="statsInsightsContent" class="stats-insights-content"></div>
@@ -853,7 +850,7 @@
             <div class="stats-card-top">
               <div>
                 <h3>近 14 天答题趋势</h3>
-                <p class="muted small-text" id="statsQuizTrendSub">按日展示作答题量与当日正确率（悬停柱条查看详情）</p>
+                <p class="muted small-text" id="statsQuizTrendSub">近 14 天每日作答题量与正确率</p>
               </div>
             </div>
             <div id="statsQuizTrendChart" class="stats-trend-chart"></div>
@@ -863,7 +860,7 @@
             <div class="stats-card-top">
               <div>
                 <h3>题型与难度表现</h3>
-                <p class="muted small-text">各题型与难度档位的正确率、均分及 AI 用量概览</p>
+                <p class="muted small-text">各题型与难度的正确率及 AI 用量</p>
               </div>
             </div>
             <div id="statsQuizBreakdownContent" class="stats-insights-content"></div>
@@ -875,7 +872,7 @@
             <div class="stats-card-top">
               <div>
                 <h3>各书目答题排行</h3>
-                <p class="muted small-text">按累计作答次数排序，展示掌握正确率与待复习错题数</p>
+                <p class="muted small-text">按作答次数排序</p>
               </div>
             </div>
             <div id="statsQuizBooksList" class="stats-longest-list"></div>
@@ -885,7 +882,7 @@
             <div class="stats-card-top">
               <div>
                 <h3>最近测验记录</h3>
-                <p class="muted small-text">最近 10 轮测验的方案、来源、完成度与得分表现</p>
+                <p class="muted small-text">最近 10 轮测验</p>
               </div>
             </div>
             <div id="statsQuizSessionsList" class="stats-sessions-list"></div>
@@ -899,7 +896,7 @@
       <div class="card recommend-header-card">
         <div class="stats-header-title-wrap">
           <h2 id="recommendViewTitle">荐书</h2>
-          <p class="muted small-text" id="recommendSummary">基于微信读书官方「为你推荐」与「相似书推荐」接口发现好书。</p>
+          <p class="muted small-text" id="recommendSummary">为你推荐与相似好书</p>
         </div>
         <div class="stats-header-controls">
           <button type="button" id="refreshRecommendBtn" class="btn-ghost btn-small">刷新推荐</button>
@@ -987,7 +984,7 @@
         <div class="card">
           <div class="summary-card-head">
             <h3>题型表现</h3>
-            <p class="muted small-text">按本轮实际作答的题型汇总均分与满分情况</p>
+            <p class="muted small-text">各题型得分概况</p>
           </div>
           <div id="summaryTypeBreakdown" class="summary-type-list"></div>
         </div>
@@ -995,7 +992,7 @@
         <div class="card">
           <div class="summary-card-head">
             <h3>薄弱点与复习建议</h3>
-            <p class="muted small-text">点击待巩固题目可直达原题与笔记原文</p>
+            <p class="muted small-text">待巩固题目与建议</p>
           </div>
           <div id="summaryInsightsBody" class="summary-insights-body"></div>
         </div>
@@ -1018,7 +1015,7 @@
       <div class="modal-header">
         <div>
           <h3 id="settingsModalTitle">设置中心</h3>
-          <p class="muted small-text">统一配置微信读书与 AI 模型接口、默认温习偏好及本地题库选项。</p>
+          <p class="muted small-text">配置接口、温习偏好与本地数据</p>
         </div>
         <div class="modal-header-actions">
           <button type="button" id="openGuideModalBtn" class="btn-ghost btn-small">查看配置教程</button>
@@ -1279,7 +1276,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <label for="defaultSchemeSelect" style="margin:0">默认命题方案</label>
-                  <small>进入按日期、按书目或按主题温习时，将按该方案直接配置并折叠就绪</small>
+                  <small>进入温习时默认采用的方案</small>
                 </div>
                 <div class="settings-row-control">
                   <select id="defaultSchemeSelect"></select>
@@ -1290,7 +1287,7 @@
                 <div class="settings-schemes-head">
                   <div class="settings-row-label">
                     <strong>答题方案库</strong>
-                    <small>可新增、更名、修改小字备注、调整题型配置或删除（至少保留一个方案）</small>
+                    <small>管理常用出题方案</small>
                   </div>
                   <button type="button" id="settingsAddSchemeBtn" class="btn-primary btn-small">+ 新增方案</button>
                 </div>
@@ -1300,7 +1297,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <label for="defaultDateDaysSelect" style="margin:0">按日期默认时间范围</label>
-                  <small>进入「按日期温习」时自动加载的时间跨度</small>
+                  <small>按日期温习的默认时间跨度</small>
                 </div>
                 <div class="settings-row-control">
                   <select id="defaultDateDaysSelect">
@@ -1317,7 +1314,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <label for="themeModeSelect" style="margin:0">外观主题</label>
-                  <small>支持跟随 macOS 系统外观、浅色或深色毛玻璃主题</small>
+                  <small>跟随系统、浅色或深色</small>
                 </div>
                 <div class="settings-row-control">
                   <select id="themeModeSelect">
@@ -1340,7 +1337,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>开启多选题（4选2–4）</strong>
-                  <small>开启后选择题将混合命制单选与多选，选不全得一半分、错选不得分</small>
+                  <small>混合命制多选题（漏选得一半分，错选不得分）</small>
                 </div>
                 <div class="settings-row-control">
                   <label class="checkbox-row" style="margin:0">
@@ -1353,7 +1350,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>开启不定项选择题（4选1–4）</strong>
-                  <small>可能包含 1 至 4 个正确选项，更贴近深度辨析检验</small>
+                  <small>可能包含 1–4 个正确选项</small>
                 </div>
                 <div class="settings-row-control">
                   <label class="checkbox-row" style="margin:0">
@@ -1366,7 +1363,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>本地 SQLite 题库位置</strong>
-                  <small>所有题目、作答记录、错题、收藏与申诉均以 <code>书目 × 笔记</code> 粒度留存在本机</small>
+                  <small>题目与作答记录保存在本机</small>
                 </div>
                 <div class="settings-row-control">
                   <p class="hint" id="dbPathDisplay" style="margin:0">本地题库路径：检测中…</p>
@@ -1412,12 +1409,12 @@
           <div id="settingsPanel-storage" class="settings-panel hidden">
             <div class="settings-row-group">
               <div class="settings-group-header">
-                <h4 style="margin:0">本地阅读数据库（增量同步镜像）</h4>
+                <h4 style="margin:0">本地阅读数据</h4>
               </div>
 
               <div class="settings-row">
                 <div class="settings-row-label">
-                  <strong>本地阅读镜像状态</strong>
+                  <strong>同步状态</strong>
                   <small id="readingSyncStatusText">尚未同步阅读数据到本地</small>
                 </div>
                 <div class="settings-row-control">
@@ -1432,7 +1429,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>数据库维护与备份</strong>
-                  <small id="dbHealthSummary">支持 WAL 并发校验、全文索引校准与热备份导出</small>
+                  <small id="dbHealthSummary">完整性检查、备份与恢复</small>
                 </div>
                 <div class="settings-row-control">
                   <div class="sync-actions-row">
@@ -1447,7 +1444,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>题库导出与导入</strong>
-                  <small>支持导出为 Anki、CSV、Markdown、JSON，或导入 JSON 题库</small>
+                  <small>导出或导入本地题库</small>
                 </div>
                 <div class="settings-row-control">
                   <div class="sync-actions-row">
@@ -1465,7 +1462,7 @@
                 <div class="settings-schemes-head">
                   <div class="settings-row-label">
                     <strong>运行诊断日志</strong>
-                    <small>查看近期结构化服务日志或导出完整日志文件排障</small>
+                    <small>查看或导出运行日志</small>
                   </div>
                   <div class="sync-actions-row">
                     <button type="button" id="refreshLogsBtn" class="btn-ghost btn-small">查看近期日志</button>
@@ -1478,13 +1475,13 @@
 
             <div class="settings-row-group">
               <div class="settings-group-header">
-                <h4 style="margin:0">浏览器本地偏好缓存</h4>
+                <h4 style="margin:0">界面偏好缓存</h4>
               </div>
 
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>记住模型设置与复习偏好</strong>
-                  <small>仅保存 Base URL、Model、主题与默认题量偏好（密钥存钥匙串）</small>
+                  <small>仅保存界面与模型配置，密钥存系统钥匙串</small>
                 </div>
                 <div class="settings-row-control">
                   <label class="checkbox-row" style="margin:0">
@@ -1497,7 +1494,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>重置浏览器缓存</strong>
-                  <small>清除保存在本机浏览器 localStorage 中的界面偏好（不影响 SQLite 题库与钥匙串）</small>
+                  <small>重置界面偏好（不影响题库与密钥）</small>
                 </div>
                 <div class="settings-row-control">
                   <button type="button" id="clearLocalPrefsBtn" class="btn-ghost btn-small">清除浏览器本地缓存</button>
@@ -1527,7 +1524,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>新手引导</strong>
-                  <small>重新体验功能导览与内置交互样例答题</small>
+                  <small>重新查看功能介绍与样例</small>
                 </div>
                 <div class="settings-row-control">
                   <button type="button" id="openOnboardingBtn" class="btn-ghost btn-small">查看新手引导</button>
@@ -1537,7 +1534,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>版本与更新</strong>
-                  <small id="updateStatusText">点击右侧按钮检查 GitHub Releases 最新版本</small>
+                  <small id="updateStatusText">检查是否有新版本</small>
                 </div>
                 <div class="settings-row-control">
                   <button type="button" id="checkUpdateBtn" class="btn-ghost btn-small">检查更新</button>
@@ -1546,8 +1543,8 @@
 
               <div class="settings-row">
                 <div class="settings-row-label">
-                  <strong>微信读书接口规范</strong>
-                  <small>基于官方 Agent API Gateway</small>
+                  <strong>微信读书接口</strong>
+                  <small>官方接口协议</small>
                 </div>
                 <div class="settings-row-control">
                   <span class="badge badge-green">weread-skills v1.0.6</span>
@@ -1556,21 +1553,21 @@
 
               <div class="settings-row">
                 <div class="settings-row-label">
-                  <strong>题目存储粒度与隐私</strong>
-                  <small>所有题目按 <code>书目 × 笔记</code> 粒度留存在本机 SQLite，密钥仅在本地服务转发</small>
+                  <strong>数据与隐私</strong>
+                  <small>笔记与题库保存在本机，密钥不经第三方中转</small>
                 </div>
                 <div class="settings-row-control">
-                  <span class="badge badge-neutral">100% 本地优先</span>
+                  <span class="badge badge-neutral">本地优先</span>
                 </div>
               </div>
 
               <div class="settings-row">
                 <div class="settings-row-label">
-                  <strong>支持题型与交互</strong>
-                  <small>单选/多选/不定项、判断、填空、问答、AI 答疑、申诉作废、错题本与好题收藏</small>
+                  <strong>支持题型</strong>
+                  <small>选择、判断、填空与问答，支持答疑与申诉</small>
                 </div>
                 <div class="settings-row-control">
-                  <span class="badge badge-neutral">4 类题型 · 比例组卷</span>
+                  <span class="badge badge-neutral">4 类题型</span>
                 </div>
               </div>
 
@@ -1606,7 +1603,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>开源组件与致谢</strong>
-                  <small>基于 Python 标准库、SQLite (WAL &amp; FTS5)、Requests / urllib3 / certifi、Swift / Cocoa / WebKit，并适配微信读书官方 <code>weread-skills</code> 接口规范</small>
+                  <small>Python、SQLite、Requests、Swift / WebKit 及 weread-skills</small>
                 </div>
                 <div class="settings-row-control">
                   <span class="badge badge-neutral">开源生态</span>
@@ -1616,7 +1613,7 @@
               <div class="settings-row">
                 <div class="settings-row-label">
                   <strong>合规与免责声明</strong>
-                  <small>书问 Readview 为纯本地 BYOK（自带密钥）客户端，不托管用户账号、不提供公共 API 代理或代管服务，所有数据仅保存在本机</small>
+                  <small>纯本地客户端，自带密钥直连官方接口，不托管账号或数据</small>
                 </div>
                 <div class="settings-row-control">
                   <span class="badge badge-neutral">Local-First</span>
@@ -1828,8 +1825,8 @@
         <p id="schemeNameModalSummary" class="muted small-text" style="margin:0 0 12px"></p>
         <label for="schemeNameInput">方案名称</label>
         <input type="text" id="schemeNameInput" maxlength="40" placeholder="例如：考前冲刺 · 10题" />
-        <label for="schemeNoteInput" style="margin-top:10px">小字备注 <span class="muted small-text" style="font-weight:400">（选填）</span></label>
-        <input type="text" id="schemeNoteInput" maxlength="120" placeholder="选填，例如：睡前快速复盘、重点检验核心概念" />
+        <label for="schemeNoteInput" style="margin-top:10px">备注 <span class="muted small-text" style="font-weight:400">（选填）</span></label>
+        <input type="text" id="schemeNoteInput" maxlength="120" placeholder="例如：睡前快速复盘" />
         <p id="schemeNameError" class="small-text hidden" style="color:var(--danger); margin:6px 0 0"></p>
       </div>
       <div class="modal-footer alert-modal-footer">
@@ -1856,8 +1853,8 @@
             <input type="text" id="editorSchemeNameInput" maxlength="40" placeholder="请输入方案名称" />
           </div>
           <div>
-            <label for="editorSchemeNoteInput">小字备注 <span class="muted small-text" style="font-weight:400">（选填）</span></label>
-            <input type="text" id="editorSchemeNoteInput" maxlength="120" placeholder="选填，简短说明该方案适用场景" />
+            <label for="editorSchemeNoteInput">备注 <span class="muted small-text" style="font-weight:400">（选填）</span></label>
+            <input type="text" id="editorSchemeNoteInput" maxlength="120" placeholder="简短说明适用场景" />
           </div>
         </div>
 
@@ -1956,7 +1953,7 @@
       <div class="modal-header">
         <div>
           <h3 id="shortcutsModalTitle">键盘快捷键</h3>
-          <p class="muted small-text">非文本输入焦点下可直接使用以下快捷键提升温习效率</p>
+          <p class="muted small-text">在非输入状态下可用</p>
         </div>
         <button type="button" class="btn-ghost btn-small modal-close-btn" data-close-modal="shortcutsModal">关闭</button>
       </div>

@@ -85,7 +85,7 @@ export function applyHomeLevelDom(targetLevel, animateIn = false) {
     subNav.classList.toggle("hidden", targetLevel === "root");
   }
   if (subTitle) {
-    subTitle.textContent = targetLevel === "review" ? "温习 · 选择复习方式" : "更多";
+    subTitle.textContent = targetLevel === "review" ? "温习" : "更多";
   }
   Object.entries(stageIds).forEach(([lvl, id]) => {
     const el = $(id);

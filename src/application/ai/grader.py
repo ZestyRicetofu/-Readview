@@ -422,8 +422,7 @@ def respond_to_appeal(
         return (
             f"【演示申诉答疑】我已结合原笔记语境重新核对本题：\n"
             f"- 命题依据原文：「{quote[:110]}{'……' if len(quote) > 110 else ''}」\n"
-            f"- 核查说明：{question.get('explanation') or '本题意在检验上述原文的核心逻辑与边界条件。'}\n"
-            f"如果你认为该说明消除了疑问，请点击「认可，继续答题」；如果认为题目表述或选项确有缺陷，请点击「不认可，作废本题」。"
+            f"- 核查说明：{question.get('explanation') or '本题意在检验上述原文的核心逻辑与边界条件。'}"
         )
 
     cfg = ai_config or {}

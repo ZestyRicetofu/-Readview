@@ -99,14 +99,14 @@ export function renderTopicNotes() {
   if (!data) return;
 
   if (data.requiresQuery) {
-    $("topicQuerySummary").textContent = "请选择上方书籍分类，或输入主题关键词后点击「检索主题笔记」。";
+    $("topicQuerySummary").textContent = "选择分类或输入关键词开始检索";
     $("topicToolbarWrap").classList.add("hidden");
     $("topicQuizBar").classList.remove("hidden");
     $("topicNotesContainer").innerHTML = `
       <div class="card empty-panel">
         <div class="empty-icon" aria-hidden="true">🏷️</div>
         <h3>从关键词或分类切入跨书主题温习</h3>
-        <p class="muted">支持输入概念词（如“复利 决策”“认知偏误”），或直接点击上方书籍分类汇聚同类笔记。</p>
+        <p class="muted">按关键词或书籍分类跨书查找笔记。</p>
       </div>
     `;
     updateTopicSelectionSummary();
@@ -130,7 +130,7 @@ export function renderTopicNotes() {
       <div class="card empty-panel">
         <div class="empty-icon" aria-hidden="true">🔍</div>
         <h3>${escapeHtml(label)} 暂无匹配笔记</h3>
-        <p class="muted">试试缩短关键词、切换“全部分类”，或在上方「调整配置」勾选历史错题/收藏直接复习。</p>
+        <p class="muted">可尝试更换关键词或切换分类。</p>
       </div>
     `;
     updateTopicSelectionSummary();
