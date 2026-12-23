@@ -38,6 +38,12 @@ class WeReadHttpGateway:
     def parse_reading_calendar_data(self, data: dict[str, Any], year: int, month: int):
         return weread_client._parse_reading_calendar_data(data, year, month)
 
+    def fetch_book_recommendations(self, api_key: str, **kwargs: Any):
+        return weread_client.fetch_book_recommendations(api_key, **kwargs)
+
+    def fetch_similar_books(self, api_key: str, book_id: str, **kwargs: Any):
+        return weread_client.fetch_similar_books(api_key, book_id, **kwargs)
+
     def test_connection(self, api_key: str):
         return weread_client.test_connection(api_key)
 

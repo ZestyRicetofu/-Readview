@@ -103,3 +103,44 @@ def get_notes_by_date(
             result["upgradeInfo"] = sync_res["upgradeInfo"]
         return result
     return ports().reading.query_notes_by_date(s_date, e_date, all_notes=bool(all_notes))
+
+
+def get_book_recommendations(
+    *,
+    api_key: str,
+    context: str = "",
+    count: int = 12,
+    max_idx: int = 0,
+) -> dict[str, Any]:
+    """Fetch personalized WeRead book recommendations using the official gateway."""
+    key = _require_key(api_key)
+    return ports().weread.fetch_book_recommendations(
+        key,
+        context=str(context or "").strip(),
+        count=int(count or 12),
+        max_idx=int(max_idx or 0),
+    )
+
+
+def get_similar_books(
+    *,
+    book_id: str,
+    api_key: str,
+    context: str = "",
+    count: int = 12,
+    max_idx: int = 0,
+    session_id: str = "",
+) -> dict[str, Any]:
+    """Fetch similar WeRead books for a given `book_id` using the official gateway."""
+    bid = str(book_id or "").strip()
+    if not bid:
+        raise ValidationError("缺少 bookId 参数。")
+    key = _require_key(api_key)
+    return ports().weread.fetch_similar_books(
+        key,
+        bid,
+        context=str(context or "").strip(),
+        count=int(count or 12),
+        max_idx=int(max_idx or 0),
+        session_id=str(session_id or "").strip(),
+    )

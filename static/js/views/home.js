@@ -8,7 +8,8 @@ const NAV_LABELS = {
   "home:root": "主页",
   "home:review": "温习",
   "home:more": "更多",
-  stats: "阅读统计",
+  stats: "个人中心",
+  recommend: "荐书",
   date: "按日期温习",
   book: "按书目温习",
   topic: "按主题温习",
@@ -146,6 +147,7 @@ export function setView(viewName, options = {}) {
     book: "bookView",
     topic: "topicView",
     stats: "statsView",
+    recommend: "recommendView",
     quiz: "quizView",
     summary: "summaryView",
   };

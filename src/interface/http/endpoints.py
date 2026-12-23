@@ -214,6 +214,28 @@ class EndpointsMixin:
             )
         )
 
+    def _post_weread_recommend(self, body: dict[str, Any]) -> None:
+        self._send_ok(
+            reading_service.get_book_recommendations(
+                api_key=settings_service.resolve_weread_key(body),
+                context=str(body.get("context") or ""),
+                count=int(body.get("count") or 12),
+                max_idx=int(body.get("maxIdx") or 0),
+            )
+        )
+
+    def _post_weread_similar(self, body: dict[str, Any]) -> None:
+        self._send_ok(
+            reading_service.get_similar_books(
+                book_id=str(body.get("bookId") or ""),
+                api_key=settings_service.resolve_weread_key(body),
+                context=str(body.get("context") or ""),
+                count=int(body.get("count") or 12),
+                max_idx=int(body.get("maxIdx") or 0),
+                session_id=str(body.get("sessionId") or ""),
+            )
+        )
+
     def _post_ai_generate_questions(self, body: dict[str, Any]) -> None:
         self._send_ok(
             quiz_service.generate_simple_quiz(
@@ -404,6 +426,8 @@ class EndpointsMixin:
         "/api/stats/overview": _post_stats_overview,
         "/api/weread/notes-by-topic": _post_weread_notes_by_topic,
         "/api/weread/notes-by-date": _post_weread_notes_by_date,
+        "/api/weread/recommend": _post_weread_recommend,
+        "/api/weread/similar": _post_weread_similar,
         "/api/ai/generate-questions": _post_ai_generate_questions,
         "/api/ai/grade-answer": _post_ai_grade_answer,
         "/api/questions/pool-stats": _post_questions_pool_stats,

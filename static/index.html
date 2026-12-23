@@ -95,8 +95,8 @@
               <span class="mode-arrow" aria-hidden="true">→</span>
             </div>
             <div class="mode-content">
-              <span class="mode-title">数据统计</span>
-              <span class="mode-desc">阅读统计、答题表现与软件使用足迹总览</span>
+              <span class="mode-title">个人中心</span>
+              <span class="mode-desc">本地书房概况、使用足迹、阅读统计与答题表现总览</span>
             </div>
           </button>
 
@@ -152,13 +152,12 @@
             <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
             <div class="mode-compact-top">
               <div class="mode-icon" aria-hidden="true">🧭</div>
-              <span class="badge badge-neutral">待后续开发</span>
+              <span class="mode-arrow" aria-hidden="true">→</span>
             </div>
             <div class="mode-content">
               <span class="mode-title">荐书</span>
-              <span class="mode-desc">结合笔记兴趣与高分同好，发现下一本值得精读的好书</span>
+              <span class="mode-desc">基于微信读书官方「为你推荐」与「相似书推荐」发现好书</span>
             </div>
-            <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
 
           <button type="button" id="enterSettingsFromMoreBtn" class="mode-card mode-card-book">
@@ -727,27 +726,40 @@
       <div id="topicNotesContainer" class="chapters-container"></div>
     </section>
 
-    <!-- 子视图 2.8：数据统计（阅读统计 / 答题统计双 Tab） -->
+    <!-- 子视图 2.8：个人中心（本地书房使用足迹 + 阅读统计 / 答题统计双 Tab） -->
     <section id="statsView" class="view-section hidden">
-      <div class="card stats-header-card">
-        <div class="stats-header-title-wrap">
-          <div class="stats-header-top-row">
-            <h2>数据统计</h2>
+      <div class="card stats-header-card personal-center-hero">
+        <div class="personal-center-top">
+          <div class="personal-center-identity">
+            <div class="personal-center-avatar" aria-hidden="true">书</div>
+            <div class="stats-header-title-wrap">
+              <div class="stats-header-top-row personal-center-title-row">
+                <h2>个人中心</h2>
+                <span class="badge badge-neutral">本地书房 · 无账号</span>
+                <span class="badge badge-neutral" id="statsAppFirstDateBadge">首次使用：—</span>
+              </div>
+              <p class="muted small-text" id="statsHeaderSummary">系统化汇聚本地使用足迹、微信读书阅读时长与答题表现。</p>
+              <p class="muted small-text" id="statsAppUsageSub">记录你的每一次打开、同步与温习沉淀</p>
+            </div>
+          </div>
+
+          <div class="stats-header-controls">
             <div class="segmented-control stats-tab-control" role="tablist" aria-label="统计维度">
               <button type="button" class="seg-btn stats-tab-btn is-active" id="statsTabReadingBtn" data-stats-tab="reading" role="tab" aria-selected="true">阅读统计</button>
               <button type="button" class="seg-btn stats-tab-btn" id="statsTabQuizBtn" data-stats-tab="quiz" role="tab" aria-selected="false">答题统计</button>
             </div>
+            <div class="segmented-control" id="statsPeriodGroup" role="group" aria-label="统计周期">
+              <button type="button" class="seg-btn stats-period-btn" data-stats-mode="weekly">本周</button>
+              <button type="button" class="seg-btn stats-period-btn is-active" data-stats-mode="monthly">本月</button>
+              <button type="button" class="seg-btn stats-period-btn" data-stats-mode="annually">今年</button>
+              <button type="button" class="seg-btn stats-period-btn" data-stats-mode="overall">总计</button>
+            </div>
+            <button type="button" id="refreshStatsBtn" class="btn-ghost btn-small">刷新</button>
           </div>
-          <p class="muted small-text" id="statsHeaderSummary">系统化汇聚微信读书阅读时长、答题表现与 书问 Readview 软件使用足迹。</p>
         </div>
-        <div class="stats-header-controls">
-          <div class="segmented-control" id="statsPeriodGroup" role="group" aria-label="统计周期">
-            <button type="button" class="seg-btn stats-period-btn" data-stats-mode="weekly">本周</button>
-            <button type="button" class="seg-btn stats-period-btn is-active" data-stats-mode="monthly">本月</button>
-            <button type="button" class="seg-btn stats-period-btn" data-stats-mode="annually">今年</button>
-            <button type="button" class="seg-btn stats-period-btn" data-stats-mode="overall">总计</button>
-          </div>
-          <button type="button" id="refreshStatsBtn" class="btn-ghost btn-small">刷新</button>
+
+        <div class="personal-center-footprint">
+          <div id="statsAppUsageGrid" class="stats-app-usage-grid"></div>
         </div>
       </div>
 
@@ -834,17 +846,6 @@
 
       <!-- Tab 2：答题与软件使用统计 -->
       <div id="statsQuizPanel" class="hidden">
-        <div class="card stats-app-usage-card">
-          <div class="stats-card-top stats-app-usage-head">
-            <div>
-              <h3>书问 Readview 使用足迹</h3>
-              <p class="muted small-text" id="statsAppUsageSub">记录你的每一次打开、同步与温习沉淀</p>
-            </div>
-            <span class="badge badge-neutral" id="statsAppFirstDateBadge">首次使用：—</span>
-          </div>
-          <div id="statsAppUsageGrid" class="stats-app-usage-grid"></div>
-        </div>
-
         <div id="statsQuizKpiGrid" class="stats-kpi-grid"></div>
 
         <div class="stats-mid-grid">
@@ -890,6 +891,30 @@
             <div id="statsQuizSessionsList" class="stats-sessions-list"></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 子视图 2.9：荐书（微信读书官方推荐与相似书） -->
+    <section id="recommendView" class="view-section hidden" aria-labelledby="recommendViewTitle">
+      <div class="card recommend-header-card">
+        <div class="stats-header-title-wrap">
+          <h2 id="recommendViewTitle">荐书</h2>
+          <p class="muted small-text" id="recommendSummary">基于微信读书官方「为你推荐」与「相似书推荐」接口发现好书。</p>
+        </div>
+        <div class="stats-header-controls">
+          <button type="button" id="refreshRecommendBtn" class="btn-ghost btn-small">刷新推荐</button>
+        </div>
+      </div>
+
+      <div id="recommendSourceBar" class="card recommend-source-bar hidden">
+        <span id="recommendSourceLabel" class="small-text"></span>
+        <button type="button" id="recommendBackToPersonalBtn" class="btn-link">返回「为你推荐」</button>
+      </div>
+
+      <div id="recommendBooksGrid" class="recommend-books-grid"></div>
+
+      <div id="recommendMoreWrap" class="recommend-more-wrap hidden">
+        <button type="button" id="recommendLoadMoreBtn" class="btn-ghost">加载更多推荐</button>
       </div>
     </section>
 

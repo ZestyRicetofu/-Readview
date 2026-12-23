@@ -35,7 +35,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
     // MARK: - Window & Menu
 
     private func setupWindow() {
-        let contentRect = NSRect(x: 0, y: 0, width: 1220, height: 840)
+        let visibleFrame = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let initWidth = min(1220, max(min(860, visibleFrame.width), floor(visibleFrame.width * 0.92)))
+        let initHeight = min(840, max(min(600, visibleFrame.height), floor(visibleFrame.height * 0.90)))
+        let contentRect = NSRect(x: 0, y: 0, width: initWidth, height: initHeight)
         window = NSWindow(
             contentRect: contentRect,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -43,7 +46,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             defer: false
         )
         window.title = "书问 Readview — 微信读书笔记 AI 温习助手"
-        window.minSize = NSSize(width: 860, height: 620)
+        window.minSize = NSSize(width: 420, height: 520)
         window.center()
 
         let config = WKWebViewConfiguration()

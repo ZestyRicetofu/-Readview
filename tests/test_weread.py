@@ -432,3 +432,86 @@ class TestWeReadClient(unittest.TestCase):
             with self.assertRaises(weread_client.WeReadError):
                 weread_client.call_gateway("wrk-bad", "/user/notebooks")
             self.assertEqual(mock_auth_fail.call_count, 1)
+
+    def test_fetch_book_recommendations_and_similar_books(self) -> None:
+        rec_payload = {
+            "books": [
+                {
+                    "bookId": "r1",
+                    "title": "社会性动物",
+                    "author": "阿伦森",
+                    "cover": "https://example.com/c.jpg",
+                    "intro": "经典教材",
+                    "category": "心理",
+                    "reason": "与你最近阅读相关",
+                    "readingCount": 3456,
+                    "searchIdx": 12,
+                    "newRating": 91.5,
+                    "newRatingCount": 800,
+                    "newRatingDetail": {"title": "神作"},
+                    "readerLink": "weread://reader?bookId=r1",
+                    "deepLink": "weread://book?bookId=r1",
+                },
+                {
+                    "bookId": "r2",
+                    "title": "影响力",
+                    "author": "西奥迪尼",
+                },
+            ]
+        }
+        with patch("infrastructure.weread.client.call_gateway", return_value=rec_payload) as mock_gw:
+            res = weread_client.fetch_book_recommendations("wrk-test", context="推荐心理学", count=12, max_idx=0)
+            self.assertEqual(res["mode"], "recommend")
+            self.assertEqual(len(res["books"]), 2)
+            self.assertEqual(res["books"][0]["ratingTitle"], "神作")
+            self.assertEqual(res["books"][0]["readerLink"], "weread://reader?bookId=r1")
+            self.assertEqual(res["books"][1]["readerLink"], "")
+            self.assertEqual(res["books"][1]["deepLink"], "")
+            self.assertEqual(res["nextMaxIdx"], 12)
+            self.assertTrue(res["hasMore"])
+            mock_gw.assert_called_once_with(
+                "wrk-test",
+                "/book/recommend",
+                {"context": "推荐心理学", "count": 12, "maxIdx": 0},
+            )
+
+        sim_payload = {
+            "booksimilar": {
+                "sessionId": "sess-9",
+                "books": [
+                    {
+                        "idx": 5,
+                        "book": {
+                            "bookInfo": {
+                                "bookId": "s1",
+                                "title": "乌合之众",
+                                "author": "勒庞",
+                                "deepLink": "weread://book?bookId=s1",
+                            }
+                        },
+                    }
+                ],
+            }
+        }
+        with patch("infrastructure.weread.client.call_gateway", return_value=sim_payload) as mock_gw:
+            res_sim = weread_client.fetch_similar_books(
+                "wrk-test",
+                "r1",
+                context="找类似《社会性动物》的书",
+                count=12,
+                max_idx=0,
+                session_id="",
+            )
+            self.assertEqual(res_sim["mode"], "similar")
+            self.assertEqual(res_sim["sessionId"], "sess-9")
+            self.assertEqual(res_sim["nextMaxIdx"], 5)
+            self.assertEqual(res_sim["books"][0]["title"], "乌合之众")
+            self.assertEqual(res_sim["books"][0]["deepLink"], "weread://book?bookId=s1")
+            mock_gw.assert_called_once_with(
+                "wrk-test",
+                "/book/similar",
+                {"bookId": "r1", "context": "找类似《社会性动物》的书", "count": 12, "maxIdx": 0},
+            )
+
+        with self.assertRaises(weread_client.WeReadError):
+            weread_client.fetch_similar_books("wrk-test", "")

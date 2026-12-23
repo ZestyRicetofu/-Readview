@@ -74,7 +74,7 @@ def main() -> int:
             url=f"http://{host}:{port}/",
             width=1220,
             height=840,
-            min_size=(860, 620),
+            min_size=(420, 520),
             text_select=True,
         )
         webview.start(gui="edgechromium")

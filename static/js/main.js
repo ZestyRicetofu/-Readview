@@ -65,6 +65,7 @@ import {
   updateAiEndpointPreview,
   updateWeReadSkills,
 } from "./views/settings.js";
+import { enterRecommendView, fetchRecommendations, fetchSimilarRecommendations } from "./views/recommend.js";
 import { enterStatsView, fetchStatsCalendar, fetchStatsOverview, jumpToDateFromStats, renderStatsCalendar, switchStatsTab } from "./views/stats.js";
 import { jumpToQuizQuestion, openQuizSummary } from "./views/summary.js";
 
@@ -74,6 +75,7 @@ function wireHooks() {
   hooks.renderReadingSyncStatus = renderReadingSyncStatus;
   hooks.onSyncJobCompleted = refreshActiveViewData;
   hooks.openSettingsModal = openSettingsModal;
+  hooks.enterRecommendView = enterRecommendView;
   hooks.handleQuizShortcut = handleQuizShortcut;
   hooks.onSettingsOpened = (tabKey) => {
     if (tabKey === "advanced" || tabKey === "api") {
@@ -197,9 +199,27 @@ function bindEvents() {
   $("enterDateReviewBtn").addEventListener("click", enterDateReview);
   $("enterBookReviewBtn").addEventListener("click", enterBookReview);
   $("enterTopicReviewBtn").addEventListener("click", enterTopicReview);
-  $("enterRecommendBtn").addEventListener("click", () =>
-    showAlert("「荐书」功能正在规划开发中，后续将结合你的笔记与阅读偏好智能推荐好书。", "info")
-  );
+  $("enterRecommendBtn").addEventListener("click", enterRecommendView);
+  $("refreshRecommendBtn")?.addEventListener("click", () => {
+    if (state.recommend.mode === "similar" && state.recommend.sourceBookId) {
+      fetchSimilarRecommendations(state.recommend.sourceBookId, state.recommend.sourceBookTitle, false);
+    } else {
+      fetchRecommendations(false);
+    }
+  });
+  $("recommendBackToPersonalBtn")?.addEventListener("click", () => fetchRecommendations(false));
+  $("recommendLoadMoreBtn")?.addEventListener("click", () => {
+    if (state.recommend.mode === "similar" && state.recommend.sourceBookId) {
+      fetchSimilarRecommendations(state.recommend.sourceBookId, state.recommend.sourceBookTitle, true);
+    } else {
+      fetchRecommendations(true);
+    }
+  });
+  $("recommendBooksGrid")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".recommend-similar-btn");
+    if (!btn) return;
+    fetchSimilarRecommendations(btn.dataset.bookId, btn.dataset.bookTitle, false);
+  });
   $("enterSettingsFromMoreBtn").addEventListener("click", () => openSettingsModal("general"));
   $("enterAboutBtn").addEventListener("click", () => openSettingsModal("about"));
 

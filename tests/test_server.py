@@ -653,3 +653,86 @@ class TestServerIntegration(unittest.TestCase):
             )
             self.assertEqual(r_busy.status_code, 409)
             self.assertEqual(r_busy.json()["code"], "CONFLICT")
+
+    def test_personal_center_ui_and_recommend_endpoints(self) -> None:
+        r_index = self.anon_session.get(f"{self.base_url}/", timeout=5)
+        self.assertEqual(r_index.status_code, 200)
+        for token in (
+            "个人中心",
+            "personal-center-hero",
+            "recommendView",
+            "recommendBooksGrid",
+            "refreshRecommendBtn",
+            "recommendLoadMoreBtn",
+        ):
+            self.assertIn(token, r_index.text)
+
+        # Missing auth -> 400 AUTH_MISSING
+        r_rec_noauth = self.auth_session.post(
+            f"{self.base_url}/api/weread/recommend",
+            json={"wereadApiKey": "", "useEnvWeReadKey": False, "useKeychain": False},
+            timeout=5,
+        )
+        self.assertEqual(r_rec_noauth.status_code, 400)
+        self.assertEqual(r_rec_noauth.json()["code"], "AUTH_MISSING")
+
+        # Missing bookId -> 400 VALIDATION_ERROR
+        r_sim_nobook = self.auth_session.post(
+            f"{self.base_url}/api/weread/similar",
+            json={"wereadApiKey": "wrk-demo", "bookId": ""},
+            timeout=5,
+        )
+        self.assertEqual(r_sim_nobook.status_code, 400)
+        self.assertEqual(r_sim_nobook.json()["code"], "VALIDATION_ERROR")
+
+        # Happy paths with mocked gateway
+        fake_rec = {
+            "mode": "recommend",
+            "books": [
+                {
+                    "bookId": "rec1",
+                    "title": "社会性动物",
+                    "author": "阿伦森",
+                    "cover": "",
+                    "intro": "社会心理学经典",
+                    "category": "心理",
+                    "reason": "与你常读的心理学相关",
+                    "readingCount": 1200,
+                    "searchIdx": 1,
+                    "newRating": 92.0,
+                    "newRatingCount": 500,
+                    "ratingTitle": "神作",
+                    "readerLink": "weread://reader?bookId=rec1",
+                    "deepLink": "",
+                }
+            ],
+            "nextMaxIdx": 1,
+            "hasMore": True,
+        }
+        fake_sim = {
+            "mode": "similar",
+            "sourceBookId": "rec1",
+            "sessionId": "sid-1",
+            "books": fake_rec["books"],
+            "nextMaxIdx": 1,
+            "hasMore": True,
+        }
+        with patch("infrastructure.weread.client.fetch_book_recommendations", return_value=fake_rec) as m_rec:
+            r_rec = self.auth_session.post(
+                f"{self.base_url}/api/weread/recommend",
+                json={"wereadApiKey": "wrk-demo", "context": "推荐好书", "count": 12, "maxIdx": 0},
+                timeout=5,
+            )
+            self.assertEqual(r_rec.status_code, 200)
+            self.assertEqual(r_rec.json()["data"]["books"][0]["title"], "社会性动物")
+            m_rec.assert_called_once()
+
+        with patch("infrastructure.weread.client.fetch_similar_books", return_value=fake_sim) as m_sim:
+            r_sim = self.auth_session.post(
+                f"{self.base_url}/api/weread/similar",
+                json={"wereadApiKey": "wrk-demo", "bookId": "rec1", "context": "相似书", "count": 12, "maxIdx": 0},
+                timeout=5,
+            )
+            self.assertEqual(r_sim.status_code, 200)
+            self.assertEqual(r_sim.json()["data"]["sessionId"], "sid-1")
+            m_sim.assert_called_once()

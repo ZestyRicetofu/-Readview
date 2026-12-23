@@ -272,9 +272,9 @@ function renderStepFeatures() {
         <p class="muted small-text">支持<strong>按日期</strong>（配合阅读日历）、<strong>按书目</strong>（按章节圈选）与<strong>按主题</strong>（跨书全文检索）。常用题型比例可存为方案，一键开答。</p>
       </div>
       <div class="onboarding-feature-card">
-        <div class="onboarding-feature-tag">02 · 数据统计</div>
-        <h4>阅读统计 + 答题统计双 Tab</h4>
-        <p class="muted small-text">阅读侧汇聚时长趋势、日历与偏好；答题侧记录<strong>陪伴天数、连续使用天数、近 14 天趋势、各书目正确率与历史测验</strong>。</p>
+        <div class="onboarding-feature-tag">02 · 个人中心</div>
+        <h4>使用足迹 + 阅读与答题统计</h4>
+        <p class="muted small-text">汇聚<strong>陪伴天数、连续使用天数、阅读日历时长趋势、各书目正确率与历史测验</strong>，无账号本地留存。</p>
       </div>
       <div class="onboarding-feature-card">
         <div class="onboarding-feature-tag">03 · 安全隐私</div>

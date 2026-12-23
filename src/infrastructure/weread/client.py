@@ -1318,3 +1318,151 @@ def fetch_notes_by_date(
     if upgrade_info is not None:
         result["upgradeInfo"] = upgrade_info
     return result
+
+
+def _normalize_recommend_book(raw: dict[str, Any], *, idx: int = 0) -> dict[str, Any]:
+    """Normalize a book record from `/book/recommend` or `/book/similar` without fabricating links."""
+    rating_detail = raw.get("newRatingDetail")
+    rating_title = ""
+    if isinstance(rating_detail, dict):
+        rating_title = str(rating_detail.get("title") or "").strip()
+
+    raw_rating = raw.get("newRating")
+    try:
+        rating_val = float(raw_rating) if raw_rating is not None and raw_rating != "" else 0.0
+    except (TypeError, ValueError):
+        rating_val = 0.0
+
+    def _safe_int(val: Any) -> int:
+        try:
+            return int(float(val or 0))
+        except (TypeError, ValueError):
+            return 0
+
+    return {
+        "bookId": str(raw.get("bookId") or "").strip(),
+        "title": str(raw.get("title") or "未知书目").strip(),
+        "author": str(raw.get("author") or "未知作者").strip(),
+        "cover": str(raw.get("cover") or "").strip(),
+        "intro": str(raw.get("intro") or "").strip(),
+        "category": str(raw.get("category") or "").strip(),
+        "reason": str(raw.get("reason") or "").strip(),
+        "readingCount": _safe_int(raw.get("readingCount")),
+        "searchIdx": _safe_int(raw.get("searchIdx") if raw.get("searchIdx") is not None else idx),
+        "newRating": rating_val,
+        "newRatingCount": _safe_int(raw.get("newRatingCount")),
+        "ratingTitle": rating_title,
+        "readerLink": str(raw.get("readerLink") or "").strip(),
+        "deepLink": str(raw.get("deepLink") or "").strip(),
+    }
+
+
+def fetch_book_recommendations(
+    api_key: str,
+    *,
+    context: str = "",
+    count: int = 12,
+    max_idx: int = 0,
+) -> dict[str, Any]:
+    """Fetch personalized book recommendations via WeRead `/book/recommend`."""
+    safe_count = max(1, min(30, int(count or 12)))
+    safe_max_idx = max(0, int(max_idx or 0))
+    cleaned_ctx = str(context or "").strip() or "为当前用户推荐微信读书好书"
+
+    data = call_gateway(
+        api_key,
+        "/book/recommend",
+        {
+            "context": cleaned_ctx,
+            "count": safe_count,
+            "maxIdx": safe_max_idx,
+        },
+    )
+    raw_books = data.get("books") if isinstance(data.get("books"), list) else []
+    books: list[dict[str, Any]] = []
+    for pos, item in enumerate(raw_books, start=1):
+        if not isinstance(item, dict):
+            continue
+        norm = _normalize_recommend_book(item, idx=safe_max_idx + pos)
+        if norm["bookId"] or norm["title"]:
+            books.append(norm)
+
+    last_search_idx = max((b["searchIdx"] for b in books), default=safe_max_idx)
+    next_max_idx = last_search_idx if last_search_idx > safe_max_idx else safe_max_idx + len(books)
+    result: dict[str, Any] = {
+        "mode": "recommend",
+        "books": books,
+        "nextMaxIdx": next_max_idx,
+        "hasMore": len(books) > 0,
+    }
+    upgrade_info = data.get("upgrade_info")
+    if upgrade_info is not None:
+        result["upgradeInfo"] = upgrade_info
+    return result
+
+
+def fetch_similar_books(
+    api_key: str,
+    book_id: str,
+    *,
+    context: str = "",
+    count: int = 12,
+    max_idx: int = 0,
+    session_id: str = "",
+) -> dict[str, Any]:
+    """Fetch similar book recommendations via WeRead `/book/similar` (explicit count & maxIdx)."""
+    bid = str(book_id or "").strip()
+    if not bid:
+        raise WeReadError("缺少 bookId 参数，无法获取相似书推荐。")
+    safe_count = max(1, min(30, int(count or 12)))
+    safe_max_idx = max(0, int(max_idx or 0))
+    cleaned_ctx = str(context or "").strip() or f"查找与 bookId={bid} 相似的书籍"
+
+    payload: dict[str, Any] = {
+        "bookId": bid,
+        "context": cleaned_ctx,
+        "count": safe_count,
+        "maxIdx": safe_max_idx,
+    }
+    cleaned_sid = str(session_id or "").strip()
+    if cleaned_sid:
+        payload["sessionId"] = cleaned_sid
+
+    data = call_gateway(api_key, "/book/similar", payload)
+    similar_block = data.get("booksimilar") if isinstance(data.get("booksimilar"), dict) else {}
+    raw_items = similar_block.get("books") if isinstance(similar_block.get("books"), list) else []
+    next_sid = str(similar_block.get("sessionId") or cleaned_sid or "").strip()
+
+    books: list[dict[str, Any]] = []
+    last_idx = safe_max_idx
+    for pos, entry in enumerate(raw_items, start=1):
+        if not isinstance(entry, dict):
+            continue
+        raw_idx = entry.get("idx")
+        try:
+            entry_idx = int(float(raw_idx)) if raw_idx is not None else safe_max_idx + pos
+        except (TypeError, ValueError):
+            entry_idx = safe_max_idx + pos
+        last_idx = max(last_idx, entry_idx)
+
+        book_wrap = entry.get("book") if isinstance(entry.get("book"), dict) else entry
+        info = book_wrap.get("bookInfo") if isinstance(book_wrap.get("bookInfo"), dict) else book_wrap
+        if not isinstance(info, dict):
+            continue
+        norm = _normalize_recommend_book(info, idx=entry_idx)
+        norm["searchIdx"] = entry_idx
+        if norm["bookId"] or norm["title"]:
+            books.append(norm)
+
+    result: dict[str, Any] = {
+        "mode": "similar",
+        "sourceBookId": bid,
+        "sessionId": next_sid,
+        "books": books,
+        "nextMaxIdx": last_idx if last_idx > safe_max_idx else safe_max_idx + len(books),
+        "hasMore": len(books) > 0,
+    }
+    upgrade_info = data.get("upgrade_info")
+    if upgrade_info is not None:
+        result["upgradeInfo"] = upgrade_info
+    return result
