@@ -295,6 +295,7 @@ def _make_card(
     granularity: str,
     title: str,
     reason: str,
+    scope_summary: str,
     score: float,
     score_breakdown: dict[str, float],
     books: list[dict[str, Any]],
@@ -317,6 +318,7 @@ def _make_card(
         "tone": str(rule.get("tone") or "neutral"),
         "title": title,
         "reason": reason,
+        "scopeSummary": scope_summary,
         "score": round(float(score), 2),
         "books": [_compact_book(b) for b in books],
         "bookIds": book_ids,
@@ -384,6 +386,7 @@ def _eval_recently_finished(
                 granularity="book",
                 title=f"《{book.get('title') or '未命名书籍'}》",
                 reason=f"{day_label}读完 · {len(notes)} 条笔记",
+                scope_summary=f"全书 · {len(notes)} 条笔记",
                 score=score,
                 score_breakdown=breakdown,
                 books=[book],
@@ -467,6 +470,11 @@ def _eval_fast_progress(
         elif read_sec >= min_read_sec and book.get("readTimeFormatted"):
             reason_parts.append(f"阅读 {book['readTimeFormatted']}")
 
+        scope_summary = (
+            f"近 {window_days} 天 · {len(selected_notes)} 条笔记"
+            if use_recent
+            else f"全书 · {len(notes)} 条笔记"
+        )
         cards.append(
             _make_card(
                 rule=rule,
@@ -474,6 +482,7 @@ def _eval_fast_progress(
                 granularity="book",
                 title=f"《{book.get('title') or '未命名书籍'}》",
                 reason=" · ".join(reason_parts),
+                scope_summary=scope_summary,
                 score=score,
                 score_breakdown=breakdown,
                 books=[book],
@@ -589,6 +598,7 @@ def _eval_concurrent_similar_topic(
                 granularity="topic",
                 title=title,
                 reason=f"{book_titles} · {len(selected_notes)} 条笔记",
+                scope_summary=f"{book_titles} · {len(selected_notes)} 条笔记",
                 score=score,
                 score_breakdown=breakdown,
                 books=group_books,
@@ -690,6 +700,7 @@ def evaluate_review_recommendations(
                     granularity="book",
                     title=f"《{book.get('title') or '未命名书籍'}》",
                     reason=f"近期阅读 · {len(notes)} 条笔记",
+                    scope_summary=f"全书 · {len(notes)} 条笔记",
                     score=10.0,
                     score_breakdown={},
                     books=[book],

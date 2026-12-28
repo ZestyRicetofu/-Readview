@@ -24,7 +24,7 @@ import { goBackOneLevel, goHome, openSettingsModal, setView, switchHomeLevel, sw
 import { handleAppealClick, handleClarifyClick, handleFavoriteClick, handleOptionClick, handleQuizShortcut, handleResolveAppeal, handleToggleSourceQuote, startQuizFromSource, submitQuestionAnswer } from "./views/quiz.js";
 import { enterBookReview, fetchNotebooks, filterBooks, renderBookChapterPicker, renderBookNotes, selectBook } from "./views/review_book.js";
 import { applyDateRangeSelection, enterDateReview, fetchDateNotes, fetchReadingCalendar, getVisibleDateDays, renderDateBooks, renderDateNotes, renderReadingCalendar } from "./views/review_date.js";
-import { enterSuggestReview, fetchReviewRecommendations, renderSuggestNotes, selectSuggestion } from "./views/review_suggest.js";
+import { ensureHomeSuggestionsLoaded, fetchReviewRecommendations, openSuggestionDetail, quickStartSuggestion, renderSuggestNotes } from "./views/review_suggest.js";
 import {
   applyPreset,
   checkAiConnectivity,
@@ -78,6 +78,7 @@ function wireHooks() {
   hooks.openSettingsModal = openSettingsModal;
   hooks.enterRecommendView = enterRecommendView;
   hooks.enterSearchView = enterSearchView;
+  hooks.onEnterHomeReview = ensureHomeSuggestionsLoaded;
   hooks.handleQuizShortcut = handleQuizShortcut;
   hooks.onSettingsOpened = (tabKey) => {
     if (tabKey === "advanced" || tabKey === "api") {
@@ -200,7 +201,34 @@ function bindEvents() {
 
   $("enterDateReviewBtn").addEventListener("click", enterDateReview);
   $("enterBookReviewBtn").addEventListener("click", enterBookReview);
-  $("enterSuggestReviewBtn").addEventListener("click", enterSuggestReview);
+  $("refreshHomeSuggestBtn")?.addEventListener("click", () => fetchReviewRecommendations(false));
+  $("homeSuggestList")?.addEventListener("click", (e) => {
+    const cfgBtn = e.target.closest(".home-suggest-config-btn");
+    if (cfgBtn) {
+      state.pendingModeAfterApi = "suggest";
+      openSettingsModal("api");
+      return;
+    }
+    const startBtn = e.target.closest(".home-suggest-start-btn");
+    if (startBtn) {
+      e.stopPropagation();
+      quickStartSuggestion(startBtn.dataset.suggestId, startQuizFromSource);
+      return;
+    }
+    const card = e.target.closest(".home-suggest-card[data-suggest-id]");
+    if (card) {
+      openSuggestionDetail(card.dataset.suggestId);
+    }
+  });
+  $("homeSuggestList")?.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (e.target.closest(".home-suggest-start-btn") || e.target.closest(".home-suggest-config-btn")) return;
+    const card = e.target.closest(".home-suggest-card[data-suggest-id]");
+    if (card) {
+      e.preventDefault();
+      openSuggestionDetail(card.dataset.suggestId);
+    }
+  });
   $("enterRecommendBtn").addEventListener("click", enterRecommendView);
   $("enterSearchBtn").addEventListener("click", enterSearchView);
   $("storeSearchForm")?.addEventListener("submit", (e) => {
@@ -562,13 +590,8 @@ function bindEvents() {
     btn.addEventListener("click", () => openSchemeNameModal(btn.dataset.mode, true));
   });
 
-  // Suggested review controls
+  // Suggested review workspace controls
   $("refreshSuggestBtn").addEventListener("click", () => fetchReviewRecommendations(false));
-  $("suggestCardsGrid").addEventListener("click", (e) => {
-    const card = e.target.closest(".suggest-card[data-suggest-id]");
-    if (!card) return;
-    selectSuggestion(card.dataset.suggestId);
-  });
   $("suggestNotesContainer").addEventListener("change", (e) => {
     if (e.target.classList.contains("suggest-note-checkbox")) {
       const id = e.target.dataset.noteId;

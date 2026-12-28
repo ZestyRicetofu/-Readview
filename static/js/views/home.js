@@ -101,6 +101,9 @@ export function applyHomeLevelDom(targetLevel, animateIn = false) {
     }
   });
   updateTopbarNav();
+  if (targetLevel === "review") {
+    hooks.onEnterHomeReview?.();
+  }
 }
 
 export function switchHomeLevel(targetLevel, animate = true, options = {}) {

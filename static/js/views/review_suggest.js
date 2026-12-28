@@ -1,10 +1,10 @@
-/** Recommended review view: rule-based review scopes derived from synced reading history. */
+/** Promoted recommendation hub inside Home -> 温习 and single-scope workspace view. */
 
 import { apiPost, getAuthPayload, hasWeReadAuthConfigured } from "../api.js";
 import { evaluatePoolSufficiency, refreshPoolStats } from "../builder.js";
 import { hooks, state } from "../state.js";
 import { $, clearAlert, escapeHtml, renderSkeleton, sanitizeUrl, showAlert } from "../utils.js";
-import { openSettingsModal, setView } from "./home.js";
+import { setView } from "./home.js";
 
 export function getActiveSuggestion() {
   const list = state.suggestData?.recommendations || [];
@@ -12,34 +12,45 @@ export function getActiveSuggestion() {
   return list.find((item) => item.id === state.suggestSelectedId) || list[0] || null;
 }
 
-export async function enterSuggestReview() {
+function renderHomeSuggestAuthPrompt() {
+  const listEl = $("homeSuggestList");
+  if (!listEl) return;
+  listEl.innerHTML = `
+    <div class="card home-suggest-placeholder">
+      <p class="muted small-text">连接微信读书后，这里会直接展示推荐复习的书目与范围。</p>
+      <button type="button" class="btn-primary btn-small home-suggest-config-btn">去配置 API</button>
+    </div>
+  `;
+}
+
+export async function ensureHomeSuggestionsLoaded() {
   if (!hasWeReadAuthConfigured() && !state.readingSyncStatus.hasData) {
-    state.pendingModeAfterApi = "suggest";
-    openSettingsModal("api");
-    showAlert("请先配置微信读书 API Key。", "info", "apiModalAlert");
+    renderHomeSuggestAuthPrompt();
     return;
   }
-  setView("suggest");
-  if (!state.suggestData) {
-    await fetchReviewRecommendations(false);
-  } else {
-    renderSuggestCards();
-    renderSuggestNotes();
-    await refreshPoolStats("suggest");
+  if (state.suggestData) {
+    renderHomeSuggestList();
+    return;
   }
+  await fetchReviewRecommendations(false);
 }
 
 export async function fetchReviewRecommendations(forceRefresh = false) {
-  clearAlert();
-  const refreshBtn = $("refreshSuggestBtn");
-  if (refreshBtn) {
-    refreshBtn.disabled = true;
-    refreshBtn.textContent = "刷新中…";
+  if (!hasWeReadAuthConfigured() && !state.readingSyncStatus.hasData) {
+    renderHomeSuggestAuthPrompt();
+    return;
   }
-  $("suggestSummary").textContent = "正在整理推荐范围…";
-  $("suggestCardsGrid").innerHTML = renderSkeleton("note-card", 4);
-  if (!state.suggestData) {
-    $("suggestNotesContainer").innerHTML = "";
+  clearAlert();
+  const homeRefreshBtn = $("refreshHomeSuggestBtn");
+  const viewRefreshBtn = $("refreshSuggestBtn");
+  [homeRefreshBtn, viewRefreshBtn].filter(Boolean).forEach((btn) => {
+    btn.disabled = true;
+    btn.textContent = "刷新中…";
+  });
+
+  const homeListEl = $("homeSuggestList");
+  if (homeListEl && !state.suggestData) {
+    homeListEl.innerHTML = renderSkeleton("book-row", 2);
   }
 
   try {
@@ -58,23 +69,33 @@ export async function fetchReviewRecommendations(forceRefresh = false) {
       state.suggestNoteById.clear();
       state.suggestSelectedIds.clear();
     }
-    renderSuggestCards();
-    renderSuggestNotes();
+    renderHomeSuggestList();
+    if (state.view === "suggest") {
+      syncSuggestWorkspaceHeader();
+      renderSuggestNotes();
+      await refreshPoolStats("suggest");
+    }
     hooks.loadReadingSyncStatus();
-    await refreshPoolStats("suggest");
     if (data.upgradeInfo?.message) {
       showAlert(data.upgradeInfo.message, "warning");
     }
   } catch (err) {
-    $("suggestCardsGrid").innerHTML = "";
-    $("suggestNotesContainer").innerHTML = "";
-    $("suggestSummary").textContent = "推荐加载失败，请稍后重试。";
+    if (homeListEl) {
+      homeListEl.innerHTML = `
+        <div class="card home-suggest-placeholder">
+          <p class="muted small-text">推荐加载失败，请稍后重试。</p>
+        </div>
+      `;
+    }
+    if (state.view === "suggest" && $("suggestSummary")) {
+      $("suggestSummary").textContent = "加载失败，请稍后重试。";
+    }
     showAlert(err.message, "error");
   } finally {
-    if (refreshBtn) {
-      refreshBtn.disabled = false;
-      refreshBtn.textContent = "刷新";
-    }
+    [homeRefreshBtn, viewRefreshBtn].filter(Boolean).forEach((btn) => {
+      btn.disabled = false;
+      btn.textContent = "刷新";
+    });
   }
 }
 
@@ -92,18 +113,67 @@ function applySelectedSuggestion(recId) {
   notes.slice(0, defaultCap).forEach((n) => state.suggestSelectedIds.add(n.id));
 }
 
-export async function selectSuggestion(recId) {
-  if (!recId) return;
-  applySelectedSuggestion(recId);
-  renderSuggestCards();
+function badgeClassForTone(tone) {
+  if (tone === "green") return "badge-green";
+  if (tone === "amber") return "badge-amber";
+  return "badge-neutral";
+}
+
+function syncSuggestWorkspaceHeader() {
+  const active = getActiveSuggestion();
+  const titleEl = $("suggestActiveTitle");
+  const badgeEl = $("suggestActiveBadge");
+  const summaryEl = $("suggestSummary");
+  if (!titleEl || !badgeEl || !summaryEl) return;
+
+  if (!active) {
+    titleEl.textContent = "推荐复习";
+    badgeEl.classList.add("hidden");
+    summaryEl.textContent = "暂无推荐范围";
+    return;
+  }
+
+  titleEl.textContent = active.title || "推荐复习";
+  if (active.badge) {
+    badgeEl.className = `badge ${badgeClassForTone(active.tone)}`;
+    badgeEl.textContent = active.badge;
+    badgeEl.classList.remove("hidden");
+  } else {
+    badgeEl.classList.add("hidden");
+  }
+  summaryEl.textContent = active.scopeSummary || active.reason || "";
+}
+
+export async function openSuggestionDetail(recId) {
+  if (recId) {
+    applySelectedSuggestion(recId);
+  }
+  setView("suggest");
+  syncSuggestWorkspaceHeader();
   renderSuggestNotes();
   await refreshPoolStats("suggest");
+}
+
+export async function quickStartSuggestion(recId, startQuizFn) {
+  if (!recId) return;
+  applySelectedSuggestion(recId);
+
+  const builder = state.builders.suggest;
+  const usesHistoryPool = Array.from(builder.sources || []).some((s) => s !== "new");
+  if (usesHistoryPool) {
+    await refreshPoolStats("suggest");
+  }
+  if (evaluatePoolSufficiency("suggest") && typeof startQuizFn === "function") {
+    await startQuizFn("suggest");
+    return;
+  }
+  await openSuggestionDetail(recId);
 }
 
 function renderCoverStack(books) {
   const list = Array.isArray(books) ? books.slice(0, 3) : [];
   if (!list.length) {
-    return `<div class="suggest-cover-placeholder">书</div>`;
+    return `<div class="suggest-cover suggest-cover-placeholder">书</div>`;
   }
   const items = list
     .map((book, idx) => {
@@ -118,61 +188,59 @@ function renderCoverStack(books) {
   return `<div class="suggest-cover-stack ${list.length > 1 ? "is-multi" : ""}">${items}</div>`;
 }
 
-export function renderSuggestCards() {
-  const recs = state.suggestData?.recommendations || [];
-  const summaryEl = $("suggestSummary");
-  const gridEl = $("suggestCardsGrid");
-  if (!summaryEl || !gridEl) return;
+export function renderHomeSuggestList() {
+  const listEl = $("homeSuggestList");
+  if (!listEl) return;
 
+  if (!hasWeReadAuthConfigured() && !state.readingSyncStatus.hasData) {
+    renderHomeSuggestAuthPrompt();
+    return;
+  }
+
+  const recs = state.suggestData?.recommendations || [];
   if (!recs.length) {
-    summaryEl.textContent = "暂无可推荐的复习范围";
-    gridEl.innerHTML = `
-      <div class="card empty-panel suggest-empty">
-        <div class="empty-icon" aria-hidden="true">🔖</div>
-        <h3>暂无推荐范围</h3>
-        <p class="muted">同步更多读书笔记后，这里会生成适合温习的书目与范围。</p>
+    listEl.innerHTML = `
+      <div class="card home-suggest-placeholder">
+        <p class="muted small-text">暂无推荐范围，同步更多笔记后会自动生成。</p>
       </div>
     `;
     return;
   }
 
-  summaryEl.textContent = `为你整理了 ${recs.length} 个复习范围`;
-  gridEl.innerHTML = recs
+  listEl.innerHTML = recs
     .map((rec) => {
-      const selected = rec.id === state.suggestSelectedId;
-      const badgeTone =
-        rec.tone === "green"
-          ? "badge-green"
-          : rec.tone === "amber"
-          ? "badge-amber"
-          : "badge-neutral";
-      const bookCount = (rec.books || []).length;
-      const countText = bookCount > 1 ? `${bookCount} 本 · ${rec.totalNoteCount} 条` : `${rec.totalNoteCount} 条笔记`;
+      const badgeTone = badgeClassForTone(rec.tone);
+      const scopeLine = rec.scopeSummary || rec.reason || `${rec.totalNoteCount || 0} 条笔记`;
       return `
-        <button
-          type="button"
-          class="card suggest-card ${selected ? "is-selected" : ""}"
+        <div
+          class="home-suggest-card"
+          role="button"
+          tabindex="0"
           data-suggest-id="${escapeHtml(rec.id)}"
-          aria-pressed="${selected ? "true" : "false"}"
         >
-          <div class="suggest-card-top">
-            <span class="badge ${badgeTone}">${escapeHtml(rec.badge || "推荐")}</span>
-            <span class="suggest-card-count">${escapeHtml(countText)}</span>
-          </div>
-          <div class="suggest-card-main">
+          <div class="home-suggest-main">
             ${renderCoverStack(rec.books)}
-            <div class="suggest-card-info">
-              <div class="suggest-card-title" data-tooltip-full="${escapeHtml(rec.title)}" data-tooltip-only-truncated="true">${escapeHtml(rec.title)}</div>
-              <div class="suggest-card-reason">${escapeHtml(rec.reason || "")}</div>
+            <div class="home-suggest-info">
+              <div class="home-suggest-title-row">
+                <span class="home-suggest-title" data-tooltip-full="${escapeHtml(rec.title)}" data-tooltip-only-truncated="true">${escapeHtml(rec.title)}</span>
+                ${rec.badge ? `<span class="badge ${badgeTone}">${escapeHtml(rec.badge)}</span>` : ""}
+              </div>
+              <div class="home-suggest-scope" data-tooltip-full="${escapeHtml(scopeLine)}" data-tooltip-only-truncated="true">${escapeHtml(scopeLine)}</div>
             </div>
           </div>
-        </button>
+          <button
+            type="button"
+            class="btn-primary btn-small home-suggest-start-btn"
+            data-suggest-id="${escapeHtml(rec.id)}"
+          >开始答题</button>
+        </div>
       `;
     })
     .join("");
 }
 
 export function renderSuggestNotes() {
+  syncSuggestWorkspaceHeader();
   const active = getActiveSuggestion();
   const toolbarEl = $("suggestToolbarWrap");
   const quizBarEl = $("suggestQuizBar");
@@ -196,7 +264,7 @@ export function renderSuggestNotes() {
     containerEl.innerHTML = `
       <div class="card empty-panel">
         <h3>该范围暂无可导出的笔记</h3>
-        <p class="muted">可以尝试切换其他推荐范围，或前往「按书目温习」。</p>
+        <p class="muted">可以返回选择其他推荐范围，或前往「按书目温习」。</p>
       </div>
     `;
     updateSuggestSelectionSummary();
@@ -241,7 +309,7 @@ export function renderSuggestNotes() {
 
   const headerTitle = isMultiBook
     ? `${active.title}（${notes.length} 条）`
-    : `${active.title} · 精选笔记（${notes.length} 条）`;
+    : `${active.title} · 笔记（${notes.length} 条）`;
   const sideLabel = isMultiBook
     ? `${(active.books || []).length} 本书`
     : active.books?.[0]?.category || "";

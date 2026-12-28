@@ -277,6 +277,7 @@ export const hooks = {
   openSettingsModal: (_tab) => {},
   enterRecommendView: async () => {},
   enterSearchView: async () => {},
+  onEnterHomeReview: () => {},
   handleQuizShortcut: (_event) => false,
   refreshSelectedCounts: {
     date: () => state.dateSelectedIds.size > 0,

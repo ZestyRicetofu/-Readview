@@ -23,10 +23,10 @@ import {
   state,
 } from "../state.js";
 import { $, closeModal, escapeHtml, formatSyncTimeLocal, openModal, showAlert } from "../utils.js";
-import { openSettingsModal, switchSettingsTab } from "./home.js";
+import { openSettingsModal, switchHomeLevel, switchSettingsTab } from "./home.js";
 import { enterBookReview, fetchNotebooks, selectBook } from "./review_book.js";
 import { enterDateReview, fetchDateNotes, fetchReadingCalendar } from "./review_date.js";
-import { enterSuggestReview, fetchReviewRecommendations } from "./review_suggest.js";
+import { ensureHomeSuggestionsLoaded, fetchReviewRecommendations } from "./review_suggest.js";
 import { enterStatsView, fetchStatsOverview } from "./stats.js";
 
 export function updateAiEndpointPreview() {
@@ -339,7 +339,7 @@ export async function refreshActiveViewData() {
   } else if (state.view === "book") {
     await fetchNotebooks(false);
     if (state.selectedBookId) await selectBook(state.selectedBookId);
-  } else if (state.view === "suggest") {
+  } else if (state.view === "suggest" || (state.view === "home" && state.homeLevel === "review")) {
     await fetchReviewRecommendations(false);
   } else if (state.view === "stats") {
     await fetchStatsOverview(state.statsMode);
@@ -399,6 +399,9 @@ export async function clearReadingCache() {
     state.suggestSelectedId = null;
     state.calendarData = null;
     renderReadingSyncStatus();
+    if (state.view === "home" && state.homeLevel === "review") {
+      ensureHomeSuggestionsLoaded();
+    }
     showAlert("已清空本地阅读缓存（题库、错题与答题方案已保留）。", "info");
   } catch (err) {
     showAlert(err.message, "error");
@@ -667,7 +670,8 @@ export async function finalizeSaveApi() {
   } else if (pending === "book" && hasWeReadAuthConfigured()) {
     await enterBookReview();
   } else if (pending === "suggest" && hasWeReadAuthConfigured()) {
-    await enterSuggestReview();
+    switchHomeLevel("review", false);
+    await fetchReviewRecommendations(false);
   } else if (pending === "stats") {
     await enterStatsView();
   } else if (pending === "recommend" && hasWeReadAuthConfigured()) {

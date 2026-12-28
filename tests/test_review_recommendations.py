@@ -211,14 +211,16 @@ class TestReviewRecommendations(unittest.TestCase):
         scores = [r["score"] for r in recs]
         self.assertEqual(scores, sorted(scores, reverse=True))
 
-        # Check expected granularity mix and titles
+        # Check expected granularity mix, titles, and lean scope summaries
         self.assertEqual(recs[0]["title"], "《金枝》")
         self.assertEqual(recs[0]["granularity"], "book")
+        self.assertEqual(recs[0]["scopeSummary"], "全书 · 20 条笔记")
 
         topic_card = next(r for r in recs if r["granularity"] == "topic")
         self.assertEqual(topic_card["title"], "统计学主题（2 本书）")
         self.assertEqual(set(topic_card["bookIds"]), {"b_stat1", "b_stat2"})
         self.assertEqual(topic_card["scope"]["mode"], "suggest")
+        self.assertIn("15 条笔记", topic_card["scopeSummary"])
         self.assertIn("scoreBreakdown", topic_card["metrics"])
 
         # Topic card ranks strictly ahead of older finished book b_civ

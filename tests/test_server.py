@@ -147,13 +147,14 @@ class TestServerIntegration(unittest.TestCase):
             "按日期温习",
             "按书目温习",
             "推荐复习",
-            "enterSuggestReviewBtn",
+            "homeSuggestList",
+            "refreshHomeSuggestBtn",
             "enterRecommendBtn",
             "enterAboutBtn",
             "settings-sidebar",
             "statsView",
             "suggestView",
-            "suggestCardsGrid",
+            "suggestActiveTitle",
             "builder-total-input",
             "apiStatusPill",
             "wereadApiKeyRow",
@@ -206,6 +207,8 @@ class TestServerIntegration(unittest.TestCase):
         ):
             self.assertIn(label, r_index.text)
         self.assertNotIn("homeBackLevel1Btn", r_index.text)
+        self.assertNotIn("enterSuggestReviewBtn", r_index.text)
+        self.assertNotIn("suggestCardsGrid", r_index.text)
         self.assertNotIn("topicView", r_index.text)
         self.assertNotIn("按主题温习", r_index.text)
         self.assertNotIn("openApiModalBtn", r_index.text)

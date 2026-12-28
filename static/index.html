@@ -83,7 +83,7 @@
               <span class="mode-desc">从划线与想法出发，通过主动回忆巩固阅读。</span>
             </div>
             <div class="mode-footer-row">
-              <span class="mode-sub-tags">按日期 · 按书目 · 推荐复习</span>
+              <span class="mode-sub-tags">推荐复习 · 按日期 · 按书目</span>
               <span class="mode-arrow" aria-hidden="true">→</span>
             </div>
           </button>
@@ -113,37 +113,37 @@
           </button>
         </div>
 
-        <!-- 二级入口 A：温习 -->
-        <div id="homeLevel2Review" class="home-stage home-sub-grid hidden">
-          <button type="button" id="enterDateReviewBtn" class="mode-card mode-card-date">
-            <span class="mode-snow-cap mode-snow-cap--a" aria-hidden="true"></span>
-            <div class="mode-icon" aria-hidden="true">📅</div>
-            <div class="mode-content">
-              <span class="mode-title">按日期温习</span>
-              <span class="mode-desc">按时间回顾近期阅读与笔记</span>
+        <!-- 二级入口 A：温习（推荐复习前置 + 按日期/按书目） -->
+        <div id="homeLevel2Review" class="home-stage home-review-hub hidden">
+          <section class="home-suggest-section" aria-label="推荐复习">
+            <div class="home-suggest-head">
+              <h3>推荐复习</h3>
+              <button type="button" id="refreshHomeSuggestBtn" class="btn-ghost btn-small">刷新</button>
             </div>
-            <span class="mode-arrow" aria-hidden="true">→</span>
-          </button>
+            <div id="homeSuggestList" class="home-suggest-list"></div>
+          </section>
 
-          <button type="button" id="enterBookReviewBtn" class="mode-card mode-card-book">
-            <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
-            <div class="mode-icon" aria-hidden="true">📚</div>
-            <div class="mode-content">
-              <span class="mode-title">按书目温习</span>
-              <span class="mode-desc">从书架选书，按章节温习笔记</span>
-            </div>
-            <span class="mode-arrow" aria-hidden="true">→</span>
-          </button>
+          <div class="home-review-alt-grid">
+            <button type="button" id="enterDateReviewBtn" class="mode-card mode-card-date mode-card-alt">
+              <span class="mode-snow-cap mode-snow-cap--a" aria-hidden="true"></span>
+              <div class="mode-icon" aria-hidden="true">📅</div>
+              <div class="mode-content">
+                <span class="mode-title">按日期温习</span>
+                <span class="mode-desc">按时间回顾近期阅读与笔记</span>
+              </div>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </button>
 
-          <button type="button" id="enterSuggestReviewBtn" class="mode-card mode-card-suggest">
-            <span class="mode-snow-cap mode-snow-cap--c" aria-hidden="true"></span>
-            <div class="mode-icon" aria-hidden="true">🔖</div>
-            <div class="mode-content">
-              <span class="mode-title">推荐复习</span>
-              <span class="mode-desc">根据近期阅读记录推荐复习范围</span>
-            </div>
-            <span class="mode-arrow" aria-hidden="true">→</span>
-          </button>
+            <button type="button" id="enterBookReviewBtn" class="mode-card mode-card-book mode-card-alt">
+              <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
+              <div class="mode-icon" aria-hidden="true">📚</div>
+              <div class="mode-content">
+                <span class="mode-title">按书目温习</span>
+                <span class="mode-desc">从书架选书，按章节温习笔记</span>
+              </div>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
 
         <!-- 二级入口 B：更多 -->
@@ -587,17 +587,18 @@
       </div>
     </section>
 
-    <!-- 子视图 2.5：推荐复习 -->
+    <!-- 子视图 2.5：推荐复习（单范围工作区） -->
     <section id="suggestView" class="view-section hidden">
       <div class="card suggest-header-card">
-        <div>
-          <h2>推荐复习</h2>
-          <p class="muted small-text" id="suggestSummary">正在整理推荐范围…</p>
+        <div class="suggest-header-title-wrap">
+          <div class="suggest-header-badge-row">
+            <span id="suggestActiveBadge" class="badge badge-neutral hidden"></span>
+            <h2 id="suggestActiveTitle">推荐复习</h2>
+          </div>
+          <p class="muted small-text" id="suggestSummary"></p>
         </div>
         <button type="button" id="refreshSuggestBtn" class="btn-ghost btn-small">刷新</button>
       </div>
-
-      <div id="suggestCardsGrid" class="suggest-cards-grid"></div>
 
       <div id="suggestQuizBar" class="card quiz-builder-card is-collapsed hidden" data-builder-mode="suggest">
         <div class="builder-compact-bar">
