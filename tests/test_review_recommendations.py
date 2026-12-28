@@ -1,4 +1,4 @@
-"""Tests for externalized JSON rules and the review recommendation engine."""
+"""Tests for externalized 3-rule JSON config and unified priority scoring."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import unittest
 import tests.helpers  # noqa: F401
 from domain.review_recommendations import (
     DEFAULT_RULES_PATH,
+    compute_unified_priority_score,
     evaluate_review_recommendations,
     load_review_recommendation_rules,
 )
@@ -42,17 +43,16 @@ class TestReviewRecommendations(unittest.TestCase):
     def _d(self, days_ago: int) -> str:
         return (self.ref - timedelta(days=days_ago)).isoformat()
 
-    def test_load_default_and_override_rules(self) -> None:
+    def test_load_default_three_rules_and_override_scoring(self) -> None:
         self.assertTrue(DEFAULT_RULES_PATH.is_file())
         cfg, src = load_review_recommendation_rules()
         self.assertEqual(src, str(DEFAULT_RULES_PATH))
-        self.assertEqual(cfg["version"], "1.0")
+        self.assertEqual(cfg["version"], "1.1")
         rule_ids = [r["id"] for r in cfg["rules"]]
-        self.assertIn("recently_finished", rule_ids)
-        self.assertIn("fast_progress", rule_ids)
-        self.assertIn("concurrent_similar_topic", rule_ids)
-        self.assertIn("wrong_questions_focus", rule_ids)
-        self.assertIn("stale_notes_revisit", rule_ids)
+        self.assertEqual(rule_ids, ["recently_finished", "fast_progress", "concurrent_similar_topic"])
+        self.assertNotIn("wrong_questions_focus", rule_ids)
+        self.assertNotIn("stale_notes_revisit", rule_ids)
+        self.assertIn("scoring", cfg)
 
         with tempfile.TemporaryDirectory() as tmp:
             override_file = Path(tmp) / "custom_rules.json"
@@ -60,6 +60,7 @@ class TestReviewRecommendations(unittest.TestCase):
                 json.dumps(
                     {
                         "global": {"maxRecommendations": 2},
+                        "scoring": {"weights": {"recency": 0.5}},
                         "rules": [
                             {
                                 "id": "recently_finished",
@@ -74,82 +75,132 @@ class TestReviewRecommendations(unittest.TestCase):
             merged, merged_src = load_review_recommendation_rules(override_file)
             self.assertEqual(merged_src, str(override_file))
             self.assertEqual(merged["global"]["maxRecommendations"], 2)
+            self.assertEqual(merged["scoring"]["weights"]["recency"], 0.5)
+            # Other weights preserved
+            self.assertEqual(merged["scoring"]["weights"]["intensity"], 0.25)
             rf = next(r for r in merged["rules"] if r["id"] == "recently_finished")
             self.assertEqual(rf["criteria"]["minNotes"], 20)
-            # Unspecified criteria remain from base
             self.assertEqual(rf["criteria"]["recentDays"], 30)
 
-    def test_all_five_rules_and_dedupe(self) -> None:
+    def test_unified_scoring_function_behavior(self) -> None:
+        cfg, _ = load_review_recommendation_rules()
+        scoring_cfg = cfg["scoring"]
+
+        high_score, high_bd = compute_unified_priority_score(
+            {
+                "granularity": "book",
+                "daysAgo": 0,
+                "recentNotes": 12,
+                "readTimeMinutes": 180,
+                "coverageCount": 4,
+                "isFinished": True,
+                "readingProgress": 100,
+                "totalNotes": 20,
+                "daysSinceLastReview": None,
+            },
+            "recently_finished",
+            scoring_cfg,
+        )
+        self.assertEqual(high_score, 100.0)
+        self.assertEqual(high_bd["recency"], 1.0)
+        self.assertEqual(high_bd["completionOrSynergy"], 1.0)
+
+        older_score, _ = compute_unified_priority_score(
+            {
+                "granularity": "book",
+                "daysAgo": 15,
+                "recentNotes": 4,
+                "readTimeMinutes": 60,
+                "coverageCount": 2,
+                "isFinished": False,
+                "readingProgress": 50,
+                "totalNotes": 8,
+                "daysSinceLastReview": None,
+            },
+            "fast_progress",
+            scoring_cfg,
+        )
+        self.assertLess(older_score, high_score)
+
+        cooled_score, _ = compute_unified_priority_score(
+            {
+                "granularity": "book",
+                "daysAgo": 0,
+                "recentNotes": 12,
+                "readTimeMinutes": 180,
+                "coverageCount": 4,
+                "isFinished": True,
+                "readingProgress": 100,
+                "totalNotes": 20,
+                "daysSinceLastReview": 1,
+            },
+            "recently_finished",
+            scoring_cfg,
+        )
+        self.assertLess(cooled_score, high_score)
+
+    def test_unified_ranking_across_book_and_topic_granularities(self) -> None:
         cfg, _ = load_review_recommendation_rules()
         books = [
-            # 1. Recently finished (3 days ago, 6 notes)
+            # Strongest: recently finished today, heavy notes & reading time
             {
-                "bookId": "b_fin",
-                "title": "刚刚读完",
-                "author": "作者A",
-                "primaryCategory": "心理",
+                "bookId": "b_golden",
+                "title": "金枝",
+                "author": "弗雷泽",
+                "primaryCategory": "人类学",
                 "finishReading": True,
                 "readingProgress": 100,
-                "readUpdateDate": self._d(3),
-                "notes": _make_notes("b_fin", 6, [self._d(3), self._d(5)]),
+                "readUpdateDate": self._d(0),
+                "readTimeSeconds": 10800,
+                "readTimeFormatted": "3小时0分钟",
+                "notes": _make_notes("b_golden", 20, [self._d(0), self._d(1)], ["一", "二", "三", "四"]),
                 "questionCount": 0,
                 "wrongCount": 0,
                 "lastReviewedDate": "",
             },
-            # 2. Fast progress (in progress, 6 recent notes across 3 chapters)
+            # Two concurrent "统计学" books (topic granularity)
             {
-                "bookId": "b_fast",
-                "title": "推进很快",
-                "author": "作者B",
-                "primaryCategory": "经济",
+                "bookId": "b_stat1",
+                "title": "女士品茶",
+                "author": "萨尔斯伯格",
+                "primaryCategory": "统计学",
                 "finishReading": False,
-                "readingProgress": 52,
+                "readingProgress": 55,
                 "readUpdateDate": self._d(1),
                 "readTimeSeconds": 5400,
                 "readTimeFormatted": "1小时30分钟",
-                "notes": _make_notes("b_fast", 6, [self._d(1), self._d(2)], ["第一章", "第二章", "第三章"]),
+                "notes": _make_notes("b_stat1", 8, [self._d(1), self._d(2)], ["第一章", "第二章"]),
                 "questionCount": 0,
                 "wrongCount": 0,
                 "lastReviewedDate": "",
             },
-            # 3. Concurrent similar topic (paired with b_fast in "经济")
             {
-                "bookId": "b_econ2",
-                "title": "共读经济",
-                "author": "作者C",
-                "primaryCategory": "经济",
+                "bookId": "b_stat2",
+                "title": "统计学的世界",
+                "author": "戴维·摩尔",
+                "primaryCategory": "统计学",
                 "finishReading": False,
-                "readingProgress": 30,
-                "readUpdateDate": self._d(4),
-                "notes": _make_notes("b_econ2", 4, [self._d(4), self._d(6)]),
+                "readingProgress": 40,
+                "readUpdateDate": self._d(2),
+                "readTimeSeconds": 4800,
+                "readTimeFormatted": "1小时20分钟",
+                "notes": _make_notes("b_stat2", 7, [self._d(2), self._d(3)], ["第一章", "第二章"]),
                 "questionCount": 0,
                 "wrongCount": 0,
                 "lastReviewedDate": "",
             },
-            # 4. Wrong questions focus
+            # Moderate: finished 12 days ago with fewer notes
             {
-                "bookId": "b_wrong",
-                "title": "错题较多",
-                "author": "作者D",
+                "bookId": "b_civ",
+                "title": "文明的故事",
+                "author": "威尔·杜兰特",
                 "primaryCategory": "历史",
-                "finishReading": False,
-                "readingProgress": 60,
-                "readUpdateDate": self._d(10),
-                "notes": _make_notes("b_wrong", 4, [self._d(10)]),
-                "questionCount": 6,
-                "wrongCount": 3,
-                "lastReviewedDate": self._d(10),
-            },
-            # 5. Stale notes revisit (40 days idle, 8 notes, never reviewed)
-            {
-                "bookId": "b_stale",
-                "title": "久未回顾",
-                "author": "作者E",
-                "primaryCategory": "哲学",
-                "finishReading": False,
-                "readingProgress": 70,
-                "readUpdateDate": self._d(40),
-                "notes": _make_notes("b_stale", 8, [self._d(40), self._d(42)]),
+                "finishReading": True,
+                "readingProgress": 100,
+                "readUpdateDate": self._d(12),
+                "readTimeSeconds": 3600,
+                "readTimeFormatted": "1小时0分钟",
+                "notes": _make_notes("b_civ", 5, [self._d(12), self._d(13)], ["序章", "第一章"]),
                 "questionCount": 0,
                 "wrongCount": 0,
                 "lastReviewedDate": "",
@@ -157,21 +208,27 @@ class TestReviewRecommendations(unittest.TestCase):
         ]
 
         recs = evaluate_review_recommendations(books, cfg, reference_date=self.ref)
-        rule_ids = {r["ruleId"] for r in recs}
-        self.assertIn("recently_finished", rule_ids)
-        self.assertIn("fast_progress", rule_ids)
-        self.assertIn("concurrent_similar_topic", rule_ids)
-        self.assertIn("wrong_questions_focus", rule_ids)
-        self.assertIn("stale_notes_revisit", rule_ids)
+        scores = [r["score"] for r in recs]
+        self.assertEqual(scores, sorted(scores, reverse=True))
 
-        # Single-book dedupe ensures each book appears at most once as a single-book card
-        single_bids = [r["bookIds"][0] for r in recs if len(r["bookIds"]) == 1]
+        # Check expected granularity mix and titles
+        self.assertEqual(recs[0]["title"], "《金枝》")
+        self.assertEqual(recs[0]["granularity"], "book")
+
+        topic_card = next(r for r in recs if r["granularity"] == "topic")
+        self.assertEqual(topic_card["title"], "统计学主题（2 本书）")
+        self.assertEqual(set(topic_card["bookIds"]), {"b_stat1", "b_stat2"})
+        self.assertEqual(topic_card["scope"]["mode"], "suggest")
+        self.assertIn("scoreBreakdown", topic_card["metrics"])
+
+        # Topic card ranks strictly ahead of older finished book b_civ
+        topic_idx = recs.index(topic_card)
+        civ_idx = next(i for i, r in enumerate(recs) if r["bookIds"] == ["b_civ"])
+        self.assertLess(topic_idx, civ_idx)
+
+        # Single-book dedupe holds across book-granularity rules
+        single_bids = [r["bookIds"][0] for r in recs if r["granularity"] == "book"]
         self.assertEqual(len(single_bids), len(set(single_bids)))
-
-        # Multi-book card includes both "经济" books even though b_fast has its own card
-        conc = next(r for r in recs if r["ruleId"] == "concurrent_similar_topic")
-        self.assertEqual(set(conc["bookIds"]), {"b_fast", "b_econ2"})
-        self.assertEqual(conc["scope"]["mode"], "suggest")
 
     def test_reviewed_cooldown_penalizes_score(self) -> None:
         cfg, _ = load_review_recommendation_rules()
@@ -193,7 +250,6 @@ class TestReviewRecommendations(unittest.TestCase):
 
     def test_fallback_when_no_rule_matches(self) -> None:
         cfg, _ = load_review_recommendation_rules()
-        # Disable every rule so fallback must trigger
         cfg["rules"] = [{**r, "enabled": False} for r in cfg["rules"]]
         books = [
             {
@@ -210,6 +266,7 @@ class TestReviewRecommendations(unittest.TestCase):
         recs = evaluate_review_recommendations(books, cfg, reference_date=self.ref)
         self.assertEqual(len(recs), 1)
         self.assertEqual(recs[0]["ruleId"], "fallback_recent")
+        self.assertEqual(recs[0]["granularity"], "book")
         self.assertEqual(recs[0]["badge"], cfg["global"]["fallbackBadge"])
 
 
