@@ -1,4 +1,4 @@
-"""Shared test isolation helpers for WeReview unit and integration suites."""
+"""Shared test isolation helpers for ReadView unit and integration suites."""
 
 from __future__ import annotations
 
@@ -22,14 +22,14 @@ def mock_response(json_data: dict, status_code: int = 200) -> MagicMock:
 
 
 class TempDataDirTestCase(unittest.TestCase):
-    """TestCase base isolating `WEREVIEW_DATA_DIR` and using memory Keychain backend."""
+    """TestCase base isolating `READVIEW_DATA_DIR` and using memory Keychain backend."""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
-        self._old_data_dir = os.environ.get("WEREVIEW_DATA_DIR")
-        self._old_kc_backend = os.environ.get("WEREVIEW_KEYCHAIN_BACKEND")
-        os.environ["WEREVIEW_DATA_DIR"] = self._tmp.name
-        os.environ["WEREVIEW_KEYCHAIN_BACKEND"] = "memory"
+        self._old_data_dir = os.environ.get("READVIEW_DATA_DIR")
+        self._old_kc_backend = os.environ.get("READVIEW_KEYCHAIN_BACKEND")
+        os.environ["READVIEW_DATA_DIR"] = self._tmp.name
+        os.environ["READVIEW_KEYCHAIN_BACKEND"] = "memory"
         keychain_service.clear_memory_store()
 
     def tearDown(self) -> None:
@@ -37,11 +37,11 @@ class TempDataDirTestCase(unittest.TestCase):
         keychain_service.clear_memory_store()
         app_logging.close_logging()
         if self._old_data_dir is None:
-            os.environ.pop("WEREVIEW_DATA_DIR", None)
+            os.environ.pop("READVIEW_DATA_DIR", None)
         else:
-            os.environ["WEREVIEW_DATA_DIR"] = self._old_data_dir
+            os.environ["READVIEW_DATA_DIR"] = self._old_data_dir
         if self._old_kc_backend is None:
-            os.environ.pop("WEREVIEW_KEYCHAIN_BACKEND", None)
+            os.environ.pop("READVIEW_KEYCHAIN_BACKEND", None)
         else:
-            os.environ["WEREVIEW_KEYCHAIN_BACKEND"] = self._old_kc_backend
+            os.environ["READVIEW_KEYCHAIN_BACKEND"] = self._old_kc_backend
         self._tmp.cleanup()

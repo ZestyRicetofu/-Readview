@@ -16,7 +16,7 @@ from domain.errors import ValidationError
 
 logger = get_logger("services.keychain")
 
-KEYCHAIN_SERVICE = "com.wereview.desktop"
+KEYCHAIN_SERVICE = "com.readview.desktop"
 VALID_SECRET_NAMES = ("weread_api_key", "ai_api_key")
 SECURITY_BIN = "/usr/bin/security"
 
@@ -118,12 +118,12 @@ class MacOSKeychainBackend:
 
 
 def _resolve_dpapi_store_path() -> Path:
-    custom_dir = (os.environ.get("WEREVIEW_DATA_DIR") or "").strip()
+    custom_dir = (os.environ.get("READVIEW_DATA_DIR") or "").strip()
     if custom_dir:
         base = Path(custom_dir).expanduser().resolve()
     else:
         local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
-        base = Path(local_app) / "WeReview" if local_app else (Path.home() / "AppData" / "Local" / "WeReview")
+        base = Path(local_app) / "ReadView" if local_app else (Path.home() / "AppData" / "Local" / "ReadView")
     return base / "secrets.dpapi"
 
 
@@ -141,7 +141,7 @@ def _dpapi_protect(raw: bytes) -> bytes:
     in_blob = DATA_BLOB(len(raw), ctypes.cast(in_buf, ctypes.POINTER(ctypes.c_char)))
     out_blob = DATA_BLOB()
     # CRYPTPROTECT_UI_FORBIDDEN = 0x01
-    if not crypt32.CryptProtectData(ctypes.byref(in_blob), "WeReview", None, None, None, 0x01, ctypes.byref(out_blob)):
+    if not crypt32.CryptProtectData(ctypes.byref(in_blob), "ReadView", None, None, None, 0x01, ctypes.byref(out_blob)):
         raise RuntimeError(f"Windows DPAPI 加密失败（错误码 {ctypes.GetLastError()}）")
     try:
         return ctypes.string_at(out_blob.pbData, out_blob.cbData)
@@ -237,8 +237,8 @@ _WINDOWS_SINGLETON = WindowsDPAPISecretBackend()
 
 
 def get_backend():
-    """Select active secret backend honoring `WEREVIEW_KEYCHAIN_BACKEND`."""
-    override = (os.environ.get("WEREVIEW_KEYCHAIN_BACKEND") or "").strip().lower()
+    """Select active secret backend honoring `READVIEW_KEYCHAIN_BACKEND`."""
+    override = (os.environ.get("READVIEW_KEYCHAIN_BACKEND") or "").strip().lower()
     if override == "memory":
         return _MEMORY_SINGLETON
     if sys.platform == "darwin" and Path(SECURITY_BIN).is_file():

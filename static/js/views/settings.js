@@ -497,7 +497,7 @@ export async function handleDbRestoreFile(file) {
       method: "POST",
       headers: getAuthHeaders({
         "Content-Type": "application/octet-stream",
-        "X-WeReview-Confirm": "restore",
+        "X-ReadView-Confirm": "restore",
       }),
       body: buf,
     });

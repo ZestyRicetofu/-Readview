@@ -1,6 +1,6 @@
-# WeReview：一个好软件应该是什么架构
+# ReadView：一个好软件应该是什么架构
 
-> 本文分三部分：① 软件架构的通用知识 ② 按 WeReview 的定位，理想架构是什么样 ③ 我们现在做到哪、哪里该改、哪里缺失。
+> 本文分三部分：① 软件架构的通用知识 ② 按 ReadView 的定位，理想架构是什么样 ③ 我们现在做到哪、哪里该改、哪里缺失。
 > 现状判断来自对代码的阅读，没读到的地方会标"未核实"。
 > 本文是开发路线的参考文档，随项目推进应更新；最后更新：2026-12-16（`v0.2.0`：已完成路由表、`services/`、`ai/` 拆分、`static/js/` ES Modules、Keychain、后台任务、AI 用量与去重、导出导入、CI 与依赖内嵌打包）。
 > 相关文档：[../README.md](../README.md)（功能与使用说明）、[./RELEASE_GUIDE.md](./RELEASE_GUIDE.md)（签名公证与打包）。
@@ -45,7 +45,7 @@ flowchart TD
 
 ---
 
-## 二、WeReview 的定位与理想架构
+## 二、ReadView 的定位与理想架构
 
 **定位**：本地优先的个人工具——把微信读书的划线/想法，变成 AI 命制的复习题，并追踪记忆效果。
 
@@ -147,7 +147,7 @@ flowchart LR
 | **`app.js` 单文件约 4500 行** | ✅ **已完成**：拆分为 15 个原生 ES Module 文件（`static/js/*` 与 `static/js/views/*`），消除重复函数定义 |
 | **错误处理不统一** | ✅ **已完成**：新增 `errors.py`（`AppError`、`ValidationError`、`AuthMissingError`、`NotFoundError`、`AIBudgetExceededError`），统一返回 `{ok:false, code, message, error}` |
 | **同步是阻塞调用** | ✅ **已完成**：`services/job_service.py` + `/api/jobs*` + 前端 `#globalJobBanner` 异步进度条与取消 |
-| **日志仅有 `print`** | ✅ **已完成**：新增 `app_logging.py`（`RotatingFileHandler` 写 `<data_dir>/logs/wereview.log`）+ `GET /api/logs` / `/api/logs/export` |
+| **日志仅有 `print`** | ✅ **已完成**：新增 `app_logging.py`（`RotatingFileHandler` 写 `<data_dir>/logs/readview.log`）+ `GET /api/logs` / `/api/logs/export` |
 | **API Key 明文存 localStorage** | ✅ **已完成**：`services/keychain_service.py` 使用 macOS `/usr/bin/security`；前端 `savePreferences` 不再写明文密钥并自动迁移清理旧缓存 |
 | **测试偏窄** | ✅ **已完成**：拆分为 `tests/test_{weread,ai,db,services,server,frontend_smoke}.py`（共 36 用例） |
 
@@ -161,8 +161,8 @@ flowchart LR
 6. ~~**密钥安全存储**~~ ✅ 已实现：`services/keychain_service.py`（macOS 系统钥匙串 + 隔离内存测试后端 + `/api/secrets/*`）。
 7. ~~**后台任务系统**~~ ✅ 已实现：`background_jobs` 表 + `services/job_service.py` + `/api/jobs*` 队列/进度/取消。
 8. ~~**数据导出/导入**~~ ✅ 已实现：`services/export_service.py` 支持 Anki (`.tsv`) / CSV / Markdown / JSON 导出、JSON 幂等导入与 `POST /api/db/restore` 安全恢复（含恢复前自动备份）。
-9. ~~**自动更新、代码签名与公证基础设施**~~ ✅ 已实现：`services/update_service.py` + `/api/app/check-update` + `desktop/WeReview.entitlements` + `build_app.sh` 的 `CODESIGN_IDENTITY` / `--notarize` 支持（发布时填入自有 Developer ID 证书即可启用）。
-10. ~~**依赖与运行环境打包**~~ ✅ 已实现：`desktop/build_app.sh` 离线内嵌 `vendor/` 纯 Python 依赖并支持 `--pyinstaller` 可选单文件后端，`WeReviewApp.swift` 自动注入 `PYTHONPATH`。
+9. ~~**自动更新、代码签名与公证基础设施**~~ ✅ 已实现：`services/update_service.py` + `/api/app/check-update` + `desktop/ReadView.entitlements` + `build_app.sh` 的 `CODESIGN_IDENTITY` / `--notarize` 支持（发布时填入自有 Developer ID 证书即可启用）。
+10. ~~**依赖与运行环境打包**~~ ✅ 已实现：`desktop/build_app.sh` 离线内嵌 `vendor/` 纯 Python 依赖并支持 `--pyinstaller` 可选单文件后端，`ReadViewApp.swift` 自动注入 `PYTHONPATH`。
 11. ~~**CI 自动化**~~ ✅ 已实现：[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 在 Ubuntu 与 macOS 双平台自动跑编译、单测/集成/前端冒烟与打包校验。
 12. ~~**无障碍/键盘快捷键/暗色模式**~~ ✅ 已实现：`static/js/a11y_theme.js` + `styles.css` 完整 `[data-theme="dark"]`、`:focus-visible`、`.skip-link`、`aria-live` 播报、弹窗焦点恢复及全套快捷键（`?`、`Esc`、`⌘/Ctrl+,`、`1–4`、`Enter`、`F`）。
 13. **多设备同步**（远期阶段可不做）：本地优先应用的跨设备冲突合并。

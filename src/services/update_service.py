@@ -21,7 +21,7 @@ DEFAULT_ALLOWED_UPDATE_HOSTS = frozenset(
 
 
 def _allowed_update_hosts() -> frozenset[str]:
-    extra = (os.environ.get("WEREVIEW_ALLOWED_UPDATE_HOSTS") or "").strip()
+    extra = (os.environ.get("READVIEW_ALLOWED_UPDATE_HOSTS") or "").strip()
     if not extra:
         return DEFAULT_ALLOWED_UPDATE_HOSTS
     hosts = {h.strip().lower() for h in extra.split(",") if h.strip()}
@@ -145,7 +145,7 @@ def check_for_updates(
     current_version: str | None = None,
     timeout: int = 6,
 ) -> dict[str, Any]:
-    """Check whitelisted HTTPS release feed for a newer WeReview version."""
+    """Check whitelisted HTTPS release feed for a newer ReadView version."""
     raw_url = str(feed_url or DEFAULT_UPDATE_FEED_URL).strip()
     cur_ver = str(current_version or APP_VERSION).strip()
     if not raw_url:

@@ -46,7 +46,7 @@ class AuthMissingError(AppError):
 
 
 class UnauthorizedError(AppError):
-    """Raised when the local HTTP request lacks a valid WeReview auth token."""
+    """Raised when the local HTTP request lacks a valid ReadView auth token."""
 
     code = "UNAUTHORIZED"
     http_status = 401

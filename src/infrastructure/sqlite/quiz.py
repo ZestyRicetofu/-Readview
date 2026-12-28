@@ -700,7 +700,7 @@ def resolve_appeal(
 
 
 def get_study_stats() -> dict[str, Any]:
-    """Return local SQLite WeReview study, accuracy, session, and note-coverage statistics."""
+    """Return local SQLite ReadView study, accuracy, session, and note-coverage statistics."""
     init_db()
     wrong_expr = (
         "is_voided = 0 AND question_category IN ('choice', 'true_false', 'fill_blank') "

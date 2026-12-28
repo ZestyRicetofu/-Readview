@@ -16,13 +16,13 @@ import requests
 from domain.errors import WeReadError
 
 GATEWAY_URL = "https://i.weread.qq.com/api/agent/gateway"
-SKILL_VERSION = os.environ.get("WEREVIEW_WEREAD_SKILL_VERSION", "1.0.6")
+SKILL_VERSION = os.environ.get("READVIEW_WEREAD_SKILL_VERSION", "1.0.6")
 _SKILL_VERSION_LOCK = threading.Lock()
 
 
 def get_skill_version() -> str:
     """Return active WeRead skill version (env override takes precedence)."""
-    env_ver = (os.environ.get("WEREVIEW_WEREAD_SKILL_VERSION") or "").strip()
+    env_ver = (os.environ.get("READVIEW_WEREAD_SKILL_VERSION") or "").strip()
     if env_ver:
         return env_ver
     with _SKILL_VERSION_LOCK:
@@ -92,7 +92,7 @@ def _throttle_gateway_if_live() -> None:
     if hasattr(requests.post, "assert_called"):
         return
     try:
-        interval = max(0.0, float(os.environ.get("WEREVIEW_WEREAD_MIN_INTERVAL", "0.05")))
+        interval = max(0.0, float(os.environ.get("READVIEW_WEREAD_MIN_INTERVAL", "0.05")))
     except ValueError:
         interval = 0.05
     if interval <= 0.0:

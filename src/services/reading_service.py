@@ -125,7 +125,7 @@ def get_review_recommendations(
             upgrade_info = sync_res["upgradeInfo"]
 
     inputs = ports().reading.query_review_recommendation_inputs()
-    env_override = (os.environ.get("WEREVIEW_REVIEW_RULES_PATH") or "").strip()
+    env_override = (os.environ.get("READVIEW_REVIEW_RULES_PATH") or "").strip()
     override_path = (
         Path(env_override).expanduser()
         if env_override

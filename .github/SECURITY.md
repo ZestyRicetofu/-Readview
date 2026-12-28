@@ -2,9 +2,9 @@
 
 ## 安全设计原则
 
-WeReview 是一款 **100% 本地优先（Local-First）** 的离线客户端：
-- 本地 HTTP 服务默认仅监听 `127.0.0.1` 环回地址，启动时生成随机进程令牌并通过 `X-WeReview-Token` 校验，同时启用 `Host` / `Origin` 白名单防御 DNS 重绑定与跨站请求。
-- API Key 通过 macOS 系统钥匙串（`com.wereview.desktop`）加密保存，不落盘至浏览器 `localStorage` 明文，且仅由本机直接向用户配置的接口地址发起请求，不经过任何第三方中转服务器。
+ReadView 是一款 **100% 本地优先（Local-First）** 的离线客户端：
+- 本地 HTTP 服务默认仅监听 `127.0.0.1` 环回地址，启动时生成随机进程令牌并通过 `X-ReadView-Token` 校验，同时启用 `Host` / `Origin` 白名单防御 DNS 重绑定与跨站请求。
+- API Key 通过 macOS 系统钥匙串（`com.readview.desktop`）加密保存，不落盘至浏览器 `localStorage` 明文，且仅由本机直接向用户配置的接口地址发起请求，不经过任何第三方中转服务器。
 - 所有阅读笔记、题库与答题统计均存储于用户本机 SQLite 数据库中。
 
 ## 报告安全漏洞
@@ -16,5 +16,5 @@ WeReview 是一款 **100% 本地优先（Local-First）** 的离线客户端：
 
 提交报告时建议附带：
 - 影响范围与复现步骤；
-- WeReview 版本号、操作系统与 Python 版本；
+- ReadView 版本号、操作系统与 Python 版本；
 - 如有日志，请先确认已脱敏（不含任何 API Key）。

@@ -10,7 +10,7 @@ from typing import Any
 
 
 ALLOWED_LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
-AUTH_TOKEN_PLACEHOLDER = "__WEREVIEW_AUTH_TOKEN__"
+AUTH_TOKEN_PLACEHOLDER = "__READVIEW_AUTH_TOKEN__"
 
 
 def _parse_host_header(raw_host: str) -> str:
@@ -25,7 +25,7 @@ def _parse_host_header(raw_host: str) -> str:
     return host
 
 
-class BoundedWeReviewServer(ThreadingHTTPServer):
+class BoundedReadViewServer(ThreadingHTTPServer):
     """Local HTTP server with per-process auth token and bounded concurrent worker threads."""
 
     daemon_threads = True
@@ -41,7 +41,7 @@ class BoundedWeReviewServer(ThreadingHTTPServer):
     ) -> None:
         self.auth_token: str = (
             str(auth_token or "").strip()
-            or (os.environ.get("WEREVIEW_AUTH_TOKEN") or "").strip()
+            or (os.environ.get("READVIEW_AUTH_TOKEN") or "").strip()
             or secrets.token_urlsafe(32)
         )
         self._conn_semaphore = threading.BoundedSemaphore(max(4, int(max_workers)))

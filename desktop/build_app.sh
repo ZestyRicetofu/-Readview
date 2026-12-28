@@ -3,16 +3,16 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
-APP_BUNDLE="$DIST_DIR/WeReview.app"
-ENTITLEMENTS="$ROOT_DIR/desktop/WeReview.entitlements"
+APP_BUNDLE="$DIST_DIR/ReadView.app"
+ENTITLEMENTS="$ROOT_DIR/desktop/ReadView.entitlements"
 
 # 在 /tmp 临时目录中组装并签名，避免 iCloud Desktop (FileProvider) 为新建目录注入 FinderInfo 导致 codesign 失败
 # 同时将构建内容放在 .noindex 目录内，防止 Spotlight 抓取临时应用包造成重复条目
-STAGE_ROOT="$(mktemp -d /tmp/wereview_build.XXXXXX)"
+STAGE_ROOT="$(mktemp -d /tmp/readview_build.XXXXXX)"
 trap 'rm -rf "$STAGE_ROOT"' EXIT
 
 STAGE_NOINDEX="$STAGE_ROOT/stage.noindex"
-STAGE_APP="$STAGE_NOINDEX/WeReview.app"
+STAGE_APP="$STAGE_NOINDEX/ReadView.app"
 CONTENTS_DIR="$STAGE_APP/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
@@ -65,7 +65,7 @@ if [[ "$USE_PYINSTALLER" == "true" ]]; then
     echo "==> 使用 PyInstaller 构建独立后端可执行文件"
     pyinstaller \
       --onefile \
-      --name wereview-server \
+      --name readview-server \
       --distpath "$BACKEND_DIR" \
       --workpath "$STAGE_ROOT/pyi_work" \
       --specpath "$STAGE_ROOT/pyi_spec" \
@@ -86,8 +86,8 @@ echo "==> 编译原生 macOS 宿主二进制 (Swift + Cocoa + WKWebView)"
 swiftc -O -swift-version 5 \
   -framework Cocoa \
   -framework WebKit \
-  "$ROOT_DIR/desktop/WeReviewApp.swift" \
-  -o "$MACOS_DIR/WeReview"
+  "$ROOT_DIR/desktop/ReadViewApp.swift" \
+  -o "$MACOS_DIR/ReadView"
 
 echo "==> 生成 Info.plist"
 cat > "$CONTENTS_DIR/Info.plist" <<PLIST
@@ -100,15 +100,15 @@ cat > "$CONTENTS_DIR/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key>
   <string>书问 Readview</string>
   <key>CFBundleExecutable</key>
-  <string>WeReview</string>
+  <string>ReadView</string>
   <key>CFBundleIconFile</key>
   <string>AppIcon</string>
   <key>CFBundleIdentifier</key>
-  <string>com.wereview.desktop</string>
+  <string>com.readview.desktop</string>
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleName</key>
-  <string>WeReview</string>
+  <string>ReadView</string>
   <key>CFBundlePackageType</key>
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
@@ -152,14 +152,14 @@ xattr -cr "$APP_BUNDLE" 2>/dev/null || true
 echo "==> 打包完成: $APP_BUNDLE"
 
 if [[ "$BUILD_DMG" == "true" ]]; then
-  DMG_PATH="$DIST_DIR/WeReview.dmg"
+  DMG_PATH="$DIST_DIR/ReadView.dmg"
   DMG_STAGE="$STAGE_ROOT/dmg"
   mkdir -p "$DMG_STAGE"
-  cp -RX "$STAGE_APP" "$DMG_STAGE/WeReview.app"
+  cp -RX "$STAGE_APP" "$DMG_STAGE/ReadView.app"
   ln -s /Applications "$DMG_STAGE/Applications"
   rm -f "$DMG_PATH"
   echo "==> 生成磁盘镜像: $DMG_PATH"
-  hdiutil create -volname "WeReview" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH"
+  hdiutil create -volname "ReadView" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH"
   if [[ "$SIGN_ID" != "-" ]]; then
     codesign --force --timestamp --sign "$SIGN_ID" "$DMG_PATH"
   fi
@@ -171,11 +171,11 @@ if [[ "$DO_NOTARIZE" == "true" ]]; then
     echo "错误: 公证需要同时设置 CODESIGN_IDENTITY 与 APPLE_NOTARY_PROFILE。" >&2
     exit 1
   fi
-  TARGET_ARCHIVE="$STAGE_ROOT/WeReview-notarize.zip"
+  TARGET_ARCHIVE="$STAGE_ROOT/ReadView-notarize.zip"
   if [[ "$BUILD_DMG" == "true" ]]; then
-    echo "==> 提交 DMG 公证: $DIST_DIR/WeReview.dmg"
-    xcrun notarytool submit "$DIST_DIR/WeReview.dmg" --keychain-profile "$APPLE_NOTARY_PROFILE" --wait
-    xcrun stapler staple "$DIST_DIR/WeReview.dmg"
+    echo "==> 提交 DMG 公证: $DIST_DIR/ReadView.dmg"
+    xcrun notarytool submit "$DIST_DIR/ReadView.dmg" --keychain-profile "$APPLE_NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DIST_DIR/ReadView.dmg"
   else
     echo "==> 压缩并提交 .app 公证"
     ditto -c -k --keepParent "$APP_BUNDLE" "$TARGET_ARCHIVE"

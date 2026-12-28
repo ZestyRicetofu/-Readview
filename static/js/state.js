@@ -85,8 +85,8 @@ export const DIFFICULTY_LABELS = {
   deep: "深度思辨",
 };
 
-export const STORAGE_KEY = "wereview_prefs_v3";
-export const LEGACY_SCHEMES_STORAGE_KEY = "wereview_quiz_schemes_v1";
+export const STORAGE_KEY = "readview_prefs_v3";
+export const LEGACY_SCHEMES_STORAGE_KEY = "readview_quiz_schemes_v1";
 
 export function allocateCountsByRatio(totalCount, ratios) {
   const total = Math.max(1, Math.min(20, Math.round(Number(totalCount) || 5)));

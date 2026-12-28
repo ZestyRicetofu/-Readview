@@ -15,7 +15,7 @@ from services import quiz_service, sync_service
 
 logger = get_logger("services.jobs")
 
-_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="wereview-job")
+_EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix="readview-job")
 _LOCK = threading.Lock()
 _CANCEL_EVENTS: dict[str, threading.Event] = {}
 _FUTURES: dict[str, Future[None]] = {}

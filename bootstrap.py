@@ -39,12 +39,12 @@ def main() -> None:
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "8765"))
     server = create_server(host, port)
-    print(f"WeReview 服务已启动：http://{host}:{server.server_port}")
+    print(f"ReadView 服务已启动：http://{host}:{server.server_port}")
     print("按 Ctrl+C 停止服务。")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n正在关闭 WeReview 服务...")
+        print("\n正在关闭 ReadView 服务...")
     finally:
         server.server_close()
 

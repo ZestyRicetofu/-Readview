@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="wereview-token" content="__WEREVIEW_AUTH_TOKEN__" />
+  <meta name="readview-token" content="__READVIEW_AUTH_TOKEN__" />
   <title>书问 Readview — 微信读书笔记 AI 温习助手</title>
   <link rel="icon" type="image/svg+xml" href="/static/brand/readview-favicon.svg" />
   <link rel="stylesheet" href="/static/styles.css" />
@@ -1425,7 +1425,7 @@
                 <div class="settings-row-control">
                   <div class="sync-actions-row">
                     <button type="button" id="dbHealthCheckBtn" class="btn-ghost btn-small">健康检查与校准</button>
-                    <a id="dbExportBackupBtn" class="btn-ghost btn-small" href="/api/db/backup" download="wereview-backup.db">导出数据库备份</a>
+                    <a id="dbExportBackupBtn" class="btn-ghost btn-small" href="/api/db/backup" download="readview-backup.db">导出数据库备份</a>
                     <button type="button" id="restoreDbBtn" class="btn-ghost btn-small">从 .db 恢复</button>
                     <input type="file" id="restoreDbInput" accept=".db" class="hidden" />
                   </div>
@@ -1673,7 +1673,7 @@
                   data-copy-text='echo '\''export WEREAD_API_KEY="wrk-你的密钥"'\'' >> ~/.zshrc && source ~/.zshrc'
                 >复制命令</button>
               </div>
-              <p class="hint">注：如果是从 Finder 双击打开 <code>WeReview.app</code>，修改 <code>~/.zshrc</code> 后请完全退出（⌘Q）并重开客户端即可生效。</p>
+              <p class="hint">注：如果是从 Finder 双击打开 <code>ReadView.app</code>，修改 <code>~/.zshrc</code> 后请完全退出（⌘Q）并重开客户端即可生效。</p>
             </li>
           </ol>
 

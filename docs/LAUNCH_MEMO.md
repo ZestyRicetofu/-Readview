@@ -1,4 +1,4 @@
-# WeReview GitHub 开源离线客户端发布备忘录 (`LAUNCH_MEMO`)
+# ReadView GitHub 开源离线客户端发布备忘录 (`LAUNCH_MEMO`)
 
 > **路线调整说明**：由于**微信读书 API 禁止提供对外服务**，本项目放弃公网多租户网站、账号登录、100 积分池、在线收款与 Cloudflare Workers 云端托管方案，全面回归 **100% 本地离线客户端（Local-First + BYOK）+ GitHub 开源分发** 路线。
 
@@ -15,7 +15,7 @@
 ## 二、GitHub 开源发布前准备清单
 
 - [x] **开源协议（`LICENSE`）**：已添加根目录 `LICENSE`（MIT License，`Copyright (c) 2026 Xiang Hanwen`）。
-- [x] **合规与免责声明**：已在 `README.md` 与应用内「关于 WeReview」明确说明：WeReview 为纯本地学习工具，仅供个人整理与温习自有笔记，不提供账号代管或公共 API 代理服务。
+- [x] **合规与免责声明**：已在 `README.md` 与应用内「关于 ReadView」明确说明：ReadView 为纯本地学习工具，仅供个人整理与温习自有笔记，不提供账号代管或公共 API 代理服务。
 - [x] **仓库敏感信息清查**：已核查 Git 历史、工作区与 `.gitignore`，确认无个人 API Key、无硬编码个人路径、无 `data/`、`.env`、`dist/`、`*.log`、`.workbuddy/` 等敏感文件被追踪。
 - [x] **社区与治理文件**：已补齐 `CHANGELOG.md`、`CONTRIBUTING.md`、`SECURITY.md` 以及 `.github/ISSUE_TEMPLATE/` 与 `.github/PULL_REQUEST_TEMPLATE.md`。
 - [ ] **完善 `README.md` 视觉展示**：补充 3–4 张客户端实际运行截图或演示动图（主页、答题页、数据统计页）。
@@ -27,7 +27,7 @@
 
 ### 1. macOS 客户端（主力）
 - 构建脚本 `desktop/build_app.sh` 已内嵌纯 Python 依赖至 `Contents/Resources/backend/vendor/`，用户无需手动 `pip install requests`。
-- **无 Apple Developer 账号（$99/年）阶段**：在 GitHub Release 说明中写清首次打开方法（右键 → 打开，或在终端执行 `xattr -cr /Applications/WeReview.app`），同时说明源码运行方式。
+- **无 Apple Developer 账号（$99/年）阶段**：在 GitHub Release 说明中写清首次打开方法（右键 → 打开，或在终端执行 `xattr -cr /Applications/ReadView.app`），同时说明源码运行方式。
 - **有开发者账号后**：在 GitHub Actions 配置 `CODESIGN_IDENTITY` 与公证环境变量，自动产出已签名公证的 `.dmg` 安装包。
 
 ### 2. Windows / Linux 用户兼容

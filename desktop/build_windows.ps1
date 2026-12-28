@@ -11,13 +11,13 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $env:PYTHONPATH = "$RootDir;$RootDir\src"
-Write-Host "==> Building standalone WeReview.exe via PyInstaller (pywebview + Edge WebView2)"
+Write-Host "==> Building standalone ReadView.exe via PyInstaller (pywebview + Edge WebView2)"
 pyinstaller `
   --noconfirm `
   --clean `
   --onefile `
   --windowed `
-  --name WeReview `
+  --name ReadView `
   --icon "$RootDir\dist\AppIcon.ico" `
   --add-data "$RootDir\static;static" `
   --paths "$RootDir" `
@@ -42,7 +42,7 @@ if ($LASTEXITCODE -ne 0) {
   throw "PyInstaller failed with exit code $LASTEXITCODE."
 }
 
-$ExePath = "$RootDir\dist\WeReview.exe"
+$ExePath = "$RootDir\dist\ReadView.exe"
 if (-not (Test-Path $ExePath)) {
   throw "Build failed: $ExePath not found."
 }

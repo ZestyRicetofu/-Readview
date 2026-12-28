@@ -1,4 +1,4 @@
-"""Structured rotating file logging for WeReview backend."""
+"""Structured rotating file logging for ReadView backend."""
 
 from __future__ import annotations
 
@@ -21,39 +21,39 @@ DEFAULT_LOG_BACKUP_COUNT = 3
 
 
 def get_log_dir() -> Path:
-    """Resolve the active log directory, honoring `WEREVIEW_DATA_DIR` and frozen app dirs."""
-    custom_dir = (os.environ.get("WEREVIEW_DATA_DIR") or "").strip()
+    """Resolve the active log directory, honoring `READVIEW_DATA_DIR` and frozen app dirs."""
+    custom_dir = (os.environ.get("READVIEW_DATA_DIR") or "").strip()
     if custom_dir:
         base = Path(custom_dir).expanduser().resolve()
     elif getattr(sys, "frozen", False):
         if sys.platform == "win32":
             local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
-            base = Path(local_app) / "WeReview" if local_app else (Path.home() / "AppData" / "Local" / "WeReview")
+            base = Path(local_app) / "ReadView" if local_app else (Path.home() / "AppData" / "Local" / "ReadView")
         elif sys.platform == "darwin":
-            base = Path.home() / "Library" / "Application Support" / "WeReview"
+            base = Path.home() / "Library" / "Application Support" / "ReadView"
         else:
-            base = Path.home() / ".local" / "share" / "WeReview"
+            base = Path.home() / ".local" / "share" / "ReadView"
     else:
         base = _BASE_DIR / "data"
     return base / "logs"
 
 
 def get_log_file_path() -> Path:
-    """Return the active rotating log file path (`wereview.log`)."""
-    return get_log_dir() / "wereview.log"
+    """Return the active rotating log file path (`readview.log`)."""
+    return get_log_dir() / "readview.log"
 
 
 def configure_logging(level: int | None = None) -> Path:
-    """Initialize or rebind the WeReview rotating file logger to the active data dir."""
+    """Initialize or rebind the ReadView rotating file logger to the active data dir."""
     global _CONFIGURED_PATH, _FILE_HANDLER
 
     if level is None:
-        raw_level = (os.environ.get("WEREVIEW_LOG_LEVEL") or "INFO").strip().upper()
+        raw_level = (os.environ.get("READVIEW_LOG_LEVEL") or "INFO").strip().upper()
         level = getattr(logging, raw_level, logging.INFO)
 
     target_path = get_log_file_path()
     with _LOG_LOCK:
-        root_logger = logging.getLogger("wereview")
+        root_logger = logging.getLogger("readview")
         root_logger.setLevel(level)
         root_logger.propagate = False
 
@@ -88,7 +88,7 @@ def close_logging() -> None:
     """Detach and close the active rotating file handler (essential for clean temp cleanup on Windows)."""
     global _CONFIGURED_PATH, _FILE_HANDLER
     with _LOG_LOCK:
-        root_logger = logging.getLogger("wereview")
+        root_logger = logging.getLogger("readview")
         if _FILE_HANDLER is not None:
             root_logger.removeHandler(_FILE_HANDLER)
             try:
@@ -99,12 +99,12 @@ def close_logging() -> None:
         _CONFIGURED_PATH = None
 
 
-def get_logger(name: str = "wereview") -> logging.Logger:
-    """Return a child logger under `wereview`, ensuring file logging is configured."""
+def get_logger(name: str = "readview") -> logging.Logger:
+    """Return a child logger under `readview`, ensuring file logging is configured."""
     expected = get_log_file_path()
     if _CONFIGURED_PATH != expected or _FILE_HANDLER is None:
         configure_logging()
-    full_name = name if name.startswith("wereview") else f"wereview.{name}"
+    full_name = name if name.startswith("readview") else f"readview.{name}"
     return logging.getLogger(full_name)
 
 

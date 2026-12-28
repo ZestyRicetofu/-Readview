@@ -27,12 +27,12 @@ from .security import ALLOWED_LOCAL_HOSTS, _parse_host_header
 class ApiHandlerBase(BaseHTTPRequestHandler):
     """HTTP request handler serving static assets and declarative JSON API routes."""
 
-    server_version = f"WeReview/{APP_VERSION}"
+    server_version = f"ReadView/{APP_VERSION}"
     timeout = 30
 
     def log_message(self, format: str, *args: Any) -> None:
         """Route HTTP access logs cleanly to app_logging without leaking payloads."""
-        if os.environ.get("WEREVIEW_QUIET") == "1":
+        if os.environ.get("READVIEW_QUIET") == "1":
             return
         logger.debug("HTTP %s - %s", self.address_string(), format % args)
 
@@ -59,9 +59,9 @@ class ApiHandlerBase(BaseHTTPRequestHandler):
 
     def _validate_auth_token(self) -> None:
         expected = str(getattr(self.server, "auth_token", "") or "")
-        provided = str(self.headers.get("X-WeReview-Token") or "").strip()
+        provided = str(self.headers.get("X-ReadView-Token") or "").strip()
         if not expected or not hmac.compare_digest(provided, expected):
-            raise UnauthorizedError("缺少或无效的本地访问令牌 (X-WeReview-Token)。")
+            raise UnauthorizedError("缺少或无效的本地访问令牌 (X-ReadView-Token)。")
 
     def _enforce_api_security(self, path: str) -> None:
         self._validate_host()
@@ -273,9 +273,9 @@ class ApiHandlerBase(BaseHTTPRequestHandler):
                 return
             if ctype == "application/octet-stream":
                 try:
-                    confirm_hdr = (self.headers.get("X-WeReview-Confirm") or "").strip().lower()
+                    confirm_hdr = (self.headers.get("X-ReadView-Confirm") or "").strip().lower()
                     if confirm_hdr != "restore":
-                        raise ValidationError("恢复数据库需要显式确认请求头（X-WeReview-Confirm: restore）。")
+                        raise ValidationError("恢复数据库需要显式确认请求头（X-ReadView-Confirm: restore）。")
                     system_service.ensure_restore_allowed()
                     length = int(self.headers.get("Content-Length") or "0")
                     if length <= 0 or length > 50 * 1024 * 1024:

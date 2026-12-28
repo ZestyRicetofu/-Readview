@@ -27,11 +27,11 @@ class TestServerIntegration(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls._tmp = tempfile.TemporaryDirectory()
-        cls._old_data_dir = os.environ.get("WEREVIEW_DATA_DIR")
-        cls._old_kc_backend = os.environ.get("WEREVIEW_KEYCHAIN_BACKEND")
-        os.environ["WEREVIEW_DATA_DIR"] = cls._tmp.name
-        os.environ["WEREVIEW_KEYCHAIN_BACKEND"] = "memory"
-        os.environ["WEREVIEW_QUIET"] = "1"
+        cls._old_data_dir = os.environ.get("READVIEW_DATA_DIR")
+        cls._old_kc_backend = os.environ.get("READVIEW_KEYCHAIN_BACKEND")
+        os.environ["READVIEW_DATA_DIR"] = cls._tmp.name
+        os.environ["READVIEW_KEYCHAIN_BACKEND"] = "memory"
+        os.environ["READVIEW_QUIET"] = "1"
         keychain_service.clear_memory_store()
         cls.httpd = create_server("127.0.0.1", 0)
         cls.port = cls.httpd.server_port
@@ -40,7 +40,7 @@ class TestServerIntegration(unittest.TestCase):
         cls.base_url = f"http://127.0.0.1:{cls.port}"
         cls.auth_session = requests.Session()
         cls.auth_session.trust_env = False
-        cls.auth_session.headers.update({"X-WeReview-Token": cls.httpd.auth_token})
+        cls.auth_session.headers.update({"X-ReadView-Token": cls.httpd.auth_token})
         cls.anon_session = requests.Session()
         cls.anon_session.trust_env = False
 
@@ -54,21 +54,21 @@ class TestServerIntegration(unittest.TestCase):
         app_logging.close_logging()
         keychain_service.clear_memory_store()
         if cls._old_data_dir is None:
-            os.environ.pop("WEREVIEW_DATA_DIR", None)
+            os.environ.pop("READVIEW_DATA_DIR", None)
         else:
-            os.environ["WEREVIEW_DATA_DIR"] = cls._old_data_dir
+            os.environ["READVIEW_DATA_DIR"] = cls._old_data_dir
         if cls._old_kc_backend is None:
-            os.environ.pop("WEREVIEW_KEYCHAIN_BACKEND", None)
+            os.environ.pop("READVIEW_KEYCHAIN_BACKEND", None)
         else:
-            os.environ["WEREVIEW_KEYCHAIN_BACKEND"] = cls._old_kc_backend
+            os.environ["READVIEW_KEYCHAIN_BACKEND"] = cls._old_kc_backend
         cls._tmp.cleanup()
 
     def test_static_and_traversal_protection(self) -> None:
         r_index = self.anon_session.get(f"{self.base_url}/", timeout=5)
         self.assertEqual(r_index.status_code, 200)
-        self.assertIn("WeReview", r_index.text)
+        self.assertIn("ReadView", r_index.text)
         self.assertIn(self.httpd.auth_token, r_index.text)
-        self.assertNotIn("__WEREVIEW_AUTH_TOKEN__", r_index.text)
+        self.assertNotIn("__READVIEW_AUTH_TOKEN__", r_index.text)
         self.assertEqual(r_index.headers.get("X-Content-Type-Options"), "nosniff")
         self.assertEqual(r_index.headers.get("X-Frame-Options"), "DENY")
 
@@ -556,7 +556,7 @@ class TestServerIntegration(unittest.TestCase):
             data=r_bak.content,
             headers={
                 "Content-Type": "application/octet-stream",
-                "X-WeReview-Confirm": "restore",
+                "X-ReadView-Confirm": "restore",
             },
             timeout=5,
         )
@@ -577,7 +577,7 @@ class TestServerIntegration(unittest.TestCase):
 
         with patch("infrastructure.http_client.requests.get") as mock_get:
             mock_get.return_value = mock_response(
-                {"tag_name": "v9.9.9", "html_url": "https://github.com/wereview/wereview/releases/tag/v9.9.9"}
+                {"tag_name": "v9.9.9", "html_url": "https://github.com/readview/readview/releases/tag/v9.9.9"}
             )
             r_upd = self.auth_session.post(
                 f"{self.base_url}/api/app/check-update",
@@ -617,7 +617,7 @@ class TestServerIntegration(unittest.TestCase):
 
         r_bad_tok = self.anon_session.post(
             f"{self.base_url}/api/schemes",
-            headers={"X-WeReview-Token": "wrong-token"},
+            headers={"X-ReadView-Token": "wrong-token"},
             json={"name": "hack"},
             timeout=5,
         )
@@ -667,7 +667,7 @@ class TestServerIntegration(unittest.TestCase):
                 data=r_bak.content,
                 headers={
                     "Content-Type": "application/octet-stream",
-                    "X-WeReview-Confirm": "restore",
+                    "X-ReadView-Confirm": "restore",
                 },
                 timeout=5,
             )

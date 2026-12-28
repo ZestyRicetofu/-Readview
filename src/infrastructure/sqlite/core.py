@@ -29,21 +29,21 @@ SCHEMA_VERSION = 4
 
 
 def get_db_path() -> Path:
-    """Return the SQLite database file path, honoring WEREVIEW_DATA_DIR and frozen app dirs."""
-    custom_dir = (os.environ.get("WEREVIEW_DATA_DIR") or "").strip()
+    """Return the SQLite database file path, honoring READVIEW_DATA_DIR and frozen app dirs."""
+    custom_dir = (os.environ.get("READVIEW_DATA_DIR") or "").strip()
     if custom_dir:
         base = Path(custom_dir).expanduser().resolve()
     elif getattr(sys, "frozen", False):
         if sys.platform == "win32":
             local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
-            base = Path(local_app) / "WeReview" if local_app else (Path.home() / "AppData" / "Local" / "WeReview")
+            base = Path(local_app) / "ReadView" if local_app else (Path.home() / "AppData" / "Local" / "ReadView")
         elif sys.platform == "darwin":
-            base = Path.home() / "Library" / "Application Support" / "WeReview"
+            base = Path.home() / "Library" / "Application Support" / "ReadView"
         else:
-            base = Path.home() / ".local" / "share" / "WeReview"
+            base = Path.home() / ".local" / "share" / "ReadView"
     else:
         base = Path(__file__).resolve().parents[3] / "data"
-    return base / "wereview.db"
+    return base / "readview.db"
 
 
 def _utc_now_iso() -> str:
@@ -917,7 +917,7 @@ def export_db_backup_bytes() -> bytes:
 
 def _prune_pre_restore_backups(directory: Path, keep: int = 5) -> None:
     backups = sorted(
-        directory.glob("wereview-pre-restore-*.db"),
+        directory.glob("readview-pre-restore-*.db"),
         key=lambda p: (p.stat().st_mtime, p.name),
         reverse=True,
     )
@@ -958,12 +958,12 @@ def restore_db_from_bytes(raw_bytes: bytes) -> dict[str, Any]:
                     ).fetchall()
                 }
                 if not {"questions", "quiz_schemes"}.issubset(tables):
-                    raise ValueError("备份文件缺少 WeReview 核心表结构（questions / quiz_schemes）。")
+                    raise ValueError("备份文件缺少 ReadView 核心表结构（questions / quiz_schemes）。")
                 ver_row = probe_conn.execute("PRAGMA user_version").fetchone()
                 backup_ver = int(ver_row[0]) if ver_row else 0
                 if backup_ver > SCHEMA_VERSION:
                     raise ValueError(
-                        f"备份数据库版本 (v{backup_ver}) 高于当前程序支持的版本 (v{SCHEMA_VERSION})，请升级 WeReview 后再恢复。"
+                        f"备份数据库版本 (v{backup_ver}) 高于当前程序支持的版本 (v{SCHEMA_VERSION})，请升级 ReadView 后再恢复。"
                     )
 
                 with tempfile.NamedTemporaryFile(
@@ -985,7 +985,7 @@ def restore_db_from_bytes(raw_bytes: bytes) -> dict[str, Any]:
 
             if db_path.exists():
                 stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-                backup_file = db_path.parent / f"wereview-pre-restore-{stamp}.db"
+                backup_file = db_path.parent / f"readview-pre-restore-{stamp}.db"
                 cur_conn = sqlite3.connect(str(db_path), timeout=15)
                 bak_conn = sqlite3.connect(str(backup_file), timeout=15)
                 try:

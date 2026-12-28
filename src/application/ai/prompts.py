@@ -1,4 +1,4 @@
-"""Versioned prompt templates for WeReview quiz generation, grading, clarification, and appeals."""
+"""Versioned prompt templates for ReadView quiz generation, grading, clarification, and appeals."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 # 书问 Readview — 品牌视觉系统与开发交接规范（v1.1）
 
-本文档为原 `WeReview` 更名为 **「书问 Readview」** 后的视觉识别系统（VI）规范与工程交接指南，供后续设计与开发同学直接落地使用。
+本文档为原 `ReadView` 更名为 **「书问 Readview」** 后的视觉识别系统（VI）规范与工程交接指南，供后续设计与开发同学直接落地使用。
 
 ---
 
@@ -89,10 +89,10 @@ docs/brand/
 
 1. **桌面图标生成（`desktop/make_icon.py`）**
    - 将 `render_base_icon()` 替换为基于 `docs/brand/assets/readview-app-icon.svg`（或用 Pillow 按本规范中的等宽线框坐标直接绘制 1024×1024 PNG）生成 `AppIcon.icns`（macOS）与 `AppIcon.ico`（Windows）。
-2. **macOS 原生壳（`desktop/WeReviewApp.swift` & `desktop/build_app.sh`）**
+2. **macOS 原生壳（`desktop/ReadViewApp.swift` & `desktop/build_app.sh`）**
    - 更新窗口标题为 `书问 Readview`；
    - 更新内置启动加载页（`showLoadingPage`）中的 `.mark` 徽标为 `readview-mark-inverted.svg`，背景色同步为 `#FAF8F3`。
-   - 如需同步变更 Bundle Name / Bundle ID（如 `com.readview.desktop`），请注意兼容迁移旧钥匙串条目（`com.wereview.desktop`）与旧数据目录（`~/Library/Application Support/WeReview`），避免老用户升级后丢失配置与数据库。
+   - 如需同步变更 Bundle Name / Bundle ID（如 `com.readview.desktop`），请注意兼容迁移旧钥匙串条目（`com.readview.desktop`）与旧数据目录（`~/Library/Application Support/ReadView`），避免老用户升级后丢失配置与数据库。
 3. **Web 界面与样式（`static/index.html` & `static/styles.css`）**
    - 将 `<title>` 更新为 `书问 Readview`，引入 `readview-favicon.svg` 作为 `<link rel="icon" type="image/svg+xml">`。
    - 顶栏/侧栏品牌区替换为 `readview-lockup-horizontal.svg`（或内联 SVG 以支持浅/暗色模式自动切换）。

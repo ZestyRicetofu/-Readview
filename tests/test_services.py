@@ -166,19 +166,19 @@ class TestServicesLayer(TempDataDirTestCase):
                 {
                     "tag_name": "v0.3.0",
                     "body": "新增跨端同步支持",
-                    "html_url": "https://github.com/wereview/wereview/releases/tag/v0.3.0",
-                    "assets": [{"name": "WeReview-0.3.0.dmg", "browser_download_url": "https://github.com/wereview/wereview/releases/download/v0.3.0/WeReview.dmg"}],
+                    "html_url": "https://github.com/readview/readview/releases/tag/v0.3.0",
+                    "assets": [{"name": "ReadView-0.3.0.dmg", "browser_download_url": "https://github.com/readview/readview/releases/download/v0.3.0/ReadView.dmg"}],
                 }
             )
             res = update_service.check_for_updates(
-                "https://api.github.com/repos/wereview/wereview/releases/latest",
+                "https://api.github.com/repos/readview/readview/releases/latest",
                 current_version="0.2.0",
             )
             self.assertTrue(res["hasUpdate"])
             self.assertEqual(res["latestVersion"], "0.3.0")
             self.assertEqual(
                 res["downloadUrl"],
-                "https://github.com/wereview/wereview/releases/download/v0.3.0/WeReview.dmg",
+                "https://github.com/readview/readview/releases/download/v0.3.0/ReadView.dmg",
             )
 
     def test_csv_formula_sanitization_and_sync_partial_warnings(self) -> None:

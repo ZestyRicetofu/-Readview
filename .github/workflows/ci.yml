@@ -1,4 +1,4 @@
-name: WeReview CI
+name: ReadView CI
 
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
         run: python3 -B -m py_compile bootstrap.py src/*.py src/domain/*.py src/application/*.py src/application/ai/*.py src/services/*.py src/infrastructure/*.py src/infrastructure/sqlite/*.py src/infrastructure/weread/*.py src/interface/*.py src/interface/http/*.py desktop/make_icon.py desktop/windows_launcher.py tests/*.py
       - name: Run unit, integration & frontend smoke tests
         env:
-          WEREVIEW_KEYCHAIN_BACKEND: memory
+          READVIEW_KEYCHAIN_BACKEND: memory
         run: python3 -B -m unittest discover -s tests -v
 
   macos-build:
@@ -37,15 +37,15 @@ jobs:
         run: pip install -r requirements.txt pillow
       - name: Run full test suite (including JavaScriptCore ES Module syntax checks)
         env:
-          WEREVIEW_KEYCHAIN_BACKEND: memory
+          READVIEW_KEYCHAIN_BACKEND: memory
         run: python3 -B -m unittest discover -s tests -v
-      - name: Build & verify macOS WeReview.app bundle
+      - name: Build & verify macOS ReadView.app bundle
         run: |
           bash desktop/build_app.sh
-          test -f dist/WeReview.app/Contents/Resources/backend/vendor/requests/__init__.py
-          test -f dist/WeReview.app/Contents/Resources/backend/static/js/main.js
-          plutil -lint dist/WeReview.app/Contents/Info.plist
-          codesign --verify --deep --strict dist/WeReview.app
+          test -f dist/ReadView.app/Contents/Resources/backend/vendor/requests/__init__.py
+          test -f dist/ReadView.app/Contents/Resources/backend/static/js/main.js
+          plutil -lint dist/ReadView.app/Contents/Info.plist
+          codesign --verify --deep --strict dist/ReadView.app
 
   windows-build:
     runs-on: windows-latest
@@ -58,19 +58,19 @@ jobs:
         run: pip install -r requirements.txt pyinstaller pywebview pillow
       - name: Run full test suite on Windows
         env:
-          WEREVIEW_KEYCHAIN_BACKEND: memory
+          READVIEW_KEYCHAIN_BACKEND: memory
         run: python -B -m unittest discover -s tests -v
-      - name: Build Windows WeReview.exe
+      - name: Build Windows ReadView.exe
         shell: pwsh
         run: ./desktop/build_windows.ps1
-      - name: Verify WeReview.exe artifact
+      - name: Verify ReadView.exe artifact
         shell: pwsh
         run: |
-          if (-not (Test-Path "dist/WeReview.exe")) { throw "Missing dist/WeReview.exe" }
-          Get-Item "dist/WeReview.exe" | Select-Object Name, Length
-      - name: Upload WeReview.exe artifact
+          if (-not (Test-Path "dist/ReadView.exe")) { throw "Missing dist/ReadView.exe" }
+          Get-Item "dist/ReadView.exe" | Select-Object Name, Length
+      - name: Upload ReadView.exe artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WeReview-Windows-exe
-          path: dist/WeReview.exe
+          name: ReadView-Windows-exe
+          path: dist/ReadView.exe
           if-no-files-found: error

@@ -1,4 +1,4 @@
-"""WeReview test suite package."""
+"""ReadView test suite package."""
 
 import bootstrap
 

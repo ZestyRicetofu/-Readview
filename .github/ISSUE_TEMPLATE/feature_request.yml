@@ -14,7 +14,7 @@ body:
     id: proposal
     attributes:
       label: 期望的方案
-      description: 你希望 WeReview 如何支持这个功能或优化这段体验？
+      description: 你希望 ReadView 如何支持这个功能或优化这段体验？
     validations:
       required: true
   - type: textarea

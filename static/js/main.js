@@ -150,7 +150,7 @@ function bindEvents() {
     e.preventDefault();
     const href = anchor.getAttribute("href");
     if (!href) return;
-    const fallbackName = anchor.getAttribute("download") || "wereview-export";
+    const fallbackName = anchor.getAttribute("download") || "readview-export";
     try {
       await downloadAuthedFile(href, fallbackName);
     } catch (err) {

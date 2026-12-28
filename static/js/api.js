@@ -4,15 +4,15 @@ import { state } from "./state.js";
 import { $ } from "./utils.js";
 
 export function getApiToken() {
-  const raw = document.querySelector('meta[name="wereview-token"]')?.getAttribute("content") || "";
-  return raw && raw !== "__WEREVIEW_AUTH_TOKEN__" ? raw : "";
+  const raw = document.querySelector('meta[name="readview-token"]')?.getAttribute("content") || "";
+  return raw && raw !== "__READVIEW_AUTH_TOKEN__" ? raw : "";
 }
 
 export function getAuthHeaders(extra = {}) {
   const headers = { ...extra };
   const token = getApiToken();
   if (token) {
-    headers["X-WeReview-Token"] = token;
+    headers["X-ReadView-Token"] = token;
   }
   return headers;
 }

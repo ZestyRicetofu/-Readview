@@ -179,7 +179,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
 
         let backendDir = (resourcePath as NSString).appendingPathComponent("backend")
-        let standaloneBin = (backendDir as NSString).appendingPathComponent("wereview-server")
+        let standaloneBin = (backendDir as NSString).appendingPathComponent("readview-server")
         let entryPy = (backendDir as NSString).appendingPathComponent("bootstrap.py")
         let vendorDir = (backendDir as NSString).appendingPathComponent("vendor")
         let hasStandalone = FileManager.default.isExecutableFile(atPath: standaloneBin)
@@ -214,18 +214,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         env["PORT"] = String(backendPort)
         env["PYTHONUNBUFFERED"] = "1"
         env["PYTHONDONTWRITEBYTECODE"] = "1"
-        env["WEREVIEW_QUIET"] = "1"
+        env["READVIEW_QUIET"] = "1"
         if hasVendoredRequests {
             let existingPyPath = env["PYTHONPATH"] ?? ""
             env["PYTHONPATH"] = existingPyPath.isEmpty
                 ? "\(vendorDir):\(backendDir)"
                 : "\(vendorDir):\(backendDir):\(existingPyPath)"
         }
-        if (env["WEREVIEW_DATA_DIR"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if (env["READVIEW_DATA_DIR"] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            if let dataDir = appSupport?.appendingPathComponent("WeReview", isDirectory: true) {
+            if let dataDir = appSupport?.appendingPathComponent("ReadView", isDirectory: true) {
                 try? FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
-                env["WEREVIEW_DATA_DIR"] = dataDir.path
+                env["READVIEW_DATA_DIR"] = dataDir.path
             }
         }
         for (k, v) in shellKeys {
@@ -405,7 +405,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
 
     private func findPythonWithRequests(vendorDir: String? = nil) -> String {
         var candidates: [String] = []
-        if let custom = ProcessInfo.processInfo.environment["WEREVIEW_PYTHON"],
+        if let custom = ProcessInfo.processInfo.environment["READVIEW_PYTHON"],
            !custom.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             candidates.append(custom.trimmingCharacters(in: .whitespacesAndNewlines))
         }
@@ -514,7 +514,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             return
         }
 
-        if url.scheme == "wereview-action" && url.host == "retry" {
+        if url.scheme == "readview-action" && url.host == "retry" {
             decisionHandler(.cancel)
             showLoadingPage()
             launchBackendAndLoad()
@@ -633,7 +633,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
           <div class="card">
             <h2>\(escTitle)</h2>
             <pre>\(escDetail)</pre>
-            <a class="btn" href="wereview-action://retry">重试启动</a>
+            <a class="btn" href="readview-action://retry">重试启动</a>
           </div>
         </body></html>
         """

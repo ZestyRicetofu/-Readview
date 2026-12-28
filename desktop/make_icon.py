@@ -1,4 +1,4 @@
-"""Generate the macOS AppIcon.icns bundle icon for WeReview using Pillow and iconutil."""
+"""Generate the macOS AppIcon.icns bundle icon for ReadView using Pillow and iconutil."""
 
 from __future__ import annotations
 

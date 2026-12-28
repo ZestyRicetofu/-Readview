@@ -6,7 +6,7 @@
 
 ### 环境要求
 - Python 3.11+（推荐 3.13）
-- macOS 13+（仅在打包原生 `WeReview.app` 时需要 Swift 编译器；Web 模式支持 macOS / Linux / Windows）
+- macOS 13+（仅在打包原生 `ReadView.app` 时需要 Swift 编译器；Web 模式支持 macOS / Linux / Windows）
 
 ### 启动项目
 ```bash
@@ -35,11 +35,11 @@ python3 bootstrap.py
 
 ```bash
 # 1. 全量单元、集成、架构规则与前端 ES Module 冒烟测试
-WEREVIEW_KEYCHAIN_BACKEND=memory python3 -B -m unittest discover -s tests -v
+READVIEW_KEYCHAIN_BACKEND=memory python3 -B -m unittest discover -s tests -v
 
 # 2. 若修改了 macOS 桌面端或打包脚本，请验证构建与签名
 bash desktop/build_app.sh
-codesign --verify --deep --strict dist/WeReview.app
+codesign --verify --deep --strict dist/ReadView.app
 ```
 
 ## 提交规范

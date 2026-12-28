@@ -25,8 +25,8 @@ from interface.http.app import create_server  # noqa: E402
 def _default_data_dir() -> Path:
     local_app = (os.environ.get("LOCALAPPDATA") or "").strip()
     if local_app:
-        return Path(local_app) / "WeReview"
-    return Path.home() / "AppData" / "Local" / "WeReview"
+        return Path(local_app) / "ReadView"
+    return Path.home() / "AppData" / "Local" / "ReadView"
 
 
 def _find_free_port() -> int:
@@ -44,22 +44,22 @@ def _wait_for_health(url: str, timeout_seconds: float = 12.0) -> None:
                     return
         except Exception:
             time.sleep(0.1)
-    raise RuntimeError(f"WeReview 本地服务启动超时：{url}")
+    raise RuntimeError(f"ReadView 本地服务启动超时：{url}")
 
 
 def main() -> int:
-    if not (os.environ.get("WEREVIEW_DATA_DIR") or "").strip():
+    if not (os.environ.get("READVIEW_DATA_DIR") or "").strip():
         data_dir = _default_data_dir()
         data_dir.mkdir(parents=True, exist_ok=True)
-        os.environ["WEREVIEW_DATA_DIR"] = str(data_dir)
-    os.environ.setdefault("WEREVIEW_QUIET", "1")
+        os.environ["READVIEW_DATA_DIR"] = str(data_dir)
+    os.environ.setdefault("READVIEW_QUIET", "1")
 
     bootstrap.configure_default()
     host = "127.0.0.1"
     port = _find_free_port()
     server = create_server(host, port)
 
-    server_thread = threading.Thread(target=server.serve_forever, name="wereview-http", daemon=True)
+    server_thread = threading.Thread(target=server.serve_forever, name="readview-http", daemon=True)
     server_thread.start()
 
     try:

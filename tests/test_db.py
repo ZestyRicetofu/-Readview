@@ -192,7 +192,7 @@ class TestQuestionBankDB(TempDataDirTestCase):
         # Pre-restore backups are pruned to keep at most 5
         for _ in range(6):
             db.restore_db_from_bytes(snap)
-        backups = list(db.get_db_path().parent.glob("wereview-pre-restore-*.db"))
+        backups = list(db.get_db_path().parent.glob("readview-pre-restore-*.db"))
         self.assertLessEqual(len(backups), 5)
 
     def test_concurrent_init_db_and_orphan_job_cleanup(self) -> None:
@@ -552,8 +552,8 @@ class TestReadingDataArchitecture(TempDataDirTestCase):
 
         # Verify legacy v1 DB upgrades smoothly to v4
         with tempfile.TemporaryDirectory() as v1_dir:
-            old_dir = os.environ.get("WEREVIEW_DATA_DIR")
-            os.environ["WEREVIEW_DATA_DIR"] = v1_dir
+            old_dir = os.environ.get("READVIEW_DATA_DIR")
+            os.environ["READVIEW_DATA_DIR"] = v1_dir
             try:
                 v1_path = db.get_db_path()
                 c = sqlite3.connect(str(v1_path))
@@ -634,6 +634,6 @@ class TestReadingDataArchitecture(TempDataDirTestCase):
             finally:
                 app_logging.close_logging()
                 if old_dir is None:
-                    os.environ.pop("WEREVIEW_DATA_DIR", None)
+                    os.environ.pop("READVIEW_DATA_DIR", None)
                 else:
-                    os.environ["WEREVIEW_DATA_DIR"] = old_dir
+                    os.environ["READVIEW_DATA_DIR"] = old_dir

@@ -1,1 +1,1 @@
-"""Application service layer for WeReview."""
+"""Application service layer for ReadView."""

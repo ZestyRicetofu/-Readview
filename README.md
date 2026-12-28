@@ -100,9 +100,9 @@
 
 前往 [GitHub Releases](https://github.com/ZestyRicetofu/-Readview/releases) 下载对应平台安装包：
 
-- **macOS**：`WeReview.dmg`
-  - 首次打开若遇未公证提示，可右键应用 →「打开」，或在终端执行 `xattr -cr /Applications/WeReview.app`。
-- **Windows**：`WeReview.exe`
+- **macOS**：`ReadView.dmg`
+  - 首次打开若遇未公证提示，可右键应用 →「打开」，或在终端执行 `xattr -cr /Applications/ReadView.app`。
+- **Windows**：`ReadView.exe`
   - 基于 Edge WebView2 运行；首次打开若遇 SmartScreen 提示，点击「更多信息」→「仍要运行」。
 
 ### 方式二：从源码运行

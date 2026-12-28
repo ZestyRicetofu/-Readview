@@ -68,7 +68,7 @@ def _render_anki_tsv(questions: list[dict[str, Any]]) -> bytes:
             back_parts.append(f"<i>个人想法：{thought}</i>")
         back = "<br>".join(back_parts).replace("\t", " ")
 
-        tag_str = f"WeReview WeReview::{_slug_tag(q.get('bookTitle') or '')} WeReview::{q_type}"
+        tag_str = f"ReadView ReadView::{_slug_tag(q.get('bookTitle') or '')} ReadView::{q_type}"
         lines.append(f"{front}\t{back}\t{tag_str}")
 
     return ("\n".join(lines) + "\n").encode("utf-8")
@@ -139,7 +139,7 @@ def _render_csv(questions: list[dict[str, Any]]) -> bytes:
 def _render_markdown(questions: list[dict[str, Any]]) -> bytes:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines: list[str] = [
-        f"# WeReview 题库导出（共 {len(questions)} 题）",
+        f"# ReadView 题库导出（共 {len(questions)} 题）",
         "",
         f"> 导出时间：{stamp} · 版本：{APP_VERSION}",
         "",
@@ -189,7 +189,7 @@ def _render_markdown(questions: list[dict[str, Any]]) -> bytes:
 def _render_json(questions: list[dict[str, Any]]) -> bytes:
     schemes = ports().schemes.list_quiz_schemes()
     payload = {
-        "schema": "wereview-export-v1",
+        "schema": "readview-export-v1",
         "version": APP_VERSION,
         "exportedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "schemes": schemes,
@@ -223,24 +223,24 @@ def export_questions(
         return (
             _render_anki_tsv(questions),
             "text/tab-separated-values; charset=utf-8",
-            f"wereview-anki-{stamp}.tsv",
+            f"readview-anki-{stamp}.tsv",
         )
     if norm_fmt == "csv":
         return (
             _render_csv(questions),
             "text/csv; charset=utf-8",
-            f"wereview-questions-{stamp}.csv",
+            f"readview-questions-{stamp}.csv",
         )
     if norm_fmt == "markdown":
         return (
             _render_markdown(questions),
             "text/markdown; charset=utf-8",
-            f"wereview-questions-{stamp}.md",
+            f"readview-questions-{stamp}.md",
         )
     return (
         _render_json(questions),
         "application/json; charset=utf-8",
-        f"wereview-export-{stamp}.json",
+        f"readview-export-{stamp}.json",
     )
 
 

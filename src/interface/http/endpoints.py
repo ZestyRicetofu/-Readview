@@ -73,7 +73,7 @@ class EndpointsMixin:
             HTTPStatus.OK,
             raw_bytes,
             "application/octet-stream",
-            disposition=f'attachment; filename="wereview-backup-{stamp}.db"',
+            disposition=f'attachment; filename="readview-backup-{stamp}.db"',
         )
 
     def _get_logs(self, qs: dict[str, list[str]]) -> None:
@@ -91,7 +91,7 @@ class EndpointsMixin:
             HTTPStatus.OK,
             raw_bytes,
             "text/plain; charset=utf-8",
-            disposition=f'attachment; filename="wereview-logs-{stamp}.log"',
+            disposition=f'attachment; filename="readview-logs-{stamp}.log"',
         )
 
     def _get_ai_usage(self, qs: dict[str, list[str]]) -> None:
@@ -378,9 +378,9 @@ class EndpointsMixin:
 
     def _post_db_restore_json(self, body: dict[str, Any]) -> None:
         system_service.ensure_restore_allowed()
-        confirm_hdr = (self.headers.get("X-WeReview-Confirm") or "").strip().lower()
+        confirm_hdr = (self.headers.get("X-ReadView-Confirm") or "").strip().lower()
         if body.get("confirm") is not True and confirm_hdr != "restore":
-            raise ValidationError("恢复数据库需要显式确认（X-WeReview-Confirm: restore 或 confirm=true）。")
+            raise ValidationError("恢复数据库需要显式确认（X-ReadView-Confirm: restore 或 confirm=true）。")
         raw_b64 = str(body.get("dbBase64") or "").strip()
         if not raw_b64:
             raise ValidationError("请上传有效的 SQLite .db 备份文件。")

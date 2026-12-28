@@ -1,4 +1,4 @@
-"""Modular SQLite persistence package for WeReview (backward-compatible `import db` interface)."""
+"""Modular SQLite persistence package for ReadView (backward-compatible `import db` interface)."""
 
 from __future__ import annotations
 

@@ -29,5 +29,5 @@
 
 ### 架构与安全
 - **洋葱架构落地**：拆分 `domain/`、`application/`、`services/`、`infrastructure/`、`interface/http/` 与 `bootstrap.py`，通过 `tests/test_architecture.py` AST 规则零豁免强制约束依赖方向。
-- **本地安全边界**：仅绑定 `127.0.0.1`，引入每进程随机令牌（`X-WeReview-Token`）、`Host`/`Origin` 白名单、恢复库显式确认与活跃任务互斥保护。
+- **本地安全边界**：仅绑定 `127.0.0.1`，引入每进程随机令牌（`X-ReadView-Token`）、`Host`/`Origin` 白名单、恢复库显式确认与活跃任务互斥保护。
 - **macOS 桌面打包**：原生 Swift + `WKWebView` 宿主，离线内嵌纯 Python 依赖至 `vendor/`，支持 `.dmg` 与可选 PyInstaller/公证流程。

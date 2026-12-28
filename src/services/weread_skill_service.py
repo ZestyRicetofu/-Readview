@@ -79,7 +79,7 @@ def update_weread_skills(*, timeout: int = 15) -> dict[str, Any]:
     try:
         resp = ports().http.get(
             WEREAD_SKILLS_ZIP_URL,
-            headers={"User-Agent": "WeReview-Skills-Updater"},
+            headers={"User-Agent": "ReadView-Skills-Updater"},
             timeout=timeout,
             allow_redirects=False,
         )

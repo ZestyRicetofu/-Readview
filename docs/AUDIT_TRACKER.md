@@ -1,4 +1,4 @@
-# WeReview 安全与工程审阅追踪清单 (`AUDIT_TRACKER`)
+# ReadView 安全与工程审阅追踪清单 (`AUDIT_TRACKER`)
 
 本文档记录对静态代码审阅报告的核实结果、本轮已修复项以及暂缓演进项的留存原因与后续触发条件。
 
@@ -8,11 +8,11 @@
 
 | 类别 | 问题摘要 | 修复方案与落点 |
 |---|---|---|
-| 高危 · 信任边界 | 本地 HTTP 接口零鉴权、无 Host/Origin 校验、`/api/db/restore` 允许简单请求 | `server.py` 引入 `BoundedWeReviewServer` 每进程随机 `auth_token`（注入 `static/index.html` meta 并经 `X-WeReview-Token` 校验）；增加 `Host`/`Origin` 白名单拦截 DNS 重绑定与跨站请求；`/api/db/restore` 限制仅接受 `application/octet-stream` 或 `application/json` 且强制显式确认头/字段及无活跃任务校验；公开只读探针收口为 `GET /api/health`（`desktop/WeReviewApp.swift` 对齐）；全站导出/备份链接改走带令牌 `Blob` 下载（`static/js/api.js`、`static/js/main.js`）。 |
-| 高危 · DB 恢复原子性 | `restore_db_from_bytes` 直接覆盖活动库、未校验高版本 schema、无活跃任务互斥与旧备份清理 | `db/core.py` 对齐 `_INIT_LOCK` 互斥，新增 `PRAGMA user_version > SCHEMA_VERSION` 拒绝保护；在 `db_path.parent` 同文件系统临时文件写入并执行 `PRAGMA wal_checkpoint(TRUNCATE)`、清理 stale `-wal/-shm` 后通过 `os.replace` 原子替换；自动保留最近 5 份 `wereview-pre-restore-*.db` 备份；`server.py` 拒绝后台任务运行期间恢复库。 |
+| 高危 · 信任边界 | 本地 HTTP 接口零鉴权、无 Host/Origin 校验、`/api/db/restore` 允许简单请求 | `server.py` 引入 `BoundedReadViewServer` 每进程随机 `auth_token`（注入 `static/index.html` meta 并经 `X-ReadView-Token` 校验）；增加 `Host`/`Origin` 白名单拦截 DNS 重绑定与跨站请求；`/api/db/restore` 限制仅接受 `application/octet-stream` 或 `application/json` 且强制显式确认头/字段及无活跃任务校验；公开只读探针收口为 `GET /api/health`（`desktop/ReadViewApp.swift` 对齐）；全站导出/备份链接改走带令牌 `Blob` 下载（`static/js/api.js`、`static/js/main.js`）。 |
+| 高危 · DB 恢复原子性 | `restore_db_from_bytes` 直接覆盖活动库、未校验高版本 schema、无活跃任务互斥与旧备份清理 | `db/core.py` 对齐 `_INIT_LOCK` 互斥，新增 `PRAGMA user_version > SCHEMA_VERSION` 拒绝保护；在 `db_path.parent` 同文件系统临时文件写入并执行 `PRAGMA wal_checkpoint(TRUNCATE)`、清理 stale `-wal/-shm` 后通过 `os.replace` 原子替换；自动保留最近 5 份 `readview-pre-restore-*.db` 备份；`server.py` 拒绝后台任务运行期间恢复库。 |
 | 高危 · 迁移并发与连接开销 | 30+ 公开 DB 函数频繁重开连接执行 `init_db()`、`executescript()` 隐式提交、`_connect()` 重复设 WAL | `db/core.py` 将 `_migrate_v1`/`_rebuild_notes_with_chapter_fk`/`_migrate_v2` 全部改为显式 `conn.execute(...)` 语句序列并在 `init_db()` 中使用 `_INIT_LOCK` + 单一 `BEGIN IMMEDIATE ... COMMIT` 事务；引入按 `(st_dev, st_ino, st_ctime_ns)` 索引的文件级初始化缓存；将 `PRAGMA journal_mode = WAL` 移出 `_connect()` 仅在初始化执行。 |
 | 高危 · AI 预算守卫 | 并发先查后记导致竞态超限、默认值为 0 等于关闭、UTC 日切导致北京时间早 8 点前计入前一日 | `db/usage.py` 将每日预算默认阈值（未配置时）设为 `dailyCallLimit=200` / `dailyCostLimitUsd=5.0`（保留用户显式写 `0` 为不限），日统计改为本地时区零点起算；`ai/llm_client.py` 增加 `_BUDGET_LOCK` + 在途额度预占槽 `_INFLIGHT_RESERVATIONS`，在记账完成后释放，彻底堵住并发超支竞态。 |
-| 中危 · 外部调用健壮性 | 无重试/退避/并发限流、并发度分散硬编码 | `weread_client.py` 集中管理网关并发度与限流间隔（`_GATEWAY_SEMAPHORE` + 最小请求间隔），对 `Timeout`/`ConnectionError`/HTTP `429/502/503/504` 增加指数退避重试（绝不重试鉴权与业务 `errcode`），支持 `WEREVIEW_WEREAD_SKILL_VERSION` 环境变量覆盖；`ai/llm_client.py` 增加同样瞬态退避重试并支持 `cancel_event.wait` 可中断退避，同时清除 `_http_post` 测试缝。 |
+| 中危 · 外部调用健壮性 | 无重试/退避/并发限流、并发度分散硬编码 | `weread_client.py` 集中管理网关并发度与限流间隔（`_GATEWAY_SEMAPHORE` + 最小请求间隔），对 `Timeout`/`ConnectionError`/HTTP `429/502/503/504` 增加指数退避重试（绝不重试鉴权与业务 `errcode`），支持 `READVIEW_WEREAD_SKILL_VERSION` 环境变量覆盖；`ai/llm_client.py` 增加同样瞬态退避重试并支持 `cancel_event.wait` 可中断退避，同时清除 `_http_post` 测试缝。 |
 | 中危 · 同步失败静默降级 | `_safe_shelf`/`_safe_readdata` 捕获错误直接返回 `{}` | `services/sync_service.py` 记录告警日志、写入 `summary["warnings"]`、在存在警告时将 `sync_runs.status` 标记为 `partial` 并记录 `error_message`；前端 `static/js/jobs.js` 弹出可见提示。 |
 | 中危 · 重启残留后台任务 | `background_jobs` 启动无孤儿清理 | `db/jobs.py` 与 `services/job_service.py` 新增 `fail_orphaned_jobs()`，在 `server.create_server()` 启动时自动将遗留 `queued/running/cancelling` 任务标为 `SERVER_RESTARTED` 失败。 |
 | 中危 · 钥匙串旁路 | 保存钥匙串后输入框仍留明文并随每次请求发送 | `static/js/views/settings.js` 保存至钥匙串成功后立即清空密码输入框并同步清空键状态。 |
