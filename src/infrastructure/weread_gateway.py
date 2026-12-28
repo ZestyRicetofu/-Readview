@@ -44,6 +44,12 @@ class WeReadHttpGateway:
     def fetch_similar_books(self, api_key: str, book_id: str, **kwargs: Any):
         return weread_client.fetch_similar_books(api_key, book_id, **kwargs)
 
+    def search_store(self, api_key: str, keyword: str, **kwargs: Any):
+        return weread_client.search_store(api_key, keyword, **kwargs)
+
+    def fetch_book_info(self, api_key: str, book_id: str):
+        return weread_client.fetch_book_info(api_key, book_id)
+
     def test_connection(self, api_key: str):
         return weread_client.test_connection(api_key)
 

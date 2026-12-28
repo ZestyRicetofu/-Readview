@@ -54,6 +54,7 @@ export function setupGlobalShortcuts() {
     if (e.key === "Escape") {
       const order = [
         "shortcutsModal",
+        "bookDetailModal",
         "schemeEditorModal",
         "schemeNameModal",
         "checkConfirmModal",

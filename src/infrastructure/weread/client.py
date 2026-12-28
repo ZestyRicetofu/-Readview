@@ -1320,6 +1320,13 @@ def fetch_notes_by_date(
     return result
 
 
+def _safe_int(val: Any) -> int:
+    try:
+        return int(float(val or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
 def _normalize_recommend_book(raw: dict[str, Any], *, idx: int = 0) -> dict[str, Any]:
     """Normalize a book record from `/book/recommend` or `/book/similar` without fabricating links."""
     rating_detail = raw.get("newRatingDetail")
@@ -1332,12 +1339,6 @@ def _normalize_recommend_book(raw: dict[str, Any], *, idx: int = 0) -> dict[str,
         rating_val = float(raw_rating) if raw_rating is not None and raw_rating != "" else 0.0
     except (TypeError, ValueError):
         rating_val = 0.0
-
-    def _safe_int(val: Any) -> int:
-        try:
-            return int(float(val or 0))
-        except (TypeError, ValueError):
-            return 0
 
     return {
         "bookId": str(raw.get("bookId") or "").strip(),
@@ -1461,6 +1462,204 @@ def fetch_similar_books(
         "books": books,
         "nextMaxIdx": last_idx if last_idx > safe_max_idx else safe_max_idx + len(books),
         "hasMore": len(books) > 0,
+    }
+    upgrade_info = data.get("upgrade_info")
+    if upgrade_info is not None:
+        result["upgradeInfo"] = upgrade_info
+    return result
+
+
+VALID_SEARCH_SCOPES = (0, 2, 4, 6, 10, 12, 13, 14, 16)
+
+
+def _format_publish_date(raw: Any) -> str:
+    if raw is None or raw == "":
+        return ""
+    if isinstance(raw, (int, float)):
+        return format_timestamp(raw)
+    text = str(raw).strip()
+    if text.isdigit():
+        return format_timestamp(int(text))
+    return text[:10] if len(text) >= 10 else text
+
+
+def _normalize_search_item(entry: dict[str, Any], idx: int) -> dict[str, Any]:
+    raw_idx = entry.get("searchIdx")
+    try:
+        search_idx = int(float(raw_idx)) if raw_idx is not None else idx
+    except (TypeError, ValueError):
+        search_idx = idx
+
+    book_info = entry.get("bookInfo") if isinstance(entry.get("bookInfo"), dict) else entry
+    title = str(book_info.get("title") or book_info.get("name") or entry.get("title") or "").strip()
+    book_id = str(book_info.get("bookId") or entry.get("bookId") or "").strip()
+    cover = str(book_info.get("cover") or entry.get("cover") or "").strip()
+    author = str(book_info.get("author") or entry.get("author") or "").strip()
+    intro = str(book_info.get("intro") or book_info.get("desc") or entry.get("intro") or "").strip()
+    publisher = str(book_info.get("publisher") or "").strip()
+    category = str(book_info.get("category") or "").strip()
+    soldout = bool(int(book_info.get("soldout") or 0))
+    reader_link = str(book_info.get("readerLink") or entry.get("readerLink") or "").strip()
+    deep_link = str(book_info.get("deepLink") or entry.get("deepLink") or "").strip()
+
+    raw_rating = entry.get("newRating") if entry.get("newRating") is not None else book_info.get("newRating")
+    rating_val = 0.0
+    try:
+        if raw_rating is not None:
+            rating_val = float(raw_rating)
+    except (TypeError, ValueError):
+        rating_val = 0.0
+    if rating_val > 100:
+        rating_val = rating_val / 10.0
+
+    rating_detail = entry.get("newRatingDetail") or book_info.get("newRatingDetail") or {}
+    rating_title = str(rating_detail.get("title") or "").strip() if isinstance(rating_detail, dict) else ""
+
+    raw_reading_cnt = entry.get("readingCount") if entry.get("readingCount") is not None else book_info.get("readingCount")
+    raw_rating_cnt = entry.get("newRatingCount") if entry.get("newRatingCount") is not None else book_info.get("newRatingCount")
+    item_type = "book" if (book_id or cover) else "generic"
+
+    return {
+        "itemType": item_type,
+        "bookId": book_id,
+        "title": title or "未命名条目",
+        "author": author,
+        "cover": cover,
+        "intro": intro,
+        "publisher": publisher,
+        "category": category,
+        "soldout": soldout,
+        "readingCount": _safe_int(raw_reading_cnt),
+        "newRating": rating_val,
+        "newRatingCount": _safe_int(raw_rating_cnt),
+        "ratingTitle": rating_title,
+        "readerLink": reader_link,
+        "deepLink": deep_link,
+        "searchIdx": search_idx,
+    }
+
+
+def search_store(
+    api_key: str,
+    keyword: str,
+    *,
+    scope: int = 10,
+    context: str = "",
+    max_idx: int = 0,
+    count: int | None = None,
+) -> dict[str, Any]:
+    """Search the WeRead store via `/store/search` (V3) without filtering by returned group scope."""
+    cleaned_kw = str(keyword or "").strip()
+    if not cleaned_kw:
+        raise WeReadError("请输入搜索关键词。")
+
+    try:
+        req_scope = int(scope)
+    except (TypeError, ValueError):
+        req_scope = 10
+    if req_scope not in VALID_SEARCH_SCOPES:
+        req_scope = 10
+
+    safe_max_idx = max(0, int(max_idx or 0))
+    cleaned_ctx = str(context or "").strip() or f"搜索「{cleaned_kw}」"
+
+    payload: dict[str, Any] = {
+        "keyword": cleaned_kw,
+        "scope": req_scope,
+        "context": cleaned_ctx,
+        "maxIdx": safe_max_idx,
+    }
+    if count is not None:
+        safe_count = max(1, min(50, int(count)))
+        payload["count"] = safe_count
+
+    data = call_gateway(api_key, "/store/search", payload)
+    raw_results = data.get("results") if isinstance(data.get("results"), list) else []
+
+    groups: list[dict[str, Any]] = []
+    last_search_idx = safe_max_idx
+    total_returned = 0
+
+    for g_pos, grp in enumerate(raw_results):
+        if not isinstance(grp, dict):
+            continue
+        raw_books = grp.get("books") if isinstance(grp.get("books"), list) else []
+        items: list[dict[str, Any]] = []
+        for i_pos, entry in enumerate(raw_books, start=1):
+            if not isinstance(entry, dict):
+                continue
+            item = _normalize_search_item(entry, idx=safe_max_idx + total_returned + i_pos)
+            last_search_idx = max(last_search_idx, int(item["searchIdx"] or 0))
+            items.append(item)
+        if not items:
+            continue
+        total_returned += len(items)
+        groups.append(
+            {
+                "title": str(grp.get("title") or ("相关结果" if g_pos == 0 else "更多结果")).strip(),
+                "scope": _safe_int(grp.get("scope")),
+                "scopeCount": _safe_int(grp.get("scopeCount")),
+                "currentCount": len(items),
+                "items": items,
+            }
+        )
+
+    raw_has_more = data.get("hasMore")
+    has_more = bool(_safe_int(raw_has_more) == 1 and total_returned > 0)
+    next_max_idx = last_search_idx if last_search_idx > safe_max_idx else safe_max_idx + total_returned
+
+    result: dict[str, Any] = {
+        "keyword": cleaned_kw,
+        "scope": req_scope,
+        "sid": str(data.get("sid") or "").strip(),
+        "groups": groups,
+        "returnedCount": total_returned,
+        "nextMaxIdx": next_max_idx,
+        "hasMore": has_more,
+    }
+    upgrade_info = data.get("upgrade_info")
+    if upgrade_info is not None:
+        result["upgradeInfo"] = upgrade_info
+    return result
+
+
+def fetch_book_info(api_key: str, book_id: str) -> dict[str, Any]:
+    """Fetch full metadata for a single book via WeRead `/book/info`."""
+    bid = str(book_id or "").strip()
+    if not bid:
+        raise WeReadError("缺少 bookId 参数。")
+
+    data = call_gateway(api_key, "/book/info", {"bookId": bid})
+    raw_rating = data.get("newRating")
+    rating_val = 0.0
+    try:
+        if raw_rating is not None:
+            rating_val = float(raw_rating)
+    except (TypeError, ValueError):
+        rating_val = 0.0
+    if rating_val > 100:
+        rating_val = rating_val / 10.0
+
+    rating_detail = data.get("newRatingDetail") if isinstance(data.get("newRatingDetail"), dict) else {}
+    rating_title = str(rating_detail.get("title") or "").strip()
+
+    result: dict[str, Any] = {
+        "bookId": str(data.get("bookId") or bid).strip(),
+        "title": str(data.get("title") or "未命名书籍").strip(),
+        "author": str(data.get("author") or "未知作者").strip(),
+        "translator": str(data.get("translator") or "").strip(),
+        "cover": str(data.get("cover") or "").strip(),
+        "intro": str(data.get("intro") or "").strip(),
+        "category": str(data.get("category") or "").strip(),
+        "publisher": str(data.get("publisher") or "").strip(),
+        "publishTime": _format_publish_date(data.get("publishTime")),
+        "isbn": str(data.get("isbn") or "").strip(),
+        "wordCount": _safe_int(data.get("wordCount")),
+        "newRating": rating_val,
+        "newRatingCount": _safe_int(data.get("newRatingCount")),
+        "ratingTitle": rating_title,
+        "readerLink": str(data.get("readerLink") or "").strip(),
+        "deepLink": str(data.get("deepLink") or "").strip(),
     }
     upgrade_info = data.get("upgrade_info")
     if upgrade_info is not None:

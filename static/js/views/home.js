@@ -10,6 +10,7 @@ const NAV_LABELS = {
   "home:more": "更多",
   stats: "个人中心",
   recommend: "荐书",
+  search: "检索",
   date: "按日期温习",
   book: "按书目温习",
   suggest: "推荐复习",
@@ -148,6 +149,7 @@ export function setView(viewName, options = {}) {
     suggest: "suggestView",
     stats: "statsView",
     recommend: "recommendView",
+    search: "searchView",
     quiz: "quizView",
     summary: "summaryView",
   };

@@ -108,7 +108,7 @@
             </div>
             <div class="mode-content">
               <span class="mode-title">更多</span>
-              <span class="mode-desc">荐书、设置与关于</span>
+              <span class="mode-desc">检索、荐书、设置与关于</span>
             </div>
           </button>
         </div>
@@ -147,7 +147,19 @@
         </div>
 
         <!-- 二级入口 B：更多 -->
-        <div id="homeLevel2More" class="home-stage home-sub-grid hidden">
+        <div id="homeLevel2More" class="home-stage home-sub-grid is-four hidden">
+          <button type="button" id="enterSearchBtn" class="mode-card mode-card-search">
+            <span class="mode-snow-cap mode-snow-cap--a" aria-hidden="true"></span>
+            <div class="mode-compact-top">
+              <div class="mode-icon" aria-hidden="true">⌕</div>
+              <span class="mode-arrow" aria-hidden="true">→</span>
+            </div>
+            <div class="mode-content">
+              <span class="mode-title">检索</span>
+              <span class="mode-desc">搜索电子书、作者、书单与全文</span>
+            </div>
+          </button>
+
           <button type="button" id="enterRecommendBtn" class="mode-card mode-card-more">
             <span class="mode-snow-cap mode-snow-cap--b" aria-hidden="true"></span>
             <div class="mode-compact-top">
@@ -903,6 +915,52 @@
 
       <div id="recommendMoreWrap" class="recommend-more-wrap hidden">
         <button type="button" id="recommendLoadMoreBtn" class="btn-ghost">加载更多推荐</button>
+      </div>
+    </section>
+
+    <!-- 子视图 2.95：书城检索 -->
+    <section id="searchView" class="view-section hidden" aria-labelledby="searchViewTitle">
+      <div class="card search-hero-card">
+        <div class="search-hero-top">
+          <h2 id="searchViewTitle">检索</h2>
+          <span id="searchStatusText" class="muted small-text" role="status" aria-live="polite"></span>
+        </div>
+
+        <form id="storeSearchForm" class="search-bar-shell" role="search">
+          <span class="search-bar-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="storeSearchInput"
+            placeholder="搜索书名、作者、书单或全文…"
+            autocomplete="off"
+          />
+          <button type="button" id="storeSearchClearBtn" class="input-clear-btn is-empty" aria-label="清空关键词" title="清空">×</button>
+          <button type="submit" id="storeSearchBtn" class="btn-primary btn-small search-submit-btn">搜索</button>
+        </form>
+
+        <div class="search-scope-tabs" role="tablist" aria-label="检索分类">
+          <button type="button" class="search-scope-tab is-active" data-search-scope="10" role="tab" aria-selected="true">电子书</button>
+          <button type="button" class="search-scope-tab" data-search-scope="0" role="tab" aria-selected="false">全部</button>
+          <button type="button" class="search-scope-tab" data-search-scope="16" role="tab" aria-selected="false">网文小说</button>
+          <button type="button" class="search-scope-tab" data-search-scope="14" role="tab" aria-selected="false">微信听书</button>
+          <button type="button" class="search-scope-tab" data-search-scope="6" role="tab" aria-selected="false">作者</button>
+          <button type="button" class="search-scope-tab" data-search-scope="12" role="tab" aria-selected="false">全文</button>
+          <button type="button" class="search-scope-tab" data-search-scope="13" role="tab" aria-selected="false">书单</button>
+          <button type="button" class="search-scope-tab" data-search-scope="2" role="tab" aria-selected="false">公众号</button>
+          <button type="button" class="search-scope-tab" data-search-scope="4" role="tab" aria-selected="false">文章</button>
+        </div>
+
+        <div id="searchHistoryRow" class="search-history-row hidden">
+          <span class="search-history-label muted small-text">最近</span>
+          <div id="searchHistoryChips" class="search-history-chips"></div>
+          <button type="button" id="clearSearchHistoryBtn" class="btn-link search-history-clear">清空</button>
+        </div>
+      </div>
+
+      <div id="searchResultsWrap" class="search-results-wrap"></div>
+
+      <div id="searchMoreWrap" class="recommend-more-wrap hidden">
+        <button type="button" id="searchLoadMoreBtn" class="btn-ghost">加载更多</button>
       </div>
     </section>
 
@@ -1935,6 +1993,18 @@
         <button type="button" class="btn-ghost modal-close-btn" data-close-modal="schemeEditorModal">取消</button>
         <button type="button" id="confirmEditorSchemeBtn" class="btn-primary">保存方案</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：书籍详情 -->
+  <div id="bookDetailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bookDetailTitle">
+    <div class="modal-dialog modal-dialog-book-detail">
+      <div class="modal-header">
+        <h3 id="bookDetailTitle">书籍详情</h3>
+        <button type="button" class="btn-ghost btn-small modal-close-btn" data-close-modal="bookDetailModal">关闭</button>
+      </div>
+      <div id="bookDetailBody" class="modal-body book-detail-body"></div>
+      <div id="bookDetailFooter" class="modal-footer book-detail-footer"></div>
     </div>
   </div>
 

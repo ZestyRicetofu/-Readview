@@ -66,6 +66,7 @@ import {
   updateWeReadSkills,
 } from "./views/settings.js";
 import { enterRecommendView, fetchRecommendations, fetchSimilarRecommendations } from "./views/recommend.js";
+import { clearSearchHistory, enterSearchView, openBookDetailModal, openSimilarFromSearch, runStoreSearch, setSearchScope } from "./views/search.js";
 import { enterStatsView, fetchStatsCalendar, fetchStatsOverview, jumpToDateFromStats, renderStatsCalendar, switchStatsTab } from "./views/stats.js";
 import { jumpToQuizQuestion, openQuizSummary } from "./views/summary.js";
 
@@ -76,6 +77,7 @@ function wireHooks() {
   hooks.onSyncJobCompleted = refreshActiveViewData;
   hooks.openSettingsModal = openSettingsModal;
   hooks.enterRecommendView = enterRecommendView;
+  hooks.enterSearchView = enterSearchView;
   hooks.handleQuizShortcut = handleQuizShortcut;
   hooks.onSettingsOpened = (tabKey) => {
     if (tabKey === "advanced" || tabKey === "api") {
@@ -200,6 +202,59 @@ function bindEvents() {
   $("enterBookReviewBtn").addEventListener("click", enterBookReview);
   $("enterSuggestReviewBtn").addEventListener("click", enterSuggestReview);
   $("enterRecommendBtn").addEventListener("click", enterRecommendView);
+  $("enterSearchBtn").addEventListener("click", enterSearchView);
+  $("storeSearchForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runStoreSearch(false);
+  });
+  $("storeSearchInput")?.addEventListener("input", () => {
+    const val = $("storeSearchInput")?.value || "";
+    $("storeSearchClearBtn")?.classList.toggle("is-empty", !val);
+  });
+  $("storeSearchClearBtn")?.addEventListener("click", () => {
+    const input = $("storeSearchInput");
+    if (!input) return;
+    input.value = "";
+    $("storeSearchClearBtn")?.classList.add("is-empty");
+    input.focus();
+  });
+  document.querySelectorAll(".search-scope-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setSearchScope(btn.dataset.searchScope));
+  });
+  $("searchHistoryChips")?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".search-history-chip[data-history-keyword]");
+    if (!chip) return;
+    const kw = chip.dataset.historyKeyword || "";
+    if ($("storeSearchInput")) {
+      $("storeSearchInput").value = kw;
+      $("storeSearchClearBtn")?.classList.toggle("is-empty", !kw);
+    }
+    runStoreSearch(false);
+  });
+  $("clearSearchHistoryBtn")?.addEventListener("click", clearSearchHistory);
+  $("searchLoadMoreBtn")?.addEventListener("click", () => runStoreSearch(true));
+  $("searchResultsWrap")?.addEventListener("click", (e) => {
+    const detailBtn = e.target.closest(".search-detail-btn");
+    if (detailBtn) {
+      openBookDetailModal(detailBtn.dataset.bookId, detailBtn.dataset.bookTitle);
+      return;
+    }
+    const simBtn = e.target.closest(".search-similar-btn");
+    if (simBtn) {
+      openSimilarFromSearch(simBtn.dataset.bookId, simBtn.dataset.bookTitle);
+    }
+  });
+  $("bookDetailFooter")?.addEventListener("click", (e) => {
+    const closeBtn = e.target.closest(".modal-close-btn[data-close-modal]");
+    if (closeBtn) {
+      closeModal(closeBtn.dataset.closeModal);
+      return;
+    }
+    const simBtn = e.target.closest(".book-detail-similar-btn");
+    if (simBtn) {
+      openSimilarFromSearch(simBtn.dataset.bookId, simBtn.dataset.bookTitle);
+    }
+  });
   $("refreshRecommendBtn")?.addEventListener("click", () => {
     if (state.recommend.mode === "similar" && state.recommend.sourceBookId) {
       fetchSimilarRecommendations(state.recommend.sourceBookId, state.recommend.sourceBookTitle, false);

@@ -672,6 +672,8 @@ export async function finalizeSaveApi() {
     await enterStatsView();
   } else if (pending === "recommend" && hasWeReadAuthConfigured()) {
     await hooks.enterRecommendView();
+  } else if (pending === "search" && hasWeReadAuthConfigured()) {
+    await hooks.enterSearchView();
   } else {
     if (state.view === "stats") {
       await fetchStatsOverview(state.statsMode);

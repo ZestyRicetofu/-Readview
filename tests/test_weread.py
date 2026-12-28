@@ -515,3 +515,96 @@ class TestWeReadClient(unittest.TestCase):
 
         with self.assertRaises(weread_client.WeReadError):
             weread_client.fetch_similar_books("wrk-test", "")
+
+    def test_search_store_and_book_info(self) -> None:
+        # scope=10 request often receives results[].scope=17; must NOT filter it out.
+        search_payload = {
+            "sid": "sid-search-1",
+            "hasMore": 1,
+            "results": [
+                {
+                    "title": "电子书",
+                    "scope": 17,
+                    "scopeCount": 120,
+                    "books": [
+                        {
+                            "searchIdx": 3,
+                            "readingCount": 5400,
+                            "newRating": 93.0,
+                            "newRatingCount": 2100,
+                            "newRatingDetail": {"title": "神作"},
+                            "bookInfo": {
+                                "bookId": "b-3body",
+                                "title": "三体",
+                                "author": "刘慈欣",
+                                "publisher": "重庆出版社",
+                                "category": "科幻",
+                                "soldout": 1,
+                                "readerLink": "weread://reader?bookId=b-3body",
+                            },
+                        }
+                    ],
+                }
+            ],
+        }
+        with patch("infrastructure.weread.client.call_gateway", return_value=search_payload) as mock_gw:
+            res = weread_client.search_store("wrk-test", "三体", scope=10, context="帮我搜一下三体", max_idx=0)
+            self.assertEqual(res["scope"], 10)
+            self.assertEqual(len(res["groups"]), 1)
+            self.assertEqual(res["groups"][0]["scope"], 17)
+            item = res["groups"][0]["items"][0]
+            self.assertEqual(item["title"], "三体")
+            self.assertTrue(item["soldout"])
+            self.assertEqual(item["ratingTitle"], "神作")
+            self.assertEqual(res["nextMaxIdx"], 3)
+            self.assertTrue(res["hasMore"])
+            # count omitted when None
+            mock_gw.assert_called_once_with(
+                "wrk-test",
+                "/store/search",
+                {"keyword": "三体", "scope": 10, "context": "帮我搜一下三体", "maxIdx": 0},
+            )
+
+        multi_payload = {
+            "sid": "sid-multi",
+            "hasMore": 0,
+            "results": [
+                {"title": "电子书", "scope": 17, "books": [{"searchIdx": 1, "bookInfo": {"bookId": "b1", "title": "书A"}}]},
+                {"title": "作者", "scope": 6, "books": [{"searchIdx": 2, "title": "刘慈欣"}]},
+            ],
+        }
+        with patch("infrastructure.weread.client.call_gateway", return_value=multi_payload):
+            res_multi = weread_client.search_store("wrk-test", "刘慈欣", scope=0)
+            self.assertEqual(len(res_multi["groups"]), 2)
+            self.assertEqual(res_multi["groups"][1]["items"][0]["itemType"], "generic")
+            self.assertFalse(res_multi["hasMore"])
+
+        info_payload = {
+            "bookId": "b-3body",
+            "title": "三体",
+            "author": "刘慈欣",
+            "translator": "",
+            "cover": "https://example.com/3body.jpg",
+            "intro": "地球往事三部曲",
+            "category": "科幻",
+            "publisher": "重庆出版社",
+            "publishTime": 1704067200,
+            "isbn": "9787536692930",
+            "wordCount": 200000,
+            "newRating": 93.0,
+            "newRatingCount": 2100,
+            "newRatingDetail": {"title": "神作"},
+            "readerLink": "weread://reader?bookId=b-3body",
+        }
+        with patch("infrastructure.weread.client.call_gateway", return_value=info_payload) as mock_gw:
+            info = weread_client.fetch_book_info("wrk-test", "b-3body")
+            self.assertEqual(info["title"], "三体")
+            self.assertEqual(info["publishTime"], "2024-01-01")
+            self.assertEqual(info["wordCount"], 200000)
+            self.assertEqual(info["ratingTitle"], "神作")
+            mock_gw.assert_called_once_with("wrk-test", "/book/info", {"bookId": "b-3body"})
+
+        with self.assertRaises(weread_client.WeReadError):
+            weread_client.search_store("wrk-test", "   ")
+        with self.assertRaises(weread_client.WeReadError):
+            weread_client.fetch_book_info("wrk-test", "")

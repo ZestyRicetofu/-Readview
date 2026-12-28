@@ -155,7 +155,7 @@ export function createBuilderStateFromScheme(scheme) {
 }
 
 export const state = {
-  view: "home", // "home" | "date" | "book" | "suggest" | "stats" | "recommend" | "quiz" | "summary"
+  view: "home", // "home" | "date" | "book" | "suggest" | "stats" | "recommend" | "search" | "quiz" | "summary"
   homeLevel: "root", // "root" | "review" | "more"
   navStack: [{ view: "home", homeLevel: "root" }],
   settingsTab: "api", // "api" | "general" | "advanced" | "storage" | "about"
@@ -249,6 +249,15 @@ export const state = {
     hasMore: false,
     loading: false,
   },
+  search: {
+    keyword: "",
+    scope: 10,
+    groups: [],
+    nextMaxIdx: 0,
+    hasMore: false,
+    loading: false,
+    hasSearched: false,
+  },
   quizSource: "book",
   quizBookContext: null,
   quizScope: null,
@@ -267,6 +276,7 @@ export const hooks = {
   onSyncJobCompleted: async () => {},
   openSettingsModal: (_tab) => {},
   enterRecommendView: async () => {},
+  enterSearchView: async () => {},
   handleQuizShortcut: (_event) => false,
   refreshSelectedCounts: {
     date: () => state.dateSelectedIds.size > 0,

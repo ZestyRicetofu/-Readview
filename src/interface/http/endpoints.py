@@ -244,6 +244,33 @@ class EndpointsMixin:
             )
         )
 
+    def _post_weread_search(self, body: dict[str, Any]) -> None:
+        raw_scope = body.get("scope")
+        try:
+            scope_val = int(raw_scope) if raw_scope is not None else 10
+        except (TypeError, ValueError):
+            scope_val = 10
+        raw_count = body.get("count")
+        count_val = int(raw_count) if raw_count not in (None, "") else None
+        self._send_ok(
+            reading_service.search_store(
+                api_key=settings_service.resolve_weread_key(body),
+                keyword=str(body.get("keyword") or ""),
+                scope=scope_val,
+                context=str(body.get("context") or ""),
+                max_idx=int(body.get("maxIdx") or 0),
+                count=count_val,
+            )
+        )
+
+    def _post_weread_book_info(self, body: dict[str, Any]) -> None:
+        self._send_ok(
+            reading_service.get_book_info(
+                api_key=settings_service.resolve_weread_key(body),
+                book_id=str(body.get("bookId") or ""),
+            )
+        )
+
     def _post_ai_generate_questions(self, body: dict[str, Any]) -> None:
         self._send_ok(
             quiz_service.generate_simple_quiz(
@@ -437,6 +464,8 @@ class EndpointsMixin:
         "/api/review/recommendations": _post_review_recommendations,
         "/api/weread/recommend": _post_weread_recommend,
         "/api/weread/similar": _post_weread_similar,
+        "/api/weread/search": _post_weread_search,
+        "/api/weread/book-info": _post_weread_book_info,
         "/api/ai/generate-questions": _post_ai_generate_questions,
         "/api/ai/grade-answer": _post_ai_grade_answer,
         "/api/questions/pool-stats": _post_questions_pool_stats,

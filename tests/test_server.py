@@ -684,6 +684,11 @@ class TestServerIntegration(unittest.TestCase):
             "recommendBooksGrid",
             "refreshRecommendBtn",
             "recommendLoadMoreBtn",
+            "检索",
+            "enterSearchBtn",
+            "searchView",
+            "storeSearchInput",
+            "bookDetailModal",
         ):
             self.assertIn(token, r_index.text)
 
@@ -764,3 +769,58 @@ class TestServerIntegration(unittest.TestCase):
             self.assertEqual(r_sim.status_code, 200)
             self.assertEqual(r_sim.json()["data"]["sessionId"], "sid-1")
             m_sim.assert_called_once()
+
+        # Search & book-info validation + mocked happy paths
+        r_srch_noauth = self.auth_session.post(
+            f"{self.base_url}/api/weread/search",
+            json={"wereadApiKey": "", "useEnvWeReadKey": False, "useKeychain": False, "keyword": "三体"},
+            timeout=5,
+        )
+        self.assertEqual(r_srch_noauth.status_code, 400)
+        self.assertEqual(r_srch_noauth.json()["code"], "AUTH_MISSING")
+
+        r_srch_nokw = self.auth_session.post(
+            f"{self.base_url}/api/weread/search",
+            json={"wereadApiKey": "wrk-demo", "keyword": "   "},
+            timeout=5,
+        )
+        self.assertEqual(r_srch_nokw.status_code, 400)
+        self.assertEqual(r_srch_nokw.json()["code"], "VALIDATION_ERROR")
+
+        r_info_nobid = self.auth_session.post(
+            f"{self.base_url}/api/weread/book-info",
+            json={"wereadApiKey": "wrk-demo", "bookId": ""},
+            timeout=5,
+        )
+        self.assertEqual(r_info_nobid.status_code, 400)
+        self.assertEqual(r_info_nobid.json()["code"], "VALIDATION_ERROR")
+
+        fake_search = {
+            "keyword": "三体",
+            "scope": 10,
+            "sid": "s1",
+            "groups": [{"title": "电子书", "scope": 17, "scopeCount": 1, "currentCount": 1, "items": [{"itemType": "book", "bookId": "b1", "title": "三体"}]}],
+            "returnedCount": 1,
+            "nextMaxIdx": 1,
+            "hasMore": False,
+        }
+        with patch("infrastructure.weread.client.search_store", return_value=fake_search) as m_srch:
+            r_srch = self.auth_session.post(
+                f"{self.base_url}/api/weread/search",
+                json={"wereadApiKey": "wrk-demo", "keyword": "三体", "scope": 10, "context": "搜三体"},
+                timeout=5,
+            )
+            self.assertEqual(r_srch.status_code, 200)
+            self.assertEqual(r_srch.json()["data"]["groups"][0]["items"][0]["title"], "三体")
+            m_srch.assert_called_once()
+
+        fake_info = {"bookId": "b1", "title": "三体", "author": "刘慈欣", "publishTime": "2024-01-01"}
+        with patch("infrastructure.weread.client.fetch_book_info", return_value=fake_info) as m_info:
+            r_info = self.auth_session.post(
+                f"{self.base_url}/api/weread/book-info",
+                json={"wereadApiKey": "wrk-demo", "bookId": "b1"},
+                timeout=5,
+            )
+            self.assertEqual(r_info.status_code, 200)
+            self.assertEqual(r_info.json()["data"]["title"], "三体")
+            m_info.assert_called_once()

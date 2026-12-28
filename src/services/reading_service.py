@@ -186,3 +186,37 @@ def get_similar_books(
         max_idx=int(max_idx or 0),
         session_id=str(session_id or "").strip(),
     )
+
+
+def search_store(
+    *,
+    api_key: str,
+    keyword: str,
+    scope: int = 10,
+    context: str = "",
+    max_idx: int = 0,
+    count: int | None = None,
+) -> dict[str, Any]:
+    """Search the WeRead store via `/store/search`."""
+    kw = str(keyword or "").strip()
+    if not kw:
+        raise ValidationError("请输入搜索关键词。")
+    key = _require_key(api_key)
+    safe_count = int(count) if count is not None and int(count) > 0 else None
+    return ports().weread.search_store(
+        key,
+        kw,
+        scope=int(scope),
+        context=str(context or "").strip(),
+        max_idx=int(max_idx or 0),
+        count=safe_count,
+    )
+
+
+def get_book_info(*, api_key: str, book_id: str) -> dict[str, Any]:
+    """Fetch book metadata from WeRead `/book/info`."""
+    bid = str(book_id or "").strip()
+    if not bid:
+        raise ValidationError("缺少 bookId 参数。")
+    key = _require_key(api_key)
+    return ports().weread.fetch_book_info(key, bid)
