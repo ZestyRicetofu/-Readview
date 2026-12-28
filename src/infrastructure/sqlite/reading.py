@@ -1210,3 +1210,102 @@ def query_reading_calendar(year: int, month: int) -> dict[str, Any]:
         "days": days_map,
         "fromLocalDb": True,
     }
+
+
+def query_review_recommendation_inputs() -> dict[str, Any]:
+    """Load synced books, active notes, and question-bank wrong/review stats for rule evaluation."""
+    init_db()
+    with _connect() as conn:
+        book_rows = conn.execute(
+            """
+            SELECT * FROM books
+            WHERE in_notebooks = 1
+               OR EXISTS (
+                   SELECT 1 FROM notes n
+                   WHERE n.book_id = books.book_id AND n.is_deleted = 0
+               )
+            ORDER BY last_note_sort DESC, read_update_time DESC, updated_at DESC
+            """
+        ).fetchall()
+        note_rows = conn.execute(
+            """
+            SELECT * FROM notes
+            WHERE is_deleted = 0
+            ORDER BY latest_activity_date DESC, create_time DESC, rowid DESC
+            """
+        ).fetchall()
+        q_rows = conn.execute(
+            """
+            SELECT
+                book_id,
+                COUNT(*) AS question_count,
+                SUM(
+                    CASE
+                        WHEN question_category IN ('choice', 'true_false', 'fill_blank')
+                         AND attempt_count > 0
+                         AND COALESCE(last_is_full_score, 0) = 0
+                        THEN 1 ELSE 0
+                    END
+                ) AS wrong_count,
+                MAX(NULLIF(last_answered_at, '')) AS last_reviewed_at
+            FROM questions
+            WHERE is_voided = 0 AND book_id != ''
+            GROUP BY book_id
+            """
+        ).fetchall()
+        last_synced = _get_meta_in_conn(conn, "reading_last_synced_at", "")
+
+    notes_by_book: dict[str, list[dict[str, Any]]] = {}
+    for nr in note_rows:
+        bid = str(nr["book_id"])
+        note = _row_to_note_dict(nr)
+        note["latestActivityDate"] = str(nr["latest_activity_date"] or note["date"] or "")
+        notes_by_book.setdefault(bid, []).append(note)
+
+    qstats_by_book: dict[str, dict[str, Any]] = {}
+    for qr in q_rows:
+        bid = str(qr["book_id"])
+        raw_rev = str(qr["last_reviewed_at"] or "").strip()
+        qstats_by_book[bid] = {
+            "questionCount": int(qr["question_count"] or 0),
+            "wrongCount": int(qr["wrong_count"] or 0),
+            "lastReviewedDate": raw_rev[:10] if len(raw_rev) >= 10 else "",
+        }
+
+    books: list[dict[str, Any]] = []
+    for br in book_rows:
+        d = dict(br)
+        bid = str(d["book_id"])
+        b_notes = notes_by_book.get(bid, [])
+        qs = qstats_by_book.get(bid) or {}
+        rt_sec = int(d.get("read_time_seconds") or 0)
+        books.append(
+            {
+                "bookId": bid,
+                "title": str(d.get("title") or "未命名书籍"),
+                "author": str(d.get("author") or "未知作者"),
+                "cover": str(d.get("cover") or ""),
+                "primaryCategory": str(d.get("primary_category") or "未分类"),
+                "categoryRaw": str(d.get("category_raw") or ""),
+                "readerLink": str(d.get("reader_link") or ""),
+                "deepLink": str(d.get("deep_link") or ""),
+                "finishReading": bool(d.get("finish_reading")),
+                "readingProgress": float(d.get("reading_progress") or 0),
+                "markedStatus": int(d.get("marked_status") or 0),
+                "readUpdateDate": str(d.get("read_update_date") or ""),
+                "updatedDate": str(d.get("updated_date") or ""),
+                "readTimeSeconds": rt_sec,
+                "readTimeFormatted": _format_duration_cn(rt_sec),
+                "readTimeSource": str(d.get("read_time_source") or "none"),
+                "totalNoteCount": max(len(b_notes), int(d.get("total_note_count") or 0)),
+                "questionCount": int(qs.get("questionCount") or 0),
+                "wrongCount": int(qs.get("wrongCount") or 0),
+                "lastReviewedDate": str(qs.get("lastReviewedDate") or ""),
+                "notes": b_notes,
+            }
+        )
+
+    return {
+        "books": books,
+        "lastSyncedAt": last_synced,
+    }

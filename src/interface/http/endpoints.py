@@ -214,6 +214,14 @@ class EndpointsMixin:
             )
         )
 
+    def _post_review_recommendations(self, body: dict[str, Any]) -> None:
+        self._send_ok(
+            reading_service.get_review_recommendations(
+                api_key=settings_service.resolve_weread_key(body),
+                force_refresh=bool(body.get("forceRefresh")),
+            )
+        )
+
     def _post_weread_recommend(self, body: dict[str, Any]) -> None:
         self._send_ok(
             reading_service.get_book_recommendations(
@@ -426,6 +434,7 @@ class EndpointsMixin:
         "/api/stats/overview": _post_stats_overview,
         "/api/weread/notes-by-topic": _post_weread_notes_by_topic,
         "/api/weread/notes-by-date": _post_weread_notes_by_date,
+        "/api/review/recommendations": _post_review_recommendations,
         "/api/weread/recommend": _post_weread_recommend,
         "/api/weread/similar": _post_weread_similar,
         "/api/ai/generate-questions": _post_ai_generate_questions,

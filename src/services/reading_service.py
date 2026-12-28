@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+import os
+from pathlib import Path
 from typing import Any
 
 from application.context import ports
 from domain.errors import AuthMissingError, ValidationError
+from domain.review_recommendations import (
+    evaluate_review_recommendations,
+    load_review_recommendation_rules,
+)
 from .sync_service import get_or_sync_calendar, sync_reading_data, sync_single_book
 
 
@@ -103,6 +109,42 @@ def get_notes_by_date(
             result["upgradeInfo"] = sync_res["upgradeInfo"]
         return result
     return ports().reading.query_notes_by_date(s_date, e_date, all_notes=bool(all_notes))
+
+
+def get_review_recommendations(
+    *,
+    api_key: str,
+    force_refresh: bool = False,
+) -> dict[str, Any]:
+    """Recommend review scopes from local synced reading history using externalized JSON rules."""
+    upgrade_info: dict[str, Any] | None = None
+    if force_refresh or not ports().reading.has_synced_reading_data():
+        key = _require_key(api_key)
+        sync_res = sync_reading_data(key, force_full=force_refresh)
+        if isinstance(sync_res.get("upgradeInfo"), dict):
+            upgrade_info = sync_res["upgradeInfo"]
+
+    inputs = ports().reading.query_review_recommendation_inputs()
+    env_override = (os.environ.get("WEREVIEW_REVIEW_RULES_PATH") or "").strip()
+    override_path = (
+        Path(env_override).expanduser()
+        if env_override
+        else ports().system.get_db_path().parent / "review_recommendation_rules.json"
+    )
+    rules_config, rules_path = load_review_recommendation_rules(override_path)
+    recs = evaluate_review_recommendations(inputs.get("books") or [], rules_config)
+
+    result: dict[str, Any] = {
+        "recommendations": recs,
+        "totalCount": len(recs),
+        "rulesVersion": str(rules_config.get("version") or "1.0"),
+        "rulesPath": rules_path,
+        "fromLocalDb": True,
+        "lastSyncedAt": str(inputs.get("lastSyncedAt") or ""),
+    }
+    if upgrade_info is not None:
+        result["upgradeInfo"] = upgrade_info
+    return result
 
 
 def get_book_recommendations(

@@ -24,7 +24,7 @@ import { goBackOneLevel, goHome, openSettingsModal, setView, switchHomeLevel, sw
 import { handleAppealClick, handleClarifyClick, handleFavoriteClick, handleOptionClick, handleQuizShortcut, handleResolveAppeal, handleToggleSourceQuote, startQuizFromSource, submitQuestionAnswer } from "./views/quiz.js";
 import { enterBookReview, fetchNotebooks, filterBooks, renderBookChapterPicker, renderBookNotes, selectBook } from "./views/review_book.js";
 import { applyDateRangeSelection, enterDateReview, fetchDateNotes, fetchReadingCalendar, getVisibleDateDays, renderDateBooks, renderDateNotes, renderReadingCalendar } from "./views/review_date.js";
-import { enterTopicReview, fetchTopicNotes, renderTopicNotes } from "./views/review_topic.js";
+import { enterSuggestReview, fetchReviewRecommendations, renderSuggestNotes, selectSuggestion } from "./views/review_suggest.js";
 import {
   applyPreset,
   checkAiConnectivity,
@@ -198,7 +198,7 @@ function bindEvents() {
 
   $("enterDateReviewBtn").addEventListener("click", enterDateReview);
   $("enterBookReviewBtn").addEventListener("click", enterBookReview);
-  $("enterTopicReviewBtn").addEventListener("click", enterTopicReview);
+  $("enterSuggestReviewBtn").addEventListener("click", enterSuggestReview);
   $("enterRecommendBtn").addEventListener("click", enterRecommendView);
   $("refreshRecommendBtn")?.addEventListener("click", () => {
     if (state.recommend.mode === "similar" && state.recommend.sourceBookId) {
@@ -507,47 +507,39 @@ function bindEvents() {
     btn.addEventListener("click", () => openSchemeNameModal(btn.dataset.mode, true));
   });
 
-  // Topic review controls
-  $("topicSearchBtn").addEventListener("click", () =>
-    fetchTopicNotes($("topicKeywordInput").value, state.topicCategory)
-  );
-  $("topicKeywordInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      fetchTopicNotes($("topicKeywordInput").value, state.topicCategory);
-    }
+  // Suggested review controls
+  $("refreshSuggestBtn").addEventListener("click", () => fetchReviewRecommendations(false));
+  $("suggestCardsGrid").addEventListener("click", (e) => {
+    const card = e.target.closest(".suggest-card[data-suggest-id]");
+    if (!card) return;
+    selectSuggestion(card.dataset.suggestId);
   });
-  $("topicCategoriesWrap").addEventListener("click", (e) => {
-    const chip = e.target.closest(".topic-cat-chip");
-    if (!chip) return;
-    fetchTopicNotes($("topicKeywordInput").value, chip.dataset.topicCat || "");
-  });
-  $("topicNotesContainer").addEventListener("change", (e) => {
-    if (e.target.classList.contains("topic-note-checkbox")) {
+  $("suggestNotesContainer").addEventListener("change", (e) => {
+    if (e.target.classList.contains("suggest-note-checkbox")) {
       const id = e.target.dataset.noteId;
-      if (e.target.checked) state.topicSelectedIds.add(id);
-      else state.topicSelectedIds.delete(id);
-      renderTopicNotes();
+      if (e.target.checked) state.suggestSelectedIds.add(id);
+      else state.suggestSelectedIds.delete(id);
+      renderSuggestNotes();
     }
   });
-  $("topicSelectAllBtn").addEventListener("click", () => {
-    state.topicNoteById.forEach((_, id) => state.topicSelectedIds.add(id));
-    renderTopicNotes();
+  $("suggestSelectAllBtn").addEventListener("click", () => {
+    state.suggestNoteById.forEach((_, id) => state.suggestSelectedIds.add(id));
+    renderSuggestNotes();
   });
-  $("topicClearBtn").addEventListener("click", () => {
-    state.topicSelectedIds.clear();
-    renderTopicNotes();
+  $("suggestClearBtn").addEventListener("click", () => {
+    state.suggestSelectedIds.clear();
+    renderSuggestNotes();
   });
-  $("topicRandomBtn").addEventListener("click", () => {
-    const ids = Array.from(state.topicNoteById.keys());
+  $("suggestRandomBtn").addEventListener("click", () => {
+    const ids = Array.from(state.suggestNoteById.keys());
     for (let i = ids.length - 1; i > 0; i -= 1) {
       const j = Math.floor(Math.random() * (i + 1));
       [ids[i], ids[j]] = [ids[j], ids[i]];
     }
-    state.topicSelectedIds = new Set(ids.slice(0, 10));
-    renderTopicNotes();
+    state.suggestSelectedIds = new Set(ids.slice(0, 10));
+    renderSuggestNotes();
   });
-  $("topicGenerateQuizBtn").addEventListener("click", () => startQuizFromSource("topic"));
+  $("suggestGenerateQuizBtn").addEventListener("click", () => startQuizFromSource("suggest"));
 
   // Stats dashboard controls
   document.querySelectorAll(".stats-tab-btn").forEach((btn) => {

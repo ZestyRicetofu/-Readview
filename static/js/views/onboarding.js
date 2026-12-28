@@ -269,7 +269,7 @@ function renderStepFeatures() {
       <div class="onboarding-feature-card">
         <div class="onboarding-feature-tag">01 · 温习</div>
         <h4>三种入口 + 自定义方案库</h4>
-        <p class="muted small-text">按日期、书目或主题挑选笔记，常用题型组合可存为方案。</p>
+        <p class="muted small-text">按日期、书目或推荐范围挑选笔记，常用题型组合可存为方案。</p>
       </div>
       <div class="onboarding-feature-card">
         <div class="onboarding-feature-tag">02 · 个人中心</div>

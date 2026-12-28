@@ -146,13 +146,14 @@ class TestServerIntegration(unittest.TestCase):
             "homeL1MoreBtn",
             "按日期温习",
             "按书目温习",
-            "按主题温习",
-            "enterTopicReviewBtn",
+            "推荐复习",
+            "enterSuggestReviewBtn",
             "enterRecommendBtn",
             "enterAboutBtn",
             "settings-sidebar",
             "statsView",
-            "topicView",
+            "suggestView",
+            "suggestCardsGrid",
             "builder-total-input",
             "apiStatusPill",
             "wereadApiKeyRow",
@@ -205,6 +206,8 @@ class TestServerIntegration(unittest.TestCase):
         ):
             self.assertIn(label, r_index.text)
         self.assertNotIn("homeBackLevel1Btn", r_index.text)
+        self.assertNotIn("topicView", r_index.text)
+        self.assertNotIn("按主题温习", r_index.text)
         self.assertNotIn("openApiModalBtn", r_index.text)
         self.assertNotIn("demoModeBanner", r_index.text)
         self.assertNotIn("demoPreviewToggle", r_index.text)
@@ -454,6 +457,23 @@ class TestServerIntegration(unittest.TestCase):
         self.assertEqual(r_tp.status_code, 200)
         self.assertEqual(r_tp.json()["data"]["totalNoteCount"], 1)
 
+        r_sug = self.auth_session.post(
+            f"{self.base_url}/api/review/recommendations",
+            json={"wereadApiKey": "", "useEnvWeReadKey": False, "useKeychain": False},
+            timeout=5,
+        )
+        self.assertEqual(r_sug.status_code, 200)
+        sug_data = r_sug.json()["data"]
+        self.assertTrue(sug_data["fromLocalDb"])
+        self.assertGreaterEqual(sug_data["totalCount"], 1)
+        first_rec = sug_data["recommendations"][0]
+        r_pool = self.auth_session.post(
+            f"{self.base_url}/api/questions/pool-stats",
+            json={"scope": first_rec["scope"], "allowedChoiceTypes": ["single_choice"]},
+            timeout=5,
+        )
+        self.assertEqual(r_pool.status_code, 200)
+
     def test_db_health_and_backup_endpoints(self) -> None:
         r_health = self.auth_session.get(f"{self.base_url}/api/db/health", timeout=5)
         self.assertEqual(r_health.status_code, 200)
@@ -668,6 +688,14 @@ class TestServerIntegration(unittest.TestCase):
             self.assertIn(token, r_index.text)
 
         # Missing auth -> 400 AUTH_MISSING
+        r_sug_noauth = self.auth_session.post(
+            f"{self.base_url}/api/review/recommendations",
+            json={"wereadApiKey": "", "useEnvWeReadKey": False, "useKeychain": False},
+            timeout=5,
+        )
+        self.assertEqual(r_sug_noauth.status_code, 400)
+        self.assertEqual(r_sug_noauth.json()["code"], "AUTH_MISSING")
+
         r_rec_noauth = self.auth_session.post(
             f"{self.base_url}/api/weread/recommend",
             json={"wereadApiKey": "", "useEnvWeReadKey": False, "useKeychain": False},

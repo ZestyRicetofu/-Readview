@@ -1,0 +1,163 @@
+{
+  "version": "1.0",
+  "global": {
+    "maxRecommendations": 6,
+    "dedupeSingleBookAcrossRules": true,
+    "defaultSelectedNotes": 10,
+    "maxNotesPerRecommendation": 40,
+    "fallbackEnabled": true,
+    "fallbackMinNotes": 1,
+    "fallbackMaxItems": 2,
+    "fallbackBadge": "近期阅读",
+    "fallbackTone": "neutral"
+  },
+  "rules": [
+    {
+      "id": "recently_finished",
+      "enabled": true,
+      "priority": 100,
+      "maxItems": 2,
+      "badge": "近期读完",
+      "tone": "green",
+      "description": "近期读完且有一定笔记沉淀的整本书",
+      "criteria": {
+        "recentDays": 30,
+        "minProgress": 95,
+        "finishedMarkedStatuses": [4],
+        "minNotes": 3,
+        "reviewedCooldownDays": 7
+      },
+      "scope": {
+        "mode": "full_book",
+        "defaultSelectNotes": 12
+      },
+      "scoring": {
+        "base": 85,
+        "recencyMaxBonus": 15,
+        "noteDensityMaxBonus": 8,
+        "noteDensityCap": 20,
+        "unreviewedBonus": 6,
+        "reviewedCooldownMultiplier": 0.55
+      }
+    },
+    {
+      "id": "fast_progress",
+      "enabled": true,
+      "priority": 90,
+      "maxItems": 2,
+      "badge": "近期精读",
+      "tone": "amber",
+      "description": "尚未读完但近期划线、阅读时长或章节推进较快的书",
+      "criteria": {
+        "recentWindowDays": 14,
+        "excludeFinished": true,
+        "minProgress": 0,
+        "maxProgress": 94,
+        "minTotalNotes": 3,
+        "minRecentNotes": 5,
+        "minReadTimeMinutes": 60,
+        "minNotesForReadTime": 2,
+        "minRecentChapters": 2,
+        "minNotesForChapters": 3,
+        "reviewedCooldownDays": 5
+      },
+      "scope": {
+        "mode": "recent_notes_or_full",
+        "minRecentScopeNotes": 5,
+        "defaultSelectNotes": 10
+      },
+      "scoring": {
+        "base": 78,
+        "recentNotesMaxBonus": 12,
+        "recentNotesCap": 15,
+        "readTimeMaxBonus": 8,
+        "readTimeCapMinutes": 240,
+        "chapterSpanMaxBonus": 6,
+        "chapterSpanCap": 5,
+        "reviewedCooldownMultiplier": 0.65
+      }
+    },
+    {
+      "id": "concurrent_similar_topic",
+      "enabled": true,
+      "priority": 85,
+      "maxItems": 2,
+      "badge": "同期共读",
+      "tone": "neutral",
+      "description": "同一时期阅读且分类相近的多本书组合",
+      "criteria": {
+        "windowDays": 21,
+        "minBooksInGroup": 2,
+        "maxBooksInGroup": 4,
+        "maxActiveGapDays": 14,
+        "minNotesPerBook": 2,
+        "minTotalNotes": 4,
+        "excludedCategories": ["未分类", ""],
+        "reviewedCooldownDays": 7
+      },
+      "scope": {
+        "mode": "multi_book_recent_or_latest",
+        "minRecentScopeNotes": 6,
+        "defaultSelectNotes": 12
+      },
+      "scoring": {
+        "base": 76,
+        "extraBookBonus": 6,
+        "recencyMaxBonus": 10,
+        "noteDensityMaxBonus": 6,
+        "noteDensityCap": 24
+      }
+    },
+    {
+      "id": "wrong_questions_focus",
+      "enabled": true,
+      "priority": 80,
+      "maxItems": 2,
+      "badge": "错题巩固",
+      "tone": "amber",
+      "description": "历史作答中累计错题较多的书籍",
+      "criteria": {
+        "minWrongCount": 2,
+        "minNotes": 1,
+        "reviewedCooldownDays": 3
+      },
+      "scope": {
+        "mode": "full_book",
+        "defaultSelectNotes": 10,
+        "suggestedSources": ["wrong", "new"]
+      },
+      "scoring": {
+        "base": 72,
+        "wrongCountMultiplier": 4,
+        "wrongCountMaxBonus": 16,
+        "reviewedCooldownMultiplier": 0.7
+      }
+    },
+    {
+      "id": "stale_notes_revisit",
+      "enabled": true,
+      "priority": 70,
+      "maxItems": 2,
+      "badge": "遗忘重温",
+      "tone": "neutral",
+      "description": "笔记较丰富且已有一段时间未回顾的书籍",
+      "criteria": {
+        "minNotes": 6,
+        "minIdleDays": 14,
+        "maxIdleDays": 180,
+        "minDaysSinceReview": 14
+      },
+      "scope": {
+        "mode": "full_book",
+        "defaultSelectNotes": 10
+      },
+      "scoring": {
+        "base": 64,
+        "noteDensityMaxBonus": 10,
+        "noteDensityCap": 25,
+        "idleSweetSpotDays": 45,
+        "idleSweetSpotBonus": 8
+      }
+    }
+  ]
+}

@@ -116,6 +116,9 @@ class SqliteReadingRepository:
     def query_reading_calendar(self, year: int, month: int) -> dict[str, Any]:
         return db.query_reading_calendar(year, month)
 
+    def query_review_recommendation_inputs(self) -> dict[str, Any]:
+        return db.query_review_recommendation_inputs()
+
 
 class SqliteJobRepository:
     """Background job records."""

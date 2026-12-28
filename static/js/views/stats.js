@@ -659,7 +659,7 @@ function renderQuizStatsPanel() {
 
   // 6. Recent quiz sessions
   const sessions = study.recentSessions || [];
-  const sourceLabels = { book: "按书目", date: "按日期", topic: "按主题" };
+  const sourceLabels = { book: "按书目", date: "按日期", suggest: "推荐复习", topic: "按主题" };
   if (!sessions.length) {
     $("statsQuizSessionsList").innerHTML = `<p class="muted small-text">暂无历史测验记录，开始你的第一轮温习吧。</p>`;
   } else {

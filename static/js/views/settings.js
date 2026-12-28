@@ -26,7 +26,7 @@ import { $, closeModal, escapeHtml, formatSyncTimeLocal, openModal, showAlert } 
 import { openSettingsModal, switchSettingsTab } from "./home.js";
 import { enterBookReview, fetchNotebooks, selectBook } from "./review_book.js";
 import { enterDateReview, fetchDateNotes, fetchReadingCalendar } from "./review_date.js";
-import { enterTopicReview, fetchTopicNotes } from "./review_topic.js";
+import { enterSuggestReview, fetchReviewRecommendations } from "./review_suggest.js";
 import { enterStatsView, fetchStatsOverview } from "./stats.js";
 
 export function updateAiEndpointPreview() {
@@ -208,7 +208,7 @@ export function loadPreferences() {
     if (!raw) {
       applyPreset("deepseek");
       const defScheme = getDefaultQuizScheme();
-      ["date", "book", "topic"].forEach((m) => applySchemeToBuilder(m, defScheme, { collapse: true }));
+      ["date", "book", "suggest"].forEach((m) => applySchemeToBuilder(m, defScheme, { collapse: true }));
       syncDefaultControlsToViews();
       return;
     }
@@ -233,7 +233,7 @@ export function loadPreferences() {
     }
     const defScheme = getDefaultQuizScheme();
     state.prefs.defaultSchemeId = defScheme.id;
-    ["date", "book", "topic"].forEach((m) => applySchemeToBuilder(m, defScheme, { collapse: true }));
+    ["date", "book", "suggest"].forEach((m) => applySchemeToBuilder(m, defScheme, { collapse: true }));
     syncDefaultControlsToViews();
     syncMockModeUi();
     syncEnvWeReadUi();
@@ -243,7 +243,7 @@ export function loadPreferences() {
   } catch {
     applyPreset("deepseek");
     const defScheme = getDefaultQuizScheme();
-    ["date", "book", "topic"].forEach((m) => applySchemeToBuilder(m, defScheme, { collapse: true }));
+    ["date", "book", "suggest"].forEach((m) => applySchemeToBuilder(m, defScheme, { collapse: true }));
     syncDefaultControlsToViews();
     syncEnvWeReadUi();
     updateAiEndpointPreview();
@@ -339,8 +339,8 @@ export async function refreshActiveViewData() {
   } else if (state.view === "book") {
     await fetchNotebooks(false);
     if (state.selectedBookId) await selectBook(state.selectedBookId);
-  } else if (state.view === "topic") {
-    await fetchTopicNotes(state.topicKeyword, state.topicCategory);
+  } else if (state.view === "suggest") {
+    await fetchReviewRecommendations(false);
   } else if (state.view === "stats") {
     await fetchStatsOverview(state.statsMode);
   }
@@ -395,7 +395,8 @@ export async function clearReadingCache() {
     state.selectedBookId = null;
     state.bookData = null;
     state.dateData = null;
-    state.topicData = null;
+    state.suggestData = null;
+    state.suggestSelectedId = null;
     state.calendarData = null;
     renderReadingSyncStatus();
     showAlert("已清空本地阅读缓存（题库、错题与答题方案已保留）。", "info");
@@ -665,8 +666,8 @@ export async function finalizeSaveApi() {
     await enterDateReview();
   } else if (pending === "book" && hasWeReadAuthConfigured()) {
     await enterBookReview();
-  } else if (pending === "topic" && hasWeReadAuthConfigured()) {
-    await enterTopicReview();
+  } else if (pending === "suggest" && hasWeReadAuthConfigured()) {
+    await enterSuggestReview();
   } else if (pending === "stats") {
     await enterStatsView();
   } else if (pending === "recommend" && hasWeReadAuthConfigured()) {
@@ -970,7 +971,7 @@ export async function handleSaveSettingsModal() {
   ) {
     if (state.view === "date") await refreshPoolStats("date");
     if (state.view === "book" && state.selectedBookId) await refreshPoolStats("book");
-    if (state.view === "topic") await refreshPoolStats("topic");
+    if (state.view === "suggest") await refreshPoolStats("suggest");
   }
   showAlert("设置已保存。", "info");
 }

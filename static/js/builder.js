@@ -68,8 +68,8 @@ export function syncChoiceModeHints() {
 export function getDifficultySelectId(mode) {
   return mode === "date"
     ? "dateQuestionDifficulty"
-    : mode === "topic"
-    ? "topicQuestionDifficulty"
+    : mode === "suggest"
+    ? "suggestQuestionDifficulty"
     : "questionDifficulty";
 }
 
@@ -81,8 +81,8 @@ export function evaluatePoolSufficiency(mode) {
   const btn = $(
     mode === "date"
       ? "dateGenerateQuizBtn"
-      : mode === "topic"
-      ? "topicGenerateQuizBtn"
+      : mode === "suggest"
+      ? "suggestGenerateQuizBtn"
       : "generateQuizBtn"
   );
   if (!banner || !btn) return false;
@@ -91,8 +91,8 @@ export function evaluatePoolSufficiency(mode) {
   const hasNotes =
     mode === "date"
       ? state.dateSelectedIds.size > 0
-      : mode === "topic"
-      ? state.topicSelectedIds.size > 0
+      : mode === "suggest"
+      ? state.suggestSelectedIds.size > 0
       : state.bookSelectedIds.size > 0;
 
   if (totalRequested <= 0) {
@@ -323,11 +323,20 @@ export function getScopeForMode(mode) {
       endDate: $("dateEndInput")?.value.trim() || "",
     };
   }
-  if (mode === "topic") {
+  if (mode === "suggest") {
+    const active = (state.suggestData?.recommendations || []).find(
+      (item) => item.id === state.suggestSelectedId
+    );
+    if (active?.scope) {
+      return {
+        mode: "suggest",
+        ruleId: active.scope.ruleId || active.ruleId || "",
+        bookIds: Array.isArray(active.scope.bookIds) ? [...active.scope.bookIds] : [],
+      };
+    }
     return {
-      mode: "topic",
-      keyword: state.topicKeyword || "",
-      category: state.topicCategory || "",
+      mode: "suggest",
+      bookIds: [],
     };
   }
   return {

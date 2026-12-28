@@ -7,7 +7,7 @@ import { $, announceA11y, clearAlert, escapeHtml, inlineSpinnerHtml, showAlert }
 import { openSettingsModal, setView } from "./home.js";
 import { getSelectedBookNotesArray } from "./review_book.js";
 import { getSelectedDateNotesArray } from "./review_date.js";
-import { getSelectedTopicNotesArray } from "./review_topic.js";
+import { getActiveSuggestion, getSelectedSuggestNotesArray } from "./review_suggest.js";
 
 export async function startQuizFromSource(source) {
   clearAlert();
@@ -34,18 +34,15 @@ export async function startQuizFromSource(source) {
       author: bookTitles.length > 1 ? `涵盖 ${bookTitles.length} 本书` : "",
     };
     difficulty = $("dateQuestionDifficulty").value;
-  } else if (source === "topic") {
-    notes = getSelectedTopicNotesArray();
-    const topicParts = [];
-    if (state.topicCategory) topicParts.push(state.topicCategory);
-    if (state.topicKeyword) topicParts.push(state.topicKeyword);
-    const topicTitle = topicParts.join(" · ") || "主题精选";
+  } else if (source === "suggest") {
+    notes = getSelectedSuggestNotesArray();
+    const active = getActiveSuggestion();
     const bookTitles = Array.from(new Set(notes.map((n) => n.bookTitle).filter(Boolean)));
     bookContext = {
-      title: bookTitles.length === 1 ? bookTitles[0] : `${topicTitle} 跨书主题`,
-      author: bookTitles.length > 1 ? `涵盖 ${bookTitles.length} 本书` : "",
+      title: active?.title || (bookTitles.length === 1 ? bookTitles[0] : "推荐复习"),
+      author: bookTitles.length > 1 ? `涵盖 ${bookTitles.length} 本书` : active?.books?.[0]?.author || "",
     };
-    difficulty = $("topicQuestionDifficulty").value;
+    difficulty = $("suggestQuestionDifficulty").value;
   } else {
     notes = getSelectedBookNotesArray();
     bookContext = state.bookData?.book || { title: "所选书籍" };
@@ -66,12 +63,12 @@ export async function startQuizFromSource(source) {
 
   const bookBtn = $("generateQuizBtn");
   const dateBtn = $("dateGenerateQuizBtn");
-  const topicBtn = $("topicGenerateQuizBtn");
+  const suggestBtn = $("suggestGenerateQuizBtn");
   const regenBtn = $("regenerateQuizBtn");
-  [bookBtn, dateBtn, topicBtn, regenBtn].filter(Boolean).forEach((b) => (b.disabled = true));
+  [bookBtn, dateBtn, suggestBtn, regenBtn].filter(Boolean).forEach((b) => (b.disabled = true));
   if (bookBtn) bookBtn.textContent = "正在出题…";
   if (dateBtn) dateBtn.textContent = "正在出题…";
-  if (topicBtn) topicBtn.textContent = "正在出题…";
+  if (suggestBtn) suggestBtn.textContent = "正在出题…";
   if (regenBtn) regenBtn.textContent = "组卷中…";
 
   const overlay = $("quizGeneratingOverlay");
@@ -138,7 +135,7 @@ export async function startQuizFromSource(source) {
     overlay?.classList.add("hidden");
     evaluatePoolSufficiency("book");
     evaluatePoolSufficiency("date");
-    evaluatePoolSufficiency("topic");
+    evaluatePoolSufficiency("suggest");
     if (regenBtn) {
       regenBtn.disabled = false;
       regenBtn.textContent = "换一批新题";

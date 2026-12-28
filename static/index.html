@@ -83,7 +83,7 @@
               <span class="mode-desc">从划线与想法出发，通过主动回忆巩固阅读。</span>
             </div>
             <div class="mode-footer-row">
-              <span class="mode-sub-tags">按日期 · 按书目 · 按主题</span>
+              <span class="mode-sub-tags">按日期 · 按书目 · 推荐复习</span>
               <span class="mode-arrow" aria-hidden="true">→</span>
             </div>
           </button>
@@ -135,12 +135,12 @@
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
 
-          <button type="button" id="enterTopicReviewBtn" class="mode-card mode-card-topic">
+          <button type="button" id="enterSuggestReviewBtn" class="mode-card mode-card-suggest">
             <span class="mode-snow-cap mode-snow-cap--c" aria-hidden="true"></span>
-            <div class="mode-icon" aria-hidden="true">🏷️</div>
+            <div class="mode-icon" aria-hidden="true">🔖</div>
             <div class="mode-content">
-              <span class="mode-title">按主题温习</span>
-              <span class="mode-desc">按关键词或分类跨书检索笔记</span>
+              <span class="mode-title">推荐复习</span>
+              <span class="mode-desc">根据近期阅读记录推荐复习范围</span>
             </div>
             <span class="mode-arrow" aria-hidden="true">→</span>
           </button>
@@ -575,50 +575,41 @@
       </div>
     </section>
 
-    <!-- 子视图 2.5：按主题温习 -->
-    <section id="topicView" class="view-section hidden">
-      <div class="card topic-search-card">
-        <div class="date-filter-top">
-          <div>
-            <h2>按主题温习</h2>
-            <p class="muted small-text" id="topicQuerySummary">按关键词或分类跨书检索笔记</p>
-          </div>
+    <!-- 子视图 2.5：推荐复习 -->
+    <section id="suggestView" class="view-section hidden">
+      <div class="card suggest-header-card">
+        <div>
+          <h2>推荐复习</h2>
+          <p class="muted small-text" id="suggestSummary">正在整理推荐范围…</p>
         </div>
-
-        <div class="topic-search-row">
-          <input type="search" id="topicKeywordInput" placeholder="输入关键词，空格分隔多词…" />
-          <button type="button" id="topicSearchBtn" class="btn-primary btn-small">检索主题笔记</button>
-        </div>
-
-        <div class="topic-cats-header">
-          <span class="small-text muted">按分类筛选：</span>
-        </div>
-        <div id="topicCategoriesWrap" class="topic-cat-chips"></div>
+        <button type="button" id="refreshSuggestBtn" class="btn-ghost btn-small">刷新</button>
       </div>
 
-      <div id="topicQuizBar" class="card quiz-builder-card is-collapsed" data-builder-mode="topic">
+      <div id="suggestCardsGrid" class="suggest-cards-grid"></div>
+
+      <div id="suggestQuizBar" class="card quiz-builder-card is-collapsed hidden" data-builder-mode="suggest">
         <div class="builder-compact-bar">
           <div class="builder-compact-info">
             <div class="builder-compact-title-row">
-              <span class="builder-scheme-tag" id="topicSchemeTag">默认方案</span>
-              <strong class="builder-scheme-name" id="topicSchemeName">全选择题 · 5题</strong>
-              <span id="topicPoolStatusBanner" class="pool-check-banner is-ok">题量就绪</span>
+              <span class="builder-scheme-tag" id="suggestSchemeTag">默认方案</span>
+              <strong class="builder-scheme-name" id="suggestSchemeName">全选择题 · 5题</strong>
+              <span id="suggestPoolStatusBanner" class="pool-check-banner is-ok">题量就绪</span>
             </div>
-            <div class="builder-compact-meta" id="topicSchemeMeta">选择 5 · 新题 · 理解应用</div>
-            <div class="builder-scheme-note hidden" id="topicSchemeNote"></div>
+            <div class="builder-compact-meta" id="suggestSchemeMeta">选择 5 · 新题 · 理解应用</div>
+            <div class="builder-scheme-note hidden" id="suggestSchemeNote"></div>
           </div>
           <div class="builder-compact-actions">
-            <button type="button" class="btn-ghost btn-small builder-toggle-btn" id="topicBuilderToggleBtn" data-mode="topic" aria-expanded="false">调整配置 ▾</button>
-            <button type="button" id="topicGenerateQuizBtn" class="btn-primary builder-start-btn">开始答题</button>
+            <button type="button" class="btn-ghost btn-small builder-toggle-btn" id="suggestBuilderToggleBtn" data-mode="suggest" aria-expanded="false">调整配置 ▾</button>
+            <button type="button" id="suggestGenerateQuizBtn" class="btn-primary builder-start-btn">开始答题</button>
           </div>
         </div>
 
-        <div class="builder-drawer hidden" id="topicBuilderDrawer">
+        <div class="builder-drawer hidden" id="suggestBuilderDrawer">
           <div class="builder-section">
             <div class="builder-section-head">
               <span class="builder-section-label">命题方案</span>
             </div>
-            <div class="builder-schemes-grid" id="topicSchemesGrid" data-builder-mode="topic"></div>
+            <div class="builder-schemes-grid" id="suggestSchemesGrid" data-builder-mode="suggest"></div>
           </div>
 
           <div class="builder-section">
@@ -627,12 +618,12 @@
               <div class="builder-inline-controls">
                 <label class="builder-total-control" aria-label="本轮总题量">
                   <span>总题量</span>
-                  <input type="number" class="builder-total-input" id="topicTotalCountInput" data-mode="topic" min="1" max="20" value="5" />
+                  <input type="number" class="builder-total-input" id="suggestTotalCountInput" data-mode="suggest" min="1" max="20" value="5" />
                   <span>题</span>
                 </label>
                 <label class="inline-field">
                   <span>难度</span>
-                  <select id="topicQuestionDifficulty" class="builder-diff-select" data-mode="topic">
+                  <select id="suggestQuestionDifficulty" class="builder-diff-select" data-mode="suggest">
                     <option value="basic">基础回顾</option>
                     <option value="medium" selected>理解应用</option>
                     <option value="deep">深度思辨</option>
@@ -645,9 +636,9 @@
               <div class="slider-row">
                 <div class="slider-label-wrap">
                   <span>选择题</span>
-                  <strong id="topicCountChoice">5 题</strong>
+                  <strong id="suggestCountChoice">5 题</strong>
                 </div>
-                <input type="range" class="apple-range builder-slider" id="topicSliderChoice" data-mode="topic" data-cat="choice" min="0" max="20" value="5" />
+                <input type="range" class="apple-range builder-slider" id="suggestSliderChoice" data-mode="suggest" data-cat="choice" min="0" max="20" value="5" />
                 <div class="slider-subhint choice-single-hint-row">
                   <span>仅单选题 ·</span>
                   <button type="button" class="btn-link open-advanced-settings-btn">修改</button>
@@ -656,71 +647,71 @@
               <div class="slider-row">
                 <div class="slider-label-wrap">
                   <span>判断题</span>
-                  <strong id="topicCountTf">0 题</strong>
+                  <strong id="suggestCountTf">0 题</strong>
                 </div>
-                <input type="range" class="apple-range builder-slider" id="topicSliderTf" data-mode="topic" data-cat="true_false" min="0" max="20" value="0" />
+                <input type="range" class="apple-range builder-slider" id="suggestSliderTf" data-mode="suggest" data-cat="true_false" min="0" max="20" value="0" />
               </div>
               <div class="slider-row">
                 <div class="slider-label-wrap">
                   <span>填空题</span>
-                  <strong id="topicCountFill">0 题</strong>
+                  <strong id="suggestCountFill">0 题</strong>
                 </div>
-                <input type="range" class="apple-range builder-slider" id="topicSliderFill" data-mode="topic" data-cat="fill_blank" min="0" max="20" value="0" />
+                <input type="range" class="apple-range builder-slider" id="suggestSliderFill" data-mode="suggest" data-cat="fill_blank" min="0" max="20" value="0" />
               </div>
               <div class="slider-row">
                 <div class="slider-label-wrap">
                   <span>问答题</span>
-                  <strong id="topicCountQa">0 题</strong>
+                  <strong id="suggestCountQa">0 题</strong>
                 </div>
-                <input type="range" class="apple-range builder-slider" id="topicSliderQa" data-mode="topic" data-cat="qa" min="0" max="20" value="0" />
+                <input type="range" class="apple-range builder-slider" id="suggestSliderQa" data-mode="suggest" data-cat="qa" min="0" max="20" value="0" />
               </div>
             </div>
           </div>
 
           <div class="builder-section">
             <div class="builder-section-label">问题种类</div>
-            <div class="source-check-grid" data-mode="topic">
+            <div class="source-check-grid" data-mode="suggest">
               <label class="source-check-pill">
-                <input type="checkbox" class="source-checkbox" data-mode="topic" value="new" checked />
+                <input type="checkbox" class="source-checkbox" data-mode="suggest" value="new" checked />
                 <span class="source-pill-body"><strong>新题</strong></span>
               </label>
               <label class="source-check-pill">
-                <input type="checkbox" class="source-checkbox" data-mode="topic" value="wrong" />
-                <span class="source-pill-body"><strong>错题 <em class="pool-count" id="topicPoolWrong">0</em></strong></span>
+                <input type="checkbox" class="source-checkbox" data-mode="suggest" value="wrong" />
+                <span class="source-pill-body"><strong>错题 <em class="pool-count" id="suggestPoolWrong">0</em></strong></span>
               </label>
               <label class="source-check-pill">
-                <input type="checkbox" class="source-checkbox" data-mode="topic" value="favorite" />
-                <span class="source-pill-body"><strong>收藏 <em class="pool-count" id="topicPoolFavorite">0</em></strong></span>
+                <input type="checkbox" class="source-checkbox" data-mode="suggest" value="favorite" />
+                <span class="source-pill-body"><strong>收藏 <em class="pool-count" id="suggestPoolFavorite">0</em></strong></span>
               </label>
               <label class="source-check-pill">
-                <input type="checkbox" class="source-checkbox" data-mode="topic" value="existing" />
-                <span class="source-pill-body"><strong>原题 <em class="pool-count" id="topicPoolExisting">0</em></strong></span>
+                <input type="checkbox" class="source-checkbox" data-mode="suggest" value="existing" />
+                <span class="source-pill-body"><strong>原题 <em class="pool-count" id="suggestPoolExisting">0</em></strong></span>
               </label>
             </div>
           </div>
 
           <div class="builder-save-bar">
-            <button type="button" class="btn-ghost btn-small builder-apply-once-btn" data-mode="topic">仅本次答题使用</button>
+            <button type="button" class="btn-ghost btn-small builder-apply-once-btn" data-mode="suggest">仅本次答题使用</button>
             <div class="builder-save-right">
-              <button type="button" class="btn-ghost btn-small builder-save-scheme-btn" data-mode="topic">配置为方案</button>
-              <button type="button" class="btn-primary btn-small builder-save-default-btn" data-mode="topic">配置为默认方案</button>
+              <button type="button" class="btn-ghost btn-small builder-save-scheme-btn" data-mode="suggest">配置为方案</button>
+              <button type="button" class="btn-primary btn-small builder-save-default-btn" data-mode="suggest">配置为默认方案</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div id="topicToolbarWrap" class="card date-toolbar-card hidden">
+      <div id="suggestToolbarWrap" class="card date-toolbar-card hidden">
         <div class="notes-toolbar">
           <div class="toolbar-buttons">
-            <button type="button" id="topicSelectAllBtn" class="btn-ghost btn-small">全选</button>
-            <button type="button" id="topicClearBtn" class="btn-ghost btn-small">清空</button>
-            <button type="button" id="topicRandomBtn" class="btn-ghost btn-small">随机抽 10 条</button>
+            <button type="button" id="suggestSelectAllBtn" class="btn-ghost btn-small">全选</button>
+            <button type="button" id="suggestClearBtn" class="btn-ghost btn-small">清空</button>
+            <button type="button" id="suggestRandomBtn" class="btn-ghost btn-small">随机抽 10 条</button>
           </div>
-          <div id="topicSelectionSummary" class="selection-summary">已选 0 条</div>
+          <div id="suggestSelectionSummary" class="selection-summary">已选 0 条</div>
         </div>
       </div>
 
-      <div id="topicNotesContainer" class="chapters-container"></div>
+      <div id="suggestNotesContainer" class="chapters-container"></div>
     </section>
 
     <!-- 子视图 2.8：个人中心（本地书房使用足迹 + 阅读统计 / 答题统计双 Tab） -->

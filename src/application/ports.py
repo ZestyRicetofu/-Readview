@@ -83,6 +83,8 @@ class ReadingRepository(Protocol):
 
     def query_reading_calendar(self, year: int, month: int) -> dict[str, Any]: ...
 
+    def query_review_recommendation_inputs(self) -> dict[str, Any]: ...
+
 
 class JobRepository(Protocol):
     """Background job records."""

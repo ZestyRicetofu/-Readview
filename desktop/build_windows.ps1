@@ -23,6 +23,7 @@ pyinstaller `
   --paths "$RootDir" `
   --paths "$RootDir\src" `
   --collect-submodules domain `
+  --collect-data domain `
   --collect-submodules application `
   --collect-submodules services `
   --collect-submodules infrastructure `

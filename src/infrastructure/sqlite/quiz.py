@@ -331,6 +331,20 @@ def _build_scope_where(
         if book_id:
             clauses.append(f"{alias}.book_id = ?")
             params.append(book_id)
+    elif mode == "suggest":
+        raw_bids = sc.get("bookIds")
+        book_ids: list[str] = []
+        if isinstance(raw_bids, list):
+            book_ids = [str(x).strip() for x in raw_bids if str(x or "").strip()]
+        single_bid = str(sc.get("bookId") or "").strip()
+        if single_bid and single_bid not in book_ids:
+            book_ids.append(single_bid)
+        if book_ids:
+            placeholders = ",".join("?" for _ in book_ids)
+            clauses.append(f"{alias}.book_id IN ({placeholders})")
+            params.extend(book_ids)
+        else:
+            clauses.append("0 = 1")
     elif mode == "date":
         start_d = str(sc.get("startDate") or "").strip()
         end_d = str(sc.get("endDate") or "").strip()

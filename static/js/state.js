@@ -155,7 +155,7 @@ export function createBuilderStateFromScheme(scheme) {
 }
 
 export const state = {
-  view: "home", // "home" | "date" | "book" | "topic" | "stats" | "quiz" | "summary"
+  view: "home", // "home" | "date" | "book" | "suggest" | "stats" | "recommend" | "quiz" | "summary"
   homeLevel: "root", // "root" | "review" | "more"
   navStack: [{ view: "home", homeLevel: "root" }],
   settingsTab: "api", // "api" | "general" | "advanced" | "storage" | "about"
@@ -211,7 +211,7 @@ export const state = {
   builders: {
     date: createBuilderStateFromScheme(FALLBACK_INITIAL_SCHEME),
     book: createBuilderStateFromScheme(FALLBACK_INITIAL_SCHEME),
-    topic: createBuilderStateFromScheme(FALLBACK_INITIAL_SCHEME),
+    suggest: createBuilderStateFromScheme(FALLBACK_INITIAL_SCHEME),
   },
   books: [],
   filteredBooks: [],
@@ -229,12 +229,10 @@ export const state = {
   calendarMonth: new Date().getMonth() + 1,
   calendarData: null,
   calendarSelectedDate: null,
-  topicKeyword: "",
-  topicCategory: "",
-  topicCategories: [],
-  topicData: null,
-  topicNoteById: new Map(),
-  topicSelectedIds: new Set(),
+  suggestData: null,
+  suggestSelectedId: null,
+  suggestNoteById: new Map(),
+  suggestSelectedIds: new Set(),
   statsTab: "reading",
   statsMode: "monthly",
   statsCalYear: new Date().getFullYear(),
@@ -272,7 +270,7 @@ export const hooks = {
   handleQuizShortcut: (_event) => false,
   refreshSelectedCounts: {
     date: () => state.dateSelectedIds.size > 0,
-    topic: () => state.topicSelectedIds.size > 0,
+    suggest: () => state.suggestSelectedIds.size > 0,
     book: () => state.bookSelectedIds.size > 0,
   },
 };

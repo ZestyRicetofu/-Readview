@@ -86,7 +86,7 @@ export function syncDefaultControlsToViews() {
   syncChoiceModeHints();
   syncBuilderUi("date");
   syncBuilderUi("book");
-  syncBuilderUi("topic");
+  syncBuilderUi("suggest");
 }
 
 export function applySchemesSnapshot(data, options = {}) {
@@ -96,7 +96,7 @@ export function applySchemesSnapshot(data, options = {}) {
   state.prefs.defaultSchemeId = defId;
   const defScheme = getDefaultQuizScheme();
 
-  ["date", "book", "topic"].forEach((m) => {
+  ["date", "book", "suggest"].forEach((m) => {
     const b = state.builders[m];
     if (options.applyMode === m && options.appliedScheme) {
       applySchemeToBuilder(m, options.appliedScheme, { collapse: Boolean(options.collapse) });

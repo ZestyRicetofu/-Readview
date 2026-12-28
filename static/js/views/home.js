@@ -12,7 +12,7 @@ const NAV_LABELS = {
   recommend: "荐书",
   date: "按日期温习",
   book: "按书目温习",
-  topic: "按主题温习",
+  suggest: "推荐复习",
   quiz: "答题温习",
   summary: "本轮结算",
 };
@@ -145,7 +145,7 @@ export function setView(viewName, options = {}) {
     home: "homeView",
     date: "dateView",
     book: "bookView",
-    topic: "topicView",
+    suggest: "suggestView",
     stats: "statsView",
     recommend: "recommendView",
     quiz: "quizView",
