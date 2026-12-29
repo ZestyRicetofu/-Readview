@@ -174,7 +174,6 @@ class TestServerIntegration(unittest.TestCase):
             "enableIndefiniteChoice",
             "builder-slider",
             "source-checkbox",
-            "mode-snow-cap",
             "bookChapterPickerBtn",
             "bookChapterPickerChips",
             "is-chapter-grid",
@@ -208,6 +207,7 @@ class TestServerIntegration(unittest.TestCase):
             self.assertIn(label, r_index.text)
         self.assertNotIn("homeBackLevel1Btn", r_index.text)
         self.assertNotIn("enterSuggestReviewBtn", r_index.text)
+        self.assertNotIn("mode-snow-cap", r_index.text)
         self.assertNotIn("suggestCardsGrid", r_index.text)
         self.assertNotIn("topicView", r_index.text)
         self.assertNotIn("按主题温习", r_index.text)
