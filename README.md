@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/brand/assets/readview-lockup-horizontal.svg" alt="书问 Readview" width="320" />
+  <img src="docs/visual/brand/assets/readview-lockup-horizontal.svg" alt="书问 Readview" width="320" />
 </p>
 
 <h1 align="center">书问 Readview</h1>

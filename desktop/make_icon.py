@@ -15,7 +15,7 @@ def _lerp(a: int, b: int, t: float) -> int:
 
 
 def render_base_icon(size: int = 1024) -> Image.Image:
-    """Render the 书问 Readview geometric squircle icon matching `docs/brand/assets/readview-app-icon.svg`."""
+    """Render the 书问 Readview geometric squircle icon matching `docs/visual/brand/assets/readview-app-icon.svg`."""
     # Supersample at 2x for crisp antialiased strokes and corners
     ss = size * 2
     s = ss / 1024.0

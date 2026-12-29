@@ -23,7 +23,7 @@
 ## 2. 目录与资产清单
 
 ```text
-docs/brand/
+docs/visual/brand/
 ├── BRAND_GUIDELINES.md               # 本规范与交接文档
 ├── tokens.css                        # 可直接合入 static/styles.css 的 CSS 变量
 ├── assets/
@@ -88,7 +88,7 @@ docs/brand/
 后续开发者执行品牌更名与视觉落地时，建议按以下清单依次替换：
 
 1. **桌面图标生成（`desktop/make_icon.py`）**
-   - 将 `render_base_icon()` 替换为基于 `docs/brand/assets/readview-app-icon.svg`（或用 Pillow 按本规范中的等宽线框坐标直接绘制 1024×1024 PNG）生成 `AppIcon.icns`（macOS）与 `AppIcon.ico`（Windows）。
+   - 将 `render_base_icon()` 替换为基于 `docs/visual/brand/assets/readview-app-icon.svg`（或用 Pillow 按本规范中的等宽线框坐标直接绘制 1024×1024 PNG）生成 `AppIcon.icns`（macOS）与 `AppIcon.ico`（Windows）。
 2. **macOS 原生壳（`desktop/ReadViewApp.swift` & `desktop/build_app.sh`）**
    - 更新窗口标题为 `书问 Readview`；
    - 更新内置启动加载页（`showLoadingPage`）中的 `.mark` 徽标为 `readview-mark-inverted.svg`，背景色同步为 `#FAF8F3`。
@@ -96,6 +96,6 @@ docs/brand/
 3. **Web 界面与样式（`static/index.html` & `static/styles.css`）**
    - 将 `<title>` 更新为 `书问 Readview`，引入 `readview-favicon.svg` 作为 `<link rel="icon" type="image/svg+xml">`。
    - 顶栏/侧栏品牌区替换为 `readview-lockup-horizontal.svg`（或内联 SVG 以支持浅/暗色模式自动切换）。
-   - 将 `docs/brand/tokens.css` 中的色彩与字体变量合并到 `static/styles.css`。
+   - 将 `docs/visual/brand/tokens.css` 中的色彩与字体变量合并到 `static/styles.css`。
 4. **文档与打包配置**
    - 同步更新 `README.md`、`desktop/build_windows.ps1`、`.github/workflows/release.yml` 中的应用显示名称与发布包命名。
