@@ -5,6 +5,7 @@ import { state } from "../state.js";
 import { $, closeModal, copyTextToClipboard, escapeHtml, openModal, showAlert } from "../utils.js";
 import { openSettingsModal } from "./home.js";
 import { savePreferences, syncMockModeUi } from "./settings.js";
+import { iconSvg } from "../icons.js";
 
 export const ONBOARDING_STORAGE_KEY = "readview_onboarding_v1";
 export const STUDENT_AUTH_REFERRAL_URL =
@@ -149,17 +150,17 @@ function renderStepWelcome() {
     </div>
     <div class="onboarding-mini-grid">
       <div class="onboarding-mini-card">
-        <span class="onboarding-mini-icon" aria-hidden="true">📚</span>
+        <span class="onboarding-mini-icon" aria-hidden="true">${iconSvg("ic-review-book")}</span>
         <strong>同步阅读与笔记</strong>
         <p class="muted small-text">将书架、划线与想法同步至本地。</p>
       </div>
       <div class="onboarding-mini-card">
-        <span class="onboarding-mini-icon" aria-hidden="true">✦</span>
+        <span class="onboarding-mini-icon" aria-hidden="true">${iconSvg("ic-nav-review")}</span>
         <strong>AI 辅助温习</strong>
         <p class="muted small-text">围绕笔记生成测验，支持答疑与申诉。</p>
       </div>
       <div class="onboarding-mini-card">
-        <span class="onboarding-mini-icon" aria-hidden="true">📊</span>
+        <span class="onboarding-mini-icon" aria-hidden="true">${iconSvg("ic-nav-profile")}</span>
         <strong>阅读与答题统计</strong>
         <p class="muted small-text">回顾阅读日历、答题表现与积累。</p>
       </div>
@@ -183,21 +184,21 @@ function renderStepSample() {
         if (isStd && isUser) {
           cls += " is-correct is-picked";
           inner = `
-            <span class="option-state-icon is-correct" aria-hidden="true">✓</span>
+            <span class="option-state-icon is-correct" aria-hidden="true">${iconSvg("ic-status-correct")}</span>
             <span class="option-text">${escapeHtml(opt.text)}</span>
             <span class="option-state-tag is-correct">答对了</span>
           `;
         } else if (isStd) {
           cls += " is-correct is-missed";
           inner = `
-            <span class="option-state-icon is-correct" aria-hidden="true">✓</span>
+            <span class="option-state-icon is-correct" aria-hidden="true">${iconSvg("ic-status-correct")}</span>
             <span class="option-text">${escapeHtml(opt.text)}</span>
             <span class="option-state-tag is-correct">正确答案</span>
           `;
         } else if (isUser) {
           cls += " is-wrong";
           inner = `
-            <span class="option-state-icon is-wrong" aria-hidden="true">✕</span>
+            <span class="option-state-icon is-wrong" aria-hidden="true">${iconSvg("ic-status-wrong")}</span>
             <span class="option-text">${escapeHtml(opt.text)}</span>
             <span class="option-state-tag is-wrong">答错了</span>
           `;
@@ -220,7 +221,7 @@ function renderStepSample() {
     ? `
       <div class="question-verdict-banner ${isCorrect ? "is-correct" : "is-wrong"}" role="status">
         <div class="verdict-main">
-          <span class="verdict-icon ${isCorrect ? "is-correct" : "is-wrong"}" aria-hidden="true">${isCorrect ? "✓" : "✕"}</span>
+          <span class="verdict-icon ${isCorrect ? "is-correct" : "is-wrong"}" aria-hidden="true">${iconSvg(isCorrect ? "ic-status-correct" : "ic-status-wrong")}</span>
           <span class="verdict-text">
             <strong>${isCorrect ? "回答正确" : "回答有误 · 正确答案：A"}</strong>
             — ${escapeHtml(SAMPLE_QUESTION.explanation)}
@@ -251,7 +252,7 @@ function renderStepSample() {
           aria-expanded="${quoteExpanded ? "true" : "false"}"
         >
           <span class="source-quote-toggle-title">引用的笔记原文</span>
-          <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "展开 ▾"}</span>
+          <span class="source-quote-toggle-hint">${quoteExpanded ? "收起" : "展开"} ${iconSvg("ic-action-chevron", { className: quoteExpanded ? "rv-chevron is-up" : "rv-chevron" })}</span>
         </button>
         ${quoteExpanded ? `<div class="source-quote-box">${escapeHtml(SAMPLE_QUESTION.quote)}</div>` : ""}
       </div>
@@ -309,7 +310,7 @@ function renderStepApi() {
       </div>
     </div>
     <div class="onboarding-api-actions">
-      <button type="button" id="onboardingGoApiBtn" class="btn-primary onboarding-go-api-btn">前往配置 API →</button>
+      <button type="button" id="onboardingGoApiBtn" class="btn-primary onboarding-go-api-btn">前往配置 API ${iconSvg("ic-action-arrow-right", { className: "rv-icon-inline" })}</button>
       <button type="button" id="onboardingEnableMockBtn" class="btn-ghost onboarding-mock-btn">先开启免 Key 演示模式体验</button>
     </div>
   `;
@@ -397,6 +398,6 @@ export function renderOnboardingStep() {
   prevBtn.classList.toggle("hidden", onboardingState.step === 0);
   const isLast = onboardingState.step === TOTAL_STEPS - 1;
   nextBtn.classList.toggle("hidden", isLast);
-  nextBtn.textContent = onboardingState.step === 0 ? "体验一下样例 →" : "下一步 →";
+  nextBtn.innerHTML = `${onboardingState.step === 0 ? "体验一下样例" : "下一步"} ${iconSvg("ic-action-arrow-right", { className: "rv-icon-inline" })}`;
   skipBtn.textContent = isLast ? "进入主页" : "跳过引导";
 }

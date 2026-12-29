@@ -8,6 +8,7 @@ import { openSettingsModal, setView } from "./home.js";
 import { getSelectedBookNotesArray } from "./review_book.js";
 import { getSelectedDateNotesArray } from "./review_date.js";
 import { getActiveSuggestion, getSelectedSuggestNotesArray } from "./review_suggest.js";
+import { iconSvg } from "../icons.js";
 
 export async function startQuizFromSource(source) {
   clearAlert();
@@ -222,10 +223,10 @@ export function renderQuestionCard(q, displayNum) {
             inlineWrongActions = `
               <div class="inline-option-actions">
                 <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}" title="答疑">
-                  <span>?</span><span>答疑</span>
+                  ${iconSvg("ic-action-explain")}<span>答疑</span>
                 </button>
                 <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="申诉">
-                  <span>⚖</span><span>申诉</span>
+                  ${iconSvg("ic-action-appeal")}<span>申诉</span>
                 </button>
               </div>
             `;
@@ -242,19 +243,19 @@ export function renderQuestionCard(q, displayNum) {
           const isUserPicked = userLetters.has(letter);
           if (isStd && isUserPicked) {
             innerOptHtml = `
-              <span class="option-state-icon is-correct" aria-hidden="true">✓</span>
+              <span class="option-state-icon is-correct" aria-hidden="true">${iconSvg("ic-status-correct")}</span>
               <span class="option-text">${escapeHtml(opt)}</span>
               <span class="option-state-tag is-correct">答对了</span>
             `;
           } else if (isStd) {
             innerOptHtml = `
-              <span class="option-state-icon is-correct" aria-hidden="true">✓</span>
+              <span class="option-state-icon is-correct" aria-hidden="true">${iconSvg("ic-status-correct")}</span>
               <span class="option-text">${escapeHtml(opt)}</span>
               <span class="option-state-tag is-correct">${isSingleImmediate ? "正确答案" : "漏选 · 正确答案"}</span>
             `;
           } else if (isUserPicked) {
             innerOptHtml = `
-              <span class="option-state-icon is-wrong" aria-hidden="true">✕</span>
+              <span class="option-state-icon is-wrong" aria-hidden="true">${iconSvg("ic-status-wrong")}</span>
               <span class="option-text">${escapeHtml(opt)}</span>
               <span class="option-state-tag is-wrong">${isSingleImmediate ? "答错了" : "误选"}</span>
             `;
@@ -309,10 +310,10 @@ export function renderQuestionCard(q, displayNum) {
         ? `
             <div class="inline-option-actions">
               <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}" title="答疑">
-                <span>?</span><span>答疑</span>
+                ${iconSvg("ic-action-explain")}<span>答疑</span>
               </button>
               <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="申诉">
-                <span>⚖</span><span>申诉</span>
+                ${iconSvg("ic-action-appeal")}<span>申诉</span>
               </button>
             </div>
           `
@@ -322,7 +323,7 @@ export function renderQuestionCard(q, displayNum) {
         verdictBannerHtml = `
           <div class="question-verdict-banner is-correct" role="status">
             <div class="verdict-main">
-              <span class="verdict-icon is-correct" aria-hidden="true">✓</span>
+              <span class="verdict-icon is-correct" aria-hidden="true">${iconSvg("ic-status-correct")}</span>
               <span class="verdict-text"><strong>回答正确</strong> · 满分 ${r.score} / ${r.maxScore} 分</span>
             </div>
           </div>
@@ -331,7 +332,7 @@ export function renderQuestionCard(q, displayNum) {
         verdictBannerHtml = `
           <div class="question-verdict-banner is-partial" role="status">
             <div class="verdict-main">
-              <span class="verdict-icon is-partial" aria-hidden="true">◐</span>
+              <span class="verdict-icon is-partial" aria-hidden="true">${iconSvg("ic-status-partial")}</span>
               <span class="verdict-text"><strong>部分正确</strong> · ${r.score} / ${r.maxScore} 分（漏选得一半分，正确答案：<strong>${escapeHtml(stdDisplay)}</strong>）</span>
             </div>
             ${inlineActionsHtml}
@@ -341,7 +342,7 @@ export function renderQuestionCard(q, displayNum) {
         verdictBannerHtml = `
           <div class="question-verdict-banner is-wrong" role="status">
             <div class="verdict-main">
-              <span class="verdict-icon is-wrong" aria-hidden="true">✕</span>
+              <span class="verdict-icon is-wrong" aria-hidden="true">${iconSvg("ic-status-wrong")}</span>
               <span class="verdict-text"><strong>回答错误</strong> · 正确答案：<strong>${escapeHtml(stdDisplay)}</strong></span>
             </div>
             ${inlineActionsHtml}
@@ -359,7 +360,7 @@ export function renderQuestionCard(q, displayNum) {
         resultHtml = `
           <div class="feedback-box is-correct" role="status">
             <div class="verdict-main">
-              <span class="verdict-icon is-correct" aria-hidden="true">✓</span>
+              <span class="verdict-icon is-correct" aria-hidden="true">${iconSvg("ic-status-correct")}</span>
               <strong>回答正确 · 100 / 100 分</strong>
             </div>
           </div>
@@ -369,7 +370,7 @@ export function renderQuestionCard(q, displayNum) {
           <div class="feedback-box is-wrong" role="status">
             <div class="wrong-action-bar" style="margin-top:0">
               <div class="verdict-main">
-                <span class="verdict-icon is-wrong" aria-hidden="true">✕</span>
+                <span class="verdict-icon is-wrong" aria-hidden="true">${iconSvg("ic-status-wrong")}</span>
                 <div>
                   <strong>得分：${r.score} / ${r.maxScore} 分 · ${escapeHtml(r.verdict || "")}</strong>
                   <div class="small-text" style="margin-top:4px">参考答案：<strong>${escapeHtml(q.standardAnswer || "")}</strong></div>
@@ -377,8 +378,8 @@ export function renderQuestionCard(q, displayNum) {
                 </div>
               </div>
               <div class="inline-option-actions">
-                <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}"><span>?</span><span>答疑</span></button>
-                <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}"><span>⚖</span><span>申诉</span></button>
+                <button type="button" class="icon-action-btn is-clarify clarify-btn" data-question-id="${q.id}">${iconSvg("ic-action-explain")}<span>答疑</span></button>
+                <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}">${iconSvg("ic-action-appeal")}<span>申诉</span></button>
               </div>
             </div>
           </div>
@@ -485,11 +486,11 @@ export function renderQuestionCard(q, displayNum) {
     : `
       <div class="question-footer-bar">
         <button type="button" class="${favCls} fav-btn" data-question-id="${q.id}" title="${q.isFavorite ? "取消收藏" : "收藏本题"}">
-          <span>${q.isFavorite ? "★" : "☆"}</span>
+          ${iconSvg(q.isFavorite ? "ic-action-star-filled" : "ic-action-star")}
           <span>${q.isFavorite ? "已收藏" : "收藏"}</span>
         </button>
         <button type="button" class="icon-action-btn is-appeal appeal-btn" data-question-id="${q.id}" title="申诉">
-          <span>⚖</span>
+          ${iconSvg("ic-action-appeal")}
           <span>申诉</span>
         </button>
       </div>
@@ -507,7 +508,7 @@ export function renderQuestionCard(q, displayNum) {
             aria-expanded="${quoteExpanded ? "true" : "false"}"
           >
             <span class="source-quote-toggle-title">引用的笔记原文</span>
-            <span class="source-quote-toggle-hint">${quoteExpanded ? "收起 ▴" : "展开 ▾"}</span>
+            <span class="source-quote-toggle-hint">${quoteExpanded ? "收起" : "展开"} ${iconSvg("ic-action-chevron", { className: quoteExpanded ? "rv-chevron is-up" : "rv-chevron" })}</span>
           </button>
           ${quoteExpanded ? `<div class="source-quote-box">${escapeHtml(q.source_quote)}</div>` : ""}
         </div>

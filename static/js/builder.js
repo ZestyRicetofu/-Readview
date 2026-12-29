@@ -13,6 +13,7 @@ import {
   state,
 } from "./state.js";
 import { $, escapeHtml } from "./utils.js";
+import { iconSvg } from "./icons.js";
 
 export function getAllQuizSchemes() {
   return state.schemes && state.schemes.length ? state.schemes : [FALLBACK_INITIAL_SCHEME];
@@ -173,7 +174,7 @@ export function syncBuilderUi(mode) {
   if (drawer) drawer.classList.toggle("hidden", !b.expanded);
   if (toggleBtn) {
     toggleBtn.setAttribute("aria-expanded", b.expanded ? "true" : "false");
-    toggleBtn.textContent = b.expanded ? "收起配置 ▴" : "调整配置 ▾";
+    toggleBtn.innerHTML = `${b.expanded ? "收起配置" : "调整配置"} ${iconSvg("ic-action-chevron", { className: b.expanded ? "rv-chevron is-up" : "rv-chevron" })}`;
   }
 
   const total = b.counts.choice + b.counts.true_false + b.counts.fill_blank + b.counts.qa;

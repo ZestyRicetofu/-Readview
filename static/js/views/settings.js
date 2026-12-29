@@ -28,6 +28,7 @@ import { enterBookReview, fetchNotebooks, selectBook } from "./review_book.js";
 import { enterDateReview, fetchDateNotes, fetchReadingCalendar } from "./review_date.js";
 import { ensureHomeSuggestionsLoaded, fetchReviewRecommendations } from "./review_suggest.js";
 import { enterStatsView, fetchStatsOverview } from "./stats.js";
+import { iconSvg } from "../icons.js";
 
 export function updateAiEndpointPreview() {
   const el = $("aiEndpointPreview");
@@ -49,7 +50,7 @@ export function setAiEndpointExpanded(expanded) {
   const open = Boolean(expanded);
   box?.classList.toggle("hidden", !open);
   if (btn) {
-    btn.textContent = open ? "收起 Base URL / 模型 ▴" : "自定义 Base URL / 模型 ▾";
+    btn.innerHTML = `${open ? "收起 Base URL / 模型" : "自定义 Base URL / 模型"} ${iconSvg("ic-action-chevron", { className: open ? "rv-chevron is-up" : "rv-chevron" })}`;
     btn.setAttribute("aria-expanded", open ? "true" : "false");
   }
 }
@@ -313,7 +314,7 @@ export function renderReadingSyncStatus() {
   if (topBtn) {
     topBtn.classList.toggle("is-syncing", Boolean(s.isSyncing));
     topBtn.disabled = Boolean(s.isSyncing);
-    topBtn.textContent = s.isSyncing ? "同步中…" : "↻ 同步";
+    topBtn.innerHTML = `${iconSvg("ic-action-sync", { className: "rv-icon-sync" })} <span>${s.isSyncing ? "同步中…" : "同步"}</span>`;
     topBtn.title = summaryText;
   }
   if ($("settingsSyncIncBtn")) $("settingsSyncIncBtn").disabled = Boolean(s.isSyncing);
@@ -551,7 +552,7 @@ export async function checkAppUpdate() {
     const info = await apiPost("/api/app/check-update", {});
     if (info.hasUpdate) {
       if (statusEl) {
-        statusEl.innerHTML = `发现新版本 <strong>v${escapeHtml(info.latestVersion)}</strong>（当前 v${escapeHtml(info.currentVersion)}）${info.downloadUrl ? ` · <a href="${escapeHtml(info.downloadUrl)}" target="_blank" rel="noopener noreferrer">前往下载 ↗</a>` : ""}`;
+        statusEl.innerHTML = `发现新版本 <strong>v${escapeHtml(info.latestVersion)}</strong>（当前 v${escapeHtml(info.currentVersion)}）${info.downloadUrl ? ` · <a href="${escapeHtml(info.downloadUrl)}" target="_blank" rel="noopener noreferrer">前往下载 ${iconSvg("ic-action-external", { className: "rv-icon-inline" })}</a>` : ""}`;
       }
     } else if (statusEl) {
       statusEl.textContent = `当前已是最新版本（v${info.currentVersion}）`;

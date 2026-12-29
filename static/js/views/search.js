@@ -5,6 +5,7 @@ import { state } from "../state.js";
 import { $, clearAlert, closeModal, escapeHtml, openModal, renderSkeleton, sanitizeUrl, showAlert } from "../utils.js";
 import { openSettingsModal, setView } from "./home.js";
 import { fetchSimilarRecommendations } from "./recommend.js";
+import { illuSvg } from "../icons.js";
 
 const SEARCH_HISTORY_KEY = "readview_search_history_v1";
 const MAX_HISTORY_ITEMS = 8;
@@ -239,7 +240,7 @@ export async function runStoreSearch(append = false) {
       s.groups = [];
       $("searchResultsWrap").innerHTML = `
         <div class="card empty-panel search-empty">
-          <div class="empty-icon" aria-hidden="true">⚠</div>
+          <div class="empty-icon" aria-hidden="true">${illuSvg("illu-empty-error")}</div>
           <h3>搜索服务暂时不可用</h3>
           <p class="muted small-text">请稍后再试，或换个关键词。</p>
         </div>
@@ -259,7 +260,7 @@ function renderSearchEmptyState() {
   $("searchMoreWrap")?.classList.add("hidden");
   $("searchResultsWrap").innerHTML = `
     <div class="card empty-panel search-empty">
-      <div class="empty-icon" aria-hidden="true">⌕</div>
+      <div class="empty-icon" aria-hidden="true">${illuSvg("illu-empty-search")}</div>
       <h3>在书城检索</h3>
       <p class="muted small-text">支持电子书、网文、听书、作者、书单、公众号、文章与全文。</p>
     </div>
@@ -359,7 +360,7 @@ export function renderSearchResults() {
     moreWrap.classList.add("hidden");
     wrap.innerHTML = `
       <div class="card empty-panel search-empty">
-        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <div class="empty-icon" aria-hidden="true">${illuSvg("illu-empty-search")}</div>
         <h3>没有找到与「${escapeHtml(s.keyword)}」相关的结果</h3>
         <p class="muted small-text">可以换个关键词、检查错别字，或切换顶部分类。</p>
       </div>

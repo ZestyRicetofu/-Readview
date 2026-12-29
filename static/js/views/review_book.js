@@ -5,6 +5,7 @@ import { evaluatePoolSufficiency, refreshPoolStats } from "../builder.js";
 import { hooks, state } from "../state.js";
 import { $, clearAlert, escapeHtml, renderSkeleton, sanitizeUrl, showAlert } from "../utils.js";
 import { openSettingsModal, setView } from "./home.js";
+import { iconSvg } from "../icons.js";
 
 export async function enterBookReview() {
   if (!hasWeReadAuthConfigured() && !state.readingSyncStatus.hasData) {
@@ -193,7 +194,7 @@ export function renderBookChapterPicker(chapters) {
   panel.classList.toggle("hidden", !isOpen);
   toggleBtn.classList.toggle("is-open", isOpen);
   toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-  toggleBtn.textContent = `按章节选取 (${fullChs}/${chapters.length}章) ${isOpen ? "▴" : "▾"}`;
+  toggleBtn.innerHTML = `按章节选取 (${fullChs}/${chapters.length}章) ${iconSvg("ic-action-chevron", { className: isOpen ? "rv-chevron is-up" : "rv-chevron" })}`;
 }
 
 export function renderBookNotes() {

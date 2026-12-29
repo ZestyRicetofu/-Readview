@@ -5,6 +5,7 @@ import { evaluatePoolSufficiency, refreshPoolStats } from "../builder.js";
 import { hooks, state } from "../state.js";
 import { $, clearAlert, computeRangeStrings, escapeHtml, formatLocalDate, renderSkeleton, sanitizeUrl, showAlert } from "../utils.js";
 import { openSettingsModal, setView } from "./home.js";
+import { illuSvg } from "../icons.js";
 
 export async function enterDateReview() {
   if (!hasWeReadAuthConfigured() && !state.readingSyncStatus.hasData) {
@@ -296,7 +297,7 @@ export function renderDateNotes() {
   if (!hasNotes) {
     $("dateNotesContainer").innerHTML = `
       <div class="card empty-panel">
-        <div class="empty-icon" aria-hidden="true">🗓️</div>
+        <div class="empty-icon" aria-hidden="true">${illuSvg("illu-empty-calendar")}</div>
         <h3>${escapeHtml(rangeText)} 暂无匹配笔记</h3>
         <p class="muted">可扩大时间范围，或从历史错题与收藏中出题。</p>
         <div class="completion-actions">

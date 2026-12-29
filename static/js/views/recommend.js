@@ -4,6 +4,7 @@ import { apiPost, getAuthPayload, hasWeReadAuthConfigured } from "../api.js";
 import { state } from "../state.js";
 import { $, clearAlert, escapeHtml, renderSkeleton, sanitizeUrl, showAlert } from "../utils.js";
 import { openSettingsModal, setView } from "./home.js";
+import { illuSvg } from "../icons.js";
 
 function formatRating(book) {
   const val = Number(book?.newRating || 0);
@@ -167,7 +168,7 @@ export function renderRecommendBooks() {
   if (!books.length) {
     $("recommendBooksGrid").innerHTML = `
       <div class="card empty-panel recommend-empty">
-        <div class="empty-icon" aria-hidden="true">🧭</div>
+        <div class="empty-icon" aria-hidden="true">${illuSvg("illu-empty-recommend")}</div>
         <h3>暂时没有找到合适的推荐</h3>
         <p class="muted small-text">稍后可刷新重试。</p>
       </div>
