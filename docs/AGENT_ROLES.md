@@ -9,7 +9,7 @@
 - **产品名称**：书问 Readview（正文与标题统一写为 `书问 Readview`，不拆词为 `Read View`）
 - **作者与仓库**：`Xiang Hanwen` · `https://github.com/ZestyRicetofu/-Readview`
 - **产品定位**：本地优先（Local-First + BYOK）的微信读书笔记 AI 温习桌面客户端（因微信读书 API 禁止对外提供服务，坚持纯离线客户端路线，不做账号/云端积分系统）
-- **当前版本与基线**：`v0.3.0`，最新视觉集成提交 `174c605`，全量测试 `64/64` 通过，已构建 `dist/ReadView.app` 与 `dist/ReadView.dmg`
+- **当前版本与基线**：`v0.4.0`，最新视觉集成提交 `174c605`，全量测试 `64/64` 通过，已构建 `dist/ReadView.app` 与 `dist/ReadView.dmg`
 - **已落地里程碑**：
   - 全仓品牌统一（`WeReview` → `ReadView`），无旧名残留
   - Phase 1/2 视觉重构（清除雪帽与旧蓝/绿硬编码色值，确立 L0–L3 表面材质、85/12/3 配色、三档画布宽度、思源宋体阅读层与书脊质感）
